@@ -1,12 +1,10 @@
 // src/semillas/configurar.js
-// 🎛️ Tablero de Control Maestro: TimeWii Workstation Toolkit
-// Combina versión inmutable (src/wii.js) + Configuración visual (src/semillas/app.json)
-
+// 🛠️ Tablero Maestro de Configuración — TimeWii
 import wii from '../wii.js';
 import appConfig from './app.json';
+import timeline from './timeline.json';
 
-export const configurarSistema = {
-  // Identidad generada desde wii.js
+export const configurar = {
   id: wii.id,
   app: wii.app,
   slogan: wii.slogan,
@@ -15,26 +13,22 @@ export const configurarSistema = {
   version: wii.version,
   versionNum: wii.version,
   linkweb: wii.linkweb,
-
-  // Metadatos de la aplicación
   nombre: wii.app,
   descripcion: wii.slogan,
   anio: '2026',
 
-  // Configuración de menús desacoplada
+  temaDefecto: appConfig.tema?.defecto || 'noche',
+  tema: appConfig.tema || { defecto: 'noche', colorLuz: '#f0f2f5', colorNoche: '#080e1a' },
+  storageKeys: {
+    tema: 'wiTema',
+    sidebar: 'timewii_sidebar_collapsed'
+  },
+
+  // Rutas actuales mientras migramos las 5 features en Fase 3
   navegacion: appConfig.navegacion || [],
   accionesFooter: appConfig.accionesFooter || [],
-  tema: appConfig.tema,
-
-  // Banderas de funcionalidades modulares
-  modulos: {
-    general: true,
-    geography: true,
-    metricas: true,
-    eeuu: true,
-    ruleta: true,
-    calculadora: true
-  }
+  timeline
 };
 
-export default configurarSistema;
+export const configurarSistema = configurar;
+export default configurar;

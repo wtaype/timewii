@@ -15,43 +15,43 @@ export default defineConfig({
   base: '/',
   compressHTML: true,
 
-  // 🚀 0 ARCHIVOS .CSS: Inlining directo de todos los estilos críticos en el HTML
+  // 🌐 Bilingüe nativo: Español principal (/) + Inglés secundario (/en/...)
+  i18n: {
+    defaultLocale: 'es',
+    locales: ['es', 'en'],
+    routing: {
+      prefixDefaultLocale: false
+    }
+  },
+
+  // ⚡ Precarga instantánea en hover sobre cualquier enlace
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover'
+  },
+
+  // 🚀 0 Archivos CSS bloqueantes: Inlining automático en HTML
   build: {
     inlineStylesheets: 'always'
   },
+
   image: {
     service: passthroughImageService()
   },
 
-  // ⚡ BUNDLING VITE & ROLLUP (Unificación en app.[hash].js)
+  // 📦 Code-Splitting Real Bajo Demanda por Feature + Minificación ESNext
   vite: {
     build: {
       target: 'esnext',
-      minify: true,
+      minify: 'esbuild',
       cssMinify: true,
       cssCodeSplit: true,
       sourcemap: false,
-      chunkSizeWarningLimit: 1000,
-      rollupOptions: {
-        output: {
-          entryFileNames(chunkInfo) {
-            if (chunkInfo.name.includes('ClientRouter')) {
-              return '_astro/ClientRouter.[hash].js';
-            }
-            return '_astro/app.[hash].js';
-          },
-          chunkFileNames(chunkInfo) {
-            if (chunkInfo.name.includes('ClientRouter')) {
-              return '_astro/ClientRouter.[hash].js';
-            }
-            return '_astro/app.[hash].js';
-          }
-        }
-      }
+      chunkSizeWarningLimit: 800
     }
   },
 
-  // 🗜️ HOOK DE MINIFICACIÓN EXTREMA DE HTML Y SCRIPTS INLINE
+  // 🗜️ Minificación extrema de HTML y scripts inline en build final
   integrations: [
     {
       name: 'minify-html-critical',
@@ -59,20 +59,20 @@ export default defineConfig({
         'astro:build:done': async ({ dir }) => {
           const distDir = fileURLToPath(dir);
           const getHtmlFiles = (dirPath) => fs.readdirSync(dirPath, { withFileTypes: true })
-            .flatMap(e => e.isDirectory()
+            .flatMap((e) => (e.isDirectory()
               ? getHtmlFiles(path.join(dirPath, e.name))
               : e.name.endsWith('.html') ? [path.join(dirPath, e.name)] : []
-            );
+            ));
 
           const minijs = (js) => js
             .replace(/\/\*[\s\S]*?\*\//g, '')
             .split('\n')
-            .map(l => l.replace(/(?:^|[^:])\/\/.*$/, '').trim())
+            .map((l) => l.replace(/(?:^|[^:])\/\/.*$/, '').trim())
             .filter(Boolean)
             .join(' ');
 
           const minihtml = (html) => html
-            .replace(/<script([^>]*)>([\s\S]*?)<\/script>/gi, (m, a, c) => a.includes('src=') ? m : `<script${a}>${minijs(c)}</script>`)
+            .replace(/<script([^>]*)>([\s\S]*?)<\/script>/gi, (m, a, c) => (a.includes('src=') ? m : `<script${a}>${minijs(c)}</script>`))
             .replace(/\n\s*/g, '')
             .replace(/>\s+</g, '><')
             .replace(/\s{2,}/g, ' ')

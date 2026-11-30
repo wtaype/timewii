@@ -1,26 +1,36 @@
 ﻿---
 // src/core/componentes/NavBottom.astro
-// 📱 Barra de Navegación Inferior Móvil Universal (Dock Ergonómico VIP)
-// z-index: 9999 · 100% Cero CSS Inline · 100% Agnóstico
-import configurar from '@semillas/configurar.js';
+// 📱 Dock Inferior Móvil Persistente · Bilingüe ES/EN
+import { configurar } from '@semillas';
+import { getCoreLang, buildRuta, langPrincipal, type Idioma } from '@idioma';
+import { esRutaActiva } from '@core/rutas.js';
 
+interface Props {
+  idioma?: Idioma;
+}
+
+const { idioma = langPrincipal } = Astro.props;
 const currentPath = Astro.url.pathname;
 const itemsNav = configurar.navegacion || [];
+const t = getCoreLang(idioma);
 ---
 
-<nav class="wii-nav-bottom" aria-label="Navegación móvil inferior">
+<nav class="wii-nav-bottom" id="wiiNavBottom" transition:persist="wii-nav-bottom" aria-label="Navegación móvil inferior">
   {itemsNav.map((item) => {
-    const isActive = currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href));
+    const shortTxt = t.nav?.[item.id]?.short || item.labelCorto || item.label || '';
+    const isActive = esRutaActiva(item.href, currentPath);
     return (
       <a
-        href={item.href}
+        href={buildRuta(item.href, idioma)}
         class:list={['wii-nav-dock-btn', { active: isActive }]}
+        data-nav-link
+        data-base-href={item.href}
         data-nav-id={item.id}
         data-astro-prefetch="hover"
-        title={item.label}
+        title={t.nav?.[item.id]?.label || item.label}
       >
         <i class:list={['fa-solid', item.icono]}></i>
-        <span>{item.labelCorto || item.label || ''}</span>
+        <span data-i18n-short={item.id}>{shortTxt}</span>
       </a>
     );
   })}

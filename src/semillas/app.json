@@ -9,23 +9,18 @@
   "menuLabel": "HERRAMIENTAS ASESOR",
   "navegacion": [
     { "id": "general", "href": "/", "label": "GENERAL", "labelCorto": "General", "icono": "fa-gauge-high" },
-    { "id": "geography", "href": "/geography", "label": "GEOGRAPHY", "labelCorto": "Geography", "icono": "fa-earth-americas" },
-    { "id": "metricas", "href": "/metricas", "label": "MÉTRICAS", "labelCorto": "Métricas", "icono": "fa-chart-pie" },
-    { "id": "eeuu", "href": "/eeuu", "label": "EEUU & CULTURA", "labelCorto": "EEUU", "icono": "fa-flag-usa" },
-    { "id": "ruleta", "href": "/ruleta", "label": "RULETA & BREAK", "labelCorto": "Ruleta", "icono": "fa-arrows-rotate" },
-    { "id": "calculadora", "href": "/calculadora", "label": "CALCULADORA", "labelCorto": "Calc", "icono": "fa-calculator" }
+    { "id": "time", "href": "/time", "label": "HORA", "labelCorto": "Hora", "icono": "fa-clock" },
+    { "id": "metrics", "href": "/metrics", "label": "MÉTRICAS", "labelCorto": "Métricas", "icono": "fa-chart-pie" },
+    { "id": "usa", "href": "/usa", "label": "EEUU & CULTURA", "labelCorto": "EEUU", "icono": "fa-flag-usa" },
+    { "id": "wheel", "href": "/wheel", "label": "RULETA & BREAK", "labelCorto": "Ruleta", "icono": "fa-arrows-rotate" },
+    { "id": "calculator", "href": "/calculator", "label": "CALCULADORA", "labelCorto": "Calc", "icono": "fa-calculator" }
   ],
   "accionesFooter": [
-    { "id": "btnTemaSidebar", "tipo": "tema", "label": "Modo Luz", "icono": "fa-gear" },
+    { "id": "btnLangSidebar", "tipo": "idioma", "label": "Español (ES)", "icono": "fa-globe" },
+    { "id": "btnTemaSidebar", "tipo": "tema", "label": "Modo Luz", "icono": "fa-moon" },
     { "id": "btnAboutSidebar", "tipo": "about", "label": "ABOUT", "icono": "fa-circle-info" },
     { "id": "btnCollapseSidebar", "tipo": "collapse", "label": "COLLAPSE", "icono": "fa-angles-left" }
   ],
-  "perfil": {
-    "activo": false
-  },
-  "widgetSidebar": {
-    "activo": false
-  },
   "tema": {
     "defecto": "noche",
     "colorLuz": "#f0f2f5",

@@ -1,0 +1,28 @@
+---
+// src/feature/general/GeneralPage.astro
+import { langPrincipal, type Idioma } from '@idioma';
+import Directorio from './secciones/directorio/Directorio.astro';
+import Deletreador from './secciones/deletreador/Deletreador.astro';
+import Monedas from './secciones/monedas/Monedas.astro';
+import Timekeeper from './secciones/timekeeper/Timekeeper.astro';
+import Direcciones from './secciones/direcciones/Direcciones.astro';
+import Unidades from './secciones/unidades/Unidades.astro';
+import './general.css';
+
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+---
+
+<section class="general-layout-grid" id="section-general">
+  <div class="gen-top-row">
+    <Directorio idioma={idioma} />
+    <Deletreador idioma={idioma} />
+  </div>
+
+  <div class="gen-bottom-row">
+    <Monedas idioma={idioma} />
+    <Timekeeper idioma={idioma} />
+    <Direcciones idioma={idioma} />
+    <Unidades idioma={idioma} />
+  </div>
+</section>

@@ -304,6 +304,49 @@
   --shadow-xl:           0 20px 40px rgba(0, 0, 0, 0.70);
 }
 
+
+/* ============================================================ */
+/* 🎄 TEMPORADAS ESTACIONALES AUTOMÁTICAS (timeline.json)       */
+/* ============================================================ */
+:root[data-theme="noche"] {
+  --orb-1: rgba(24, 119, 242, 0.20);
+  --orb-2: rgba(56, 189, 248, 0.14);
+  --orb-3: transparent;
+  --season-bg: none;
+}
+:root[data-theme="luz"] {
+  --orb-1: rgba(24, 119, 242, 0.14);
+  --orb-2: rgba(14, 165, 233, 0.10);
+  --orb-3: transparent;
+  --season-bg: none;
+}
+:root[data-season="navidad"][data-theme="noche"] {
+  --bg: #071314;
+  --bg1: #071314;
+  --bg-body: #071314;
+  --brd: rgba(22, 163, 74, 0.28);
+  --orb-1: rgba(220, 38, 38, 0.40);
+  --orb-2: rgba(22, 163, 74, 0.36);
+  --orb-3: rgba(251, 191, 36, 0.20);
+  --season-bg: linear-gradient(135deg, rgba(127, 29, 29, 0.30) 0%, rgba(6, 78, 59, 0.26) 50%, rgba(120, 53, 15, 0.20) 100%);
+}
+:root[data-season="navidad"][data-theme="luz"] {
+  --bg: #f4f7f4;
+  --bg1: #f4f7f4;
+  --bg-body: #f4f7f4;
+  --brd: rgba(22, 163, 74, 0.22);
+  --orb-1: rgba(239, 68, 68, 0.24);
+  --orb-2: rgba(16, 185, 129, 0.22);
+  --orb-3: rgba(245, 158, 11, 0.18);
+  --season-bg: linear-gradient(135deg, rgba(254, 226, 226, 0.50) 0%, rgba(209, 250, 229, 0.50) 55%, rgba(254, 243, 199, 0.40) 100%);
+}
+:root[data-season="anio-nuevo"] {
+  --orb-1: rgba(245, 158, 11, 0.36);
+  --orb-2: rgba(37, 99, 235, 0.34);
+  --orb-3: rgba(253, 224, 71, 0.20);
+  --season-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(30, 58, 138, 0.22) 100%);
+}
+
 /* ==================== RESET Y ESTILOS BASE ==================== */
 *,
 *::before,

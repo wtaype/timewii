@@ -1,0 +1,79 @@
+---
+// src/pages/[...ruta].astro
+// ⭐ Enrutador Único Bilingüe de TimeWii — Genera las 12 rutas (ES '/' + EN '/en/...') y carga cada JS bajo demanda
+import Principal from '@layouts/Principal.astro';
+import GeneralPage from '@feature/general/GeneralPage.astro';
+import TimePage from '@feature/time/TimePage.astro';
+import MetricsPage from '@feature/metrics/MetricsPage.astro';
+import UsaPage from '@feature/usa/UsaPage.astro';
+import WheelPage from '@feature/wheel/WheelPage.astro';
+import CalculatorPage from '@feature/calculator/CalculatorPage.astro';
+import { app, slogan } from '@wii';
+import { LISTA_IDIOMAS, buildRuta, getCoreLang, type Idioma } from '@idioma';
+
+export function getStaticPaths() {
+  const modulos = [
+    { id: 'general', href: '/' },
+    { id: 'time', href: '/time' },
+    { id: 'metrics', href: '/metrics' },
+    { id: 'usa', href: '/usa' },
+    { id: 'wheel', href: '/wheel' },
+    { id: 'calculator', href: '/calculator' }
+  ];
+
+  return modulos.flatMap(({ id, href }) =>
+    LISTA_IDIOMAS.map(({ code }) => ({
+      params: { ruta: buildRuta(href, code).replace(/^\//, '') || undefined },
+      props: { idioma: code as Idioma, modulo: id }
+    }))
+  );
+}
+
+const PAGES: Record<string, any> = {
+  general: GeneralPage,
+  time: TimePage,
+  metrics: MetricsPage,
+  usa: UsaPage,
+  wheel: WheelPage,
+  calculator: CalculatorPage
+};
+
+const { idioma, modulo } = Astro.props;
+const t = getCoreLang(idioma);
+const label = t.nav?.[modulo]?.label || modulo;
+const titulo = `${app} — ${label}`;
+const Page = PAGES[modulo] || GeneralPage;
+---
+
+<Principal idioma={idioma} titulo={titulo} descripcion={slogan}>
+  <div id="twModuloRoot" data-modulo={modulo} style="display:contents">
+    <Page idioma={idioma} />
+  </div>
+
+  <!-- ⚡ Carga Lazy Bajo Demanda: Solo descarga el JS del módulo activo -->
+  <script>
+    const scripts = import.meta.glob('../feature/*/*.js');
+    let lastInitKey = '';
+
+    const cargarModulo = async () => {
+      const root = document.getElementById('twModuloRoot');
+      const mod = root?.dataset.modulo;
+      const ruta = mod ? `../feature/${mod}/${mod}.js` : '';
+      const key = `${mod}:${window.location.pathname}`;
+      if (!ruta || !scripts[ruta]) return;
+      if (lastInitKey === key && root?.dataset.loaded === '1') return;
+
+      lastInitKey = key;
+      if (root) root.dataset.loaded = '1';
+      const loaded: any = await scripts[ruta]();
+      if (typeof loaded?.init === 'function') loaded.init();
+      else if (typeof loaded?.default?.init === 'function') loaded.default.init();
+    };
+
+    cargarModulo();
+    document.addEventListener('astro:page-load', () => {
+      lastInitKey = '';
+      cargarModulo();
+    });
+  </script>
+</Principal>

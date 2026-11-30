@@ -1,0 +1,50 @@
+---
+// src/feature/general/secciones/directorio/Directorio.astro
+// 📍 Cuadro 1: Directorio de Estados USA con Búsqueda Prioritaria por SIGLA & Horarios en Vivo
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
+
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('../../idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma).directorio;
+---
+
+<div class="gen-card gen-card--estados" id="cuadroEstados">
+  <div class="gen-card-header">
+    <div class="gen-header-title">
+      <i class="fa-solid fa-map-location-dot gen-icon-mco"></i>
+      <span data-g-i18n="directorio.title">{t.title}</span>
+    </div>
+    <span class="gen-badge-counter" id="genStateCounter">51 {t.statesUnit}</span>
+  </div>
+
+  <!-- Buscador Reactivo (Prioridad: 1° Sigla -> 2° Estado -> Resto) -->
+  <div class="gen-search-box">
+    <i class="fa-solid fa-magnifying-glass gen-search-icon"></i>
+    <input
+      type="text"
+      class="gen-input-search"
+      id="genStateSearchInput"
+      data-g-ph="directorio.placeholder"
+      placeholder={t.placeholder}
+      autocomplete="off"
+    />
+    <button type="button" class="gen-btn-clear" id="genStateClearBtn" title="Limpiar búsqueda">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <!-- Tabla de Estados -->
+  <div class="gen-table-scroll">
+    <table class="gen-states-table" id="genStatesTable">
+      <thead>
+        <tr>
+          {(t.cols || []).map((col: string, i: number) => (
+            <th data-g-col={`directorio.cols.${i}`}>{col}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody id="genStatesTableBody"></tbody>
+    </table>
+  </div>
+</div>

@@ -1,38 +1,27 @@
 // src/core/widev/tituloPro.js
 // ⏰ Ticker del Reloj Dinámico en el <title> del Navegador (ej: "11:16:28 PM · TimeWii")
-// Sincronizado automáticamente con wii.js (app) para máxima portabilidad y reusabilidad entre proyectos.
-// Diseñado para alta precisión, 0 fugas de memoria y soporte nativo con Astro ClientRouter.
-
-import { app } from '../../wii.js';
+// 100% Agnóstico: acepta callback opcional `overrideTitleFn` para ceder el título cuando hay un cronómetro externo activo
+import { app } from '@wii';
 
 let appNombreActual = app || 'App';
+let activeOverrideFn = null;
 
-/**
- * Inicia o actualiza el reloj en el <title> del documento con el nombre de la app desde wii.js
- * @param {string} [nombreApp] - Nombre opcional de la aplicación; por defecto usa `app` de wii.js
- */
-export function tituloPro(nombreApp = app) {
+export function tituloPro(nombreApp = app, overrideTitleFn = activeOverrideFn) {
   if (typeof window === 'undefined') return;
-
-  if (nombreApp) {
-    appNombreActual = nombreApp;
-  }
+  if (nombreApp) appNombreActual = nombreApp;
+  if (typeof overrideTitleFn === 'function') activeOverrideFn = overrideTitleFn;
 
   function actualizarTitulo() {
     try {
+      if (typeof activeOverrideFn === 'function' && activeOverrideFn()) return;
       const ahora = new Date();
       const horaStr = ahora.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
       });
-      // Formato: 11:16:28 PM · [NombreApp]
       document.title = `${horaStr} · ${appNombreActual}`;
-    } catch (e) {}
+    } catch {}
   }
 
-  // Prevenir duplicidad de intervalos globales
   if (window.__wiTituloProTimer || window.__wiTitleClockTimer) {
     clearInterval(window.__wiTituloProTimer || window.__wiTitleClockTimer);
     window.__wiTituloProTimer = null;
@@ -43,25 +32,20 @@ export function tituloPro(nombreApp = app) {
   window.__wiTituloProTimer = setInterval(actualizarTitulo, 1000);
 }
 
-// Alias para máxima compatibilidad
 export const iniciarRelojTitulo = tituloPro;
 export const iniciarTituloPro = tituloPro;
 export default tituloPro;
 
-// Re-sincronizar inmediatamente al volver a la pestaña activa sin desfase
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && window.__wiTituloProTimer) {
       try {
-        const ahora = new Date();
-        const horaStr = ahora.toLocaleTimeString('en-US', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: true
+        if (typeof activeOverrideFn === 'function' && activeOverrideFn()) return;
+        const horaStr = new Date().toLocaleTimeString('en-US', {
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
         });
         document.title = `${horaStr} · ${appNombreActual}`;
-      } catch (e) {}
+      } catch {}
     }
   });
 }

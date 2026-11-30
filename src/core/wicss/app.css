@@ -2908,3 +2908,31 @@ html, body {
   -webkit-user-select: none;
   touch-action: manipulation;
 }
+
+/* ============================================================ */
+/* 🎄 ORBES ESTACIONALES + GORRITO NAVIDEÑO & PARTÍCULAS GPU    */
+/* ============================================================ */
+.wi-orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.wi-season-bg-layer { position: absolute; inset: 0; background: var(--season-bg, none); transition: background 0.5s ease; }
+.wi-orb { position: absolute; border-radius: 50%; filter: blur(85px); transition: background 0.6s ease; }
+.wi-orb-1 { width: 48vw; height: 48vw; top: -14vw; left: -6vw; background: radial-gradient(circle, var(--orb-1), transparent 70%); }
+.wi-orb-2 { width: 46vw; height: 46vw; bottom: -14vw; right: -8vw; background: radial-gradient(circle, var(--orb-2), transparent 70%); }
+.wi-orb-3 { width: 34vw; height: 34vw; top: 28%; left: 38%; background: radial-gradient(circle, var(--orb-3), transparent 70%); }
+.wi-season-particles { position: absolute; inset: 0; overflow: hidden; }
+.wi-flake { position: absolute; top: -12px; border-radius: 50%; animation: wiFall linear infinite; }
+@keyframes wiFall {
+  0% { transform: translateY(-10px) translateX(0); opacity: 0; }
+  15% { opacity: 0.78; }
+  85% { opacity: 0.78; }
+  100% { transform: translateY(102vh) translateX(20px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .wi-season-particles { display: none; } }
+
+.wii-shell { position: relative; z-index: 1; }
+.wii-brand-logo-wrap { position: relative; flex-shrink: 0; }
+.wii-santa-hat { display: none; position: absolute; top: -14px; right: -8px; width: 28px; height: 22px; transform: rotate(16deg); pointer-events: none; z-index: 2; }
+:root[data-season="navidad"] .wii-santa-hat { display: block; }
+:root[data-season="navidad"] .wii-brand-icon { background: linear-gradient(135deg, #dc2626 0%, #16a34a 100%); box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35); }
+.wii-season-pin { display: none; position: absolute; top: -7px; right: -7px; font-size: 0.9rem; z-index: 2; }
+:root[data-season="anio-nuevo"] .wii-season-pin { display: block; }
+:root[data-season="anio-nuevo"] .wii-season-pin::after { content: '🥂'; }

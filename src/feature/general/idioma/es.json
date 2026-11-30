@@ -1,0 +1,69 @@
+{
+  "directorio": {
+    "title": "Estados & Directorio USA",
+    "statesUnit": "estados",
+    "placeholder": "Buscar por sigla o estado (ej. NV, OR, CA, Las Vegas, 33101)...",
+    "empty": "No se encontraron estados para",
+    "cols": ["Sigla", "Estado", "ZIP Code", "Ciudades Clave", "Prefijos", "Hora Local", "Huso", "Clima", "Capital"]
+  },
+  "deletreador": {
+    "title": "Deletreador Amigable",
+    "modes": { "general": "General", "things": "Lugares", "names": "Nombres", "military": "Militar" },
+    "placeholder": "ESCRIBE PALABRA, CÓDIGO O APELLIDO (EJ: TEXAS O WILDER)...",
+    "hint": "Ingresa letras o números arriba para ver el desglose fonético",
+    "hintCount": "caracteres listos para lectura directa",
+    "empty": "Escribe en la caja de arriba para ver el desglose fonético en tiempo real...",
+    "symbol": "Símbolo",
+    "symbolPhrase": "Carácter"
+  },
+  "monedas": {
+    "title": "Monedas & Tarifas",
+    "badge": "Lectura Formal",
+    "placeholder": "Escribe monto (ej: 5.30, 35, 2000)...",
+    "label": "Lectura Formal en Dólares:",
+    "empty": "Escribe un monto arriba...",
+    "invalid": "Monto no válido"
+  },
+  "timekeeper": {
+    "title": "TimeKeeper",
+    "optWork": "Trabajando",
+    "optLunch": "Almuerzo",
+    "optLunchActive": "Almorzando",
+    "setNotif": "Notificación:",
+    "setPopSound": "Pop + Sonido",
+    "setPopOnly": "Solo Pop",
+    "setDur": "Tiempo:",
+    "setCustomPh": "X min",
+    "tkAlertTitle": "¡MARCAR TIMEKEEPER!",
+    "tkAlertSub": "Tu hora de almuerzo terminó",
+    "btnConfirm": "Marcar ✓",
+    "hudWorkStart": "Inicio Turno",
+    "hudWorkElapsed": "En Turno",
+    "hudWorkNow": "Hora Actual",
+    "hudWorkBotL": "Trabajando en llamadas",
+    "hudLunchStart": "Salida Lunch",
+    "hudLunchElapsed": "Transcurrido",
+    "hudLunchEnd": "Regreso",
+    "hudLunchBotL": "Tiempo restante",
+    "hudAlertBotL": "¡Marca Timekeeper ahora!",
+    "posWork": [
+      "¡Lo estás haciendo genial! Cada llamada suma.",
+      "¡Buena vibra y sonrisa en tu turno de hoy!",
+      "¡Sigue así! Paso a paso logras tu meta."
+    ],
+    "posLunch": [
+      "¡Provecho con tu almuerzo! Disfruta tu descanso.",
+      "¡Buen provecho! Recarga energías con calma.",
+      "Disfruta tu comida, te lo mereces."
+    ],
+    "posAlert": "¡Tiempo cumplido! No olvides marcar Timekeeper."
+  },
+  "direcciones": {
+    "title": "Direcciones USPS & Sufijos",
+    "badge": "USPS LOCATOR"
+  },
+  "unidades": {
+    "title": "Unidades & Medidas",
+    "badge": "Medidas & Formatos"
+  }
+}

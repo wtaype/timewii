@@ -1,0 +1,114 @@
+---
+// src/feature/general/secciones/timekeeper/Timekeeper.astro
+// 🦭 Control TimeKeeper (Turno & Almuerzo 1h) · Video completo sin recorte + HUD + Ajustes Overlay + Pie positivo
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
+
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('../../idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma).timekeeper;
+---
+
+<div class="gen-card gen-card--timekeeper" id="cuadroTimekeeper" data-lunch-state="working">
+  <div class="gen-card-header tw-tk-hd">
+    <div class="gen-header-title">
+      <i class="fa-solid fa-headset gen-icon-mco"></i>
+      <span id="tkHeaderTitle" data-g-i18n="timekeeper.title">{t.title}</span>
+      <button type="button" class="tk-gear-btn" id="tkBtnSettings" title="Notificación y duración">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
+
+    <!-- Toggle Trabajando | Almuerzo (Almorzando) -->
+    <div class="tk-shift-toggle" role="group" aria-label="Control de turno y almuerzo">
+      <button type="button" class="tk-shift-opt active" id="tkBtnWorking">
+        <span class="tk-dot-mini"></span>
+        <span data-g-i18n="timekeeper.optWork">{t.optWork}</span>
+      </button>
+      <button type="button" class="tk-shift-opt" id="tkBtnLunch">
+        <i class="fa-solid fa-utensils"></i>
+        <span id="tkTxtOptLunch" data-g-i18n="timekeeper.optLunch">{t.optLunch}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Escenario: HUD Superior + Video 100% Completo (Ardilla + Foquita) + HUD Inferior -->
+  <div class="tk-stage">
+    <div class="tk-hud-bar tk-hud-top">
+      <div class="tk-hud-cell">
+        <small id="tkHudTop1Lbl">{t.hudWorkStart}</small>
+        <strong id="tkHudTop1Val">--:--</strong>
+      </div>
+      <div class="tk-hud-cell tk-hud-center">
+        <small id="tkHudTop2Lbl">{t.hudWorkElapsed}</small>
+        <strong id="tkHudTop2Val" class="tk-hud-accent">00:00:00</strong>
+      </div>
+      <div class="tk-hud-cell tk-hud-right">
+        <small id="tkHudTop3Lbl">{t.hudWorkNow}</small>
+        <strong id="tkHudTop3Val">--:--</strong>
+      </div>
+    </div>
+
+    <div class="tk-video-wrap">
+      <video
+        id="tkVideo"
+        class="tk-video"
+        src="/timewii/work.mp4"
+        autoplay
+        loop
+        muted
+        playsinline
+        preload="metadata"
+      ></video>
+      <div class="tk-season-tag" id="tkSeasonTag"></div>
+    </div>
+
+    <div class="tk-hud-bar tk-hud-bottom">
+      <div class="tk-progress-track">
+        <div class="tk-progress-fill" id="tkProgressFill"></div>
+      </div>
+      <div class="tk-hud-bot-meta">
+        <span id="tkHudBotLeft">{t.hudWorkBotL}</span>
+        <strong id="tkHudBotRight">00:00:00</strong>
+      </div>
+    </div>
+
+    <!-- Panel Flotante de Ajustes (Pop + Sonido / Solo Pop, 1h, 15min, ⚡ 5s, X min libre) -->
+    <div class="tk-settings-overlay tk-hidden" id="tkSettingsDrawer">
+      <div class="tk-set-row">
+        <span data-g-i18n="timekeeper.setNotif">{t.setNotif}</span>
+        <div class="tk-set-pills">
+          <button type="button" class="tk-set-pill active" data-tk-notif="pop_sound" data-g-i18n="timekeeper.setPopSound">{t.setPopSound}</button>
+          <button type="button" class="tk-set-pill" data-tk-notif="pop_only" data-g-i18n="timekeeper.setPopOnly">{t.setPopOnly}</button>
+        </div>
+      </div>
+      <div class="tk-set-row">
+        <span data-g-i18n="timekeeper.setDur">{t.setDur}</span>
+        <div class="tk-set-pills">
+          <button type="button" class="tk-set-pill active" data-tk-dur="3600">1h</button>
+          <button type="button" class="tk-set-pill" data-tk-dur="900">15min</button>
+          <button type="button" class="tk-set-pill tk-set-demo" data-tk-dur="5">⚡ 5s</button>
+          <input type="number" id="tkCustomMinInput" class="tk-set-min-input" min="1" max="240" data-g-ph="timekeeper.setCustomPh" placeholder={t.setCustomPh} title="Minutos personalizados" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Pop-up Banner de Alerta Timekeeper -->
+    <div class="tk-alert-banner" id="tkAlertBanner">
+      <i class="fa-solid fa-bell"></i>
+      <div class="tk-alert-txt">
+        <strong data-g-i18n="timekeeper.tkAlertTitle">{t.tkAlertTitle}</strong>
+        <small data-g-i18n="timekeeper.tkAlertSub">{t.tkAlertSub}</small>
+      </div>
+      <button type="button" class="tk-alert-btn" id="tkBtnConfirm" data-g-i18n="timekeeper.btnConfirm">{t.btnConfirm}</button>
+    </div>
+  </div>
+
+  <!-- Pie Fijo: Solo Palabras Positivas -->
+  <div class="tk-footer">
+    <div class="tk-pos-msg">
+      <i class="fa-solid fa-sparkles"></i>
+      <span id="tkPosText">{t.posWork?.[0]}</span>
+    </div>
+  </div>
+</div>

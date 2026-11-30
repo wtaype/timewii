@@ -2,7 +2,6 @@
 // wicopy v11.1: Copiar textos al portapapeles con feedback de tooltip e i18n via langwii
 
 import { wiTip } from './witip.js';
-import { langwii } from './langwii.js';
 
 export const wicopy = (txt, elm = null, msg = '') => {
   const getCnt = () => {
@@ -20,7 +19,7 @@ export const wicopy = (txt, elm = null, msg = '') => {
   };
   
   const cnt = getCnt();
-  const activeMsg = msg || langwii.line('¡Copiado!', 'Copied!');
+  const activeMsg = msg || (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'Copied!' : '¡Copiado!');
   const fin = () => elm ? wiTip(elm, activeMsg, 'mco', 1500) : console.log(`${activeMsg}: ${cnt}`);
 
   const fallback = () => {

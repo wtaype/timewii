@@ -1,0 +1,69 @@
+{
+  "directorio": {
+    "title": "USA States & Directory",
+    "statesUnit": "states",
+    "placeholder": "Search by code or state (e.g. NV, OR, CA, Las Vegas, 33101)...",
+    "empty": "No states found for",
+    "cols": ["Code", "State", "ZIP Code", "Key Cities", "Area Codes", "Local Time", "Zone", "Climate", "Capital"]
+  },
+  "deletreador": {
+    "title": "Friendly Speller",
+    "modes": { "general": "General", "things": "Places", "names": "Names", "military": "Military" },
+    "placeholder": "TYPE WORD, CODE OR LAST NAME (E.G. TEXAS OR WILDER)...",
+    "hint": "Type letters or numbers above to see the phonetic breakdown",
+    "hintCount": "characters ready to read",
+    "empty": "Type in the box above to see the live phonetic spell...",
+    "symbol": "Symbol",
+    "symbolPhrase": "Character"
+  },
+  "monedas": {
+    "title": "Currency & Rates",
+    "badge": "Formal Read",
+    "placeholder": "Enter amount (e.g. 5.30, 35, 2000)...",
+    "label": "Formal Reading in Dollars:",
+    "empty": "Enter an amount above...",
+    "invalid": "Invalid amount"
+  },
+  "timekeeper": {
+    "title": "TimeKeeper",
+    "optWork": "Working",
+    "optLunch": "Lunch",
+    "optLunchActive": "On Lunch",
+    "setNotif": "Notification:",
+    "setPopSound": "Pop + Sound",
+    "setPopOnly": "Pop Only",
+    "setDur": "Duration:",
+    "setCustomPh": "X min",
+    "tkAlertTitle": "MARK TIMEKEEPER!",
+    "tkAlertSub": "Your lunch break just finished",
+    "btnConfirm": "Mark ✓",
+    "hudWorkStart": "Shift Start",
+    "hudWorkElapsed": "Working",
+    "hudWorkNow": "Current Time",
+    "hudWorkBotL": "Active on calls",
+    "hudLunchStart": "Lunch Out",
+    "hudLunchElapsed": "Elapsed",
+    "hudLunchEnd": "Return",
+    "hudLunchBotL": "Time remaining",
+    "hudAlertBotL": "Mark Timekeeper now!",
+    "posWork": [
+      "You're doing great! Every call is a win.",
+      "Stay calm, smile, and shine today!",
+      "Great energy! Keep rocking your shift."
+    ],
+    "posLunch": [
+      "Enjoy your meal & recharge your energy!",
+      "Bon appétit! Take a relaxing lunch break.",
+      "Enjoy your food, you earned it!"
+    ],
+    "posAlert": "Time is up! Remember to mark Timekeeper."
+  },
+  "direcciones": {
+    "title": "USPS Addresses & Suffixes",
+    "badge": "USPS LOCATOR"
+  },
+  "unidades": {
+    "title": "Units & Measurements",
+    "badge": "Units & Formats"
+  }
+}

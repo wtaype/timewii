@@ -3,11 +3,16 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"],
-      "@core/*": ["./src/core/*"],
-      "@semillas/*": ["./src/semillas/*"],
-      "@widev": ["./src/core/widev/widev.js"],
-      "@widev/*": ["./src/core/widev/*"],
       "@wii": ["./src/wii.js"],
+      "@core/*": ["./src/core/*"],
+      "@componentes/*": ["./src/core/componentes/*"],
+      "@layouts/*": ["./src/core/layouts/*"],
+      "@wicss/*": ["./src/core/wicss/*"],
+      "@widev/*": ["./src/core/widev/*"],
+      "@idioma": ["./src/core/idioma/idioma.ts"],
+      "@idioma/*": ["./src/core/idioma/*"],
+      "@semillas": ["./src/semillas/configurar.js"],
+      "@semillas/*": ["./src/semillas/*"],
       "@feature/*": ["./src/feature/*"]
     }
   },

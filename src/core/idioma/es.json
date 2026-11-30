@@ -1,0 +1,37 @@
+{
+  "nav": {
+    "general": { "label": "GENERAL", "short": "General" },
+    "geography": { "label": "HORA", "short": "Hora" },
+    "time": { "label": "HORA", "short": "Hora" },
+    "metricas": { "label": "MÉTRICAS", "short": "Métricas" },
+    "metrics": { "label": "MÉTRICAS", "short": "Métricas" },
+    "eeuu": { "label": "EEUU & CULTURA", "short": "EEUU" },
+    "usa": { "label": "EEUU & CULTURA", "short": "EEUU" },
+    "ruleta": { "label": "RULETA & BREAK", "short": "Ruleta" },
+    "wheel": { "label": "RULETA & BREAK", "short": "Ruleta" },
+    "calculadora": { "label": "CALCULADORA", "short": "Calc" },
+    "calculator": { "label": "CALCULADORA", "short": "Calc" }
+  },
+  "util": {
+    "temaLuz": "Tema Noche",
+    "temaNoche": "Modo Luz",
+    "idioma": "Español (ES)",
+    "about": "ABOUT",
+    "collapse": "COLAPSAR"
+  },
+  "about": {
+    "version": "Versión",
+    "secureBadge": "100% Local-First & Seguro",
+    "lead": "Desarrollado con fines educativos y profesionales como una estación de trabajo ergonómica, privada y de alta velocidad para agentes y asesores remotos.",
+    "card1Title": "Fines Educativos y Profesionales",
+    "card1Desc": "Diseñado para potenciar comunicación, husos horarios de EE.UU., fonética en inglés y metas de calidad (CSAT) en entornos BPO.",
+    "card2Title": "Cero Servidores Externos",
+    "card2Desc": "TimeWii opera sin bases de datos remotas ni nube. Toda tu configuración se guarda de forma estricta y segura en el localStorage de tu navegador.",
+    "card3Title": "Privacidad y Cumplimiento Total",
+    "card3Desc": "Tus métricas, preferencias y control de turnos quedan exclusivamente en tu equipo. Cero rastreadores y cero datos sensibles.",
+    "card4Title": "Rendimiento Instantáneo 0ms",
+    "card4Desc": "Compilado estáticamente con Astro y carga bajo demanda. Ejecución inmediata en memoria sin latencias externas durante tus llamadas.",
+    "footerCopy": "Desarrollado con dedicación por Wilder Taype",
+    "btnClose": "Entendido"
+  }
+}

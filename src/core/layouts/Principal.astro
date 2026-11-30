@@ -1,39 +1,40 @@
 ---
 // src/core/layouts/Principal.astro
-// 🏛️ Layout Maestro Modular Agnóstico: TimeWii Workstation Engine
-// Soporta: View Transitions SPA (0ms), Anti-FOUC, Shell Responsivo y Dock Móvil
-// 🚀 0 CSS Externos: Fuentes locales, FontAwesome y WiTema inyectados en línea vía set:html
-// ⚡ Máximo 2 JS: ClientRouter + App despachador único
+// 🏛️ Layout Maestro Modular: TimeWii v3 Workstation Engine
+// Anti-FOUC (Tema + Timeline Estacional + Collapse), ClientRouter 0ms & CSS Global Inlined
 import { ClientRouter } from 'astro:transitions';
-import Sidebar from '@core/componentes/Sidebar.astro';
-import NavBottom from '@core/componentes/NavBottom.astro';
-import AboutModal from '@core/componentes/AboutModal.astro';
-import wii from '../../wii.js';
-import configurar from '@semillas/configurar.js';
+import Sidebar from '@componentes/Sidebar.astro';
+import NavBottom from '@componentes/NavBottom.astro';
+import AboutModal from '@componentes/AboutModal.astro';
+import { configurar } from '@semillas';
+import { getIdioma, type Idioma } from '@idioma';
 
 import googleCss from '../../../public/google/fonts.min.css?raw';
 import awesomeCss from '../../../public/fontawesome/css/all.min.css?raw';
-import witemaCss from '../wicss/witema.css?inline';
-import appCss from '../wicss/app.css?inline';
+import witemaCss from '@wicss/witema.css?inline';
+import appCss from '@wicss/app.css?inline';
 
 const globalCss = googleCss + '\n' + awesomeCss + '\n' + witemaCss + '\n' + appCss;
 
 interface Props {
   titulo?: string;
   descripcion?: string;
+  idioma?: Idioma;
 }
 
+const idiomaActivo: Idioma = Astro.props.idioma || getIdioma(Astro.url.pathname);
 const {
   titulo = configurar.title || `${configurar.app} • ${configurar.slogan}`,
   descripcion = configurar.slogan || ''
 } = Astro.props;
 
-const colorLuz = configurar.tema?.colorLuz || '#fcf9fe';
-const colorNoche = configurar.tema?.colorNoche || '#0e0617';
+const colorLuz = configurar.tema?.colorLuz || '#f0f2f5';
+const colorNoche = configurar.tema?.colorNoche || '#080e1a';
+const timelineJson = configurar.timeline || [];
 ---
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang={idiomaActivo} data-theme={configurar.temaDefecto} data-season="normal">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
@@ -46,11 +47,11 @@ const colorNoche = configurar.tema?.colorNoche || '#0e0617';
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-  <!-- Script Anti-FOUC de Cero Latencia (Tema + Colapso Síncronos) -->
-  <script is:inline define:vars={{ colorLuz, colorNoche }} data-astro-rerun>
+  <!-- Script Anti-FOUC de Cero Latencia (Tema + Temporada timeline.json + Colapso) -->
+  <script is:inline define:vars={{ colorLuz, colorNoche, timelineJson }} data-astro-rerun>
     (function () {
       try {
-        // 1. Sincronizar Tema sin saltos visuales
+        // 1. Tema
         var guardado = localStorage.getItem('wiTema');
         var tema = guardado === 'noche' || guardado === 'luz'
           ? guardado
@@ -59,7 +60,22 @@ const colorNoche = configurar.tema?.colorNoche || '#0e0617';
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.content = tema === 'noche' ? colorNoche : colorLuz;
 
-        // 2. Sincronizar Estado Colapsado del Sidebar
+        // 2. Temporada desde timeline.json
+        var now = new Date();
+        var mmdd = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        var season = 'normal';
+        for (var i = 0; i < timelineJson.length; i++) {
+          var item = timelineJson[i];
+          if (!item || item.activo === false) continue;
+          if (item.desde <= item.hasta) {
+            if (mmdd >= item.desde && mmdd <= item.hasta) { season = item.id; break; }
+          } else {
+            if (mmdd >= item.desde || mmdd <= item.hasta) { season = item.id; break; }
+          }
+        }
+        document.documentElement.dataset.season = season;
+
+        // 3. Estado Colapsado
         var colapsado = localStorage.getItem('timewii_sidebar_collapsed') === 'true';
         if (colapsado && window.innerWidth >= 901) {
           document.documentElement.classList.add('wii-sidebar-is-collapsed');
@@ -70,7 +86,7 @@ const colorNoche = configurar.tema?.colorNoche || '#0e0617';
     })();
   </script>
 
-  <!-- 🎨 Estilos Globales Inlined (Fuentes + FontAwesome + WiTema + App): 0 peticiones CSS bloqueantes -->
+  <!-- 🎨 Estilos Globales Inlined: 0 peticiones CSS bloqueantes -->
   <style is:global data-astro-transition-persist="global-css" set:html={globalCss}></style>
 
   <!-- Client Router de Astro para Navegación SPA Fluida (0ms) -->
@@ -78,163 +94,30 @@ const colorNoche = configurar.tema?.colorNoche || '#0e0617';
 </head>
 
 <body>
-  <div class="wii-shell">
-    <!-- 1. Barra Lateral Desktop (>= 901px) -->
-    <Sidebar />
+  <!-- Orbes Estacionales Ambientales (0 imágenes pesadas, GPU puro) -->
+  <div class="wi-orbs" aria-hidden="true">
+    <div class="wi-season-bg-layer"></div>
+    <div class="wi-orb wi-orb-1"></div>
+    <div class="wi-orb wi-orb-2"></div>
+    <div class="wi-orb wi-orb-3"></div>
+    <div class="wi-season-particles" id="wiParticles"></div>
+  </div>
 
-    <!-- 2. Área de Contenido Principal (Sin Header: Máximo Espacio Vertical) -->
+  <div class="wii-shell">
+    <Sidebar idioma={idiomaActivo} />
+
     <div class="wii-main-area">
-      <!-- Lienzo Principal de Contenido -->
-      <main class="wii-content">
+      <main id="wimain" class="wii-content">
         <slot />
       </main>
     </div>
   </div>
 
-  <!-- 3. Barra Inferior Móvil Fija (z-index: 9999) -->
-  <NavBottom />
+  <NavBottom idioma={idiomaActivo} />
+  <AboutModal idioma={idiomaActivo} />
 
-  <!-- 4. Modal Informativo ABOUT & Privacidad -->
-  <AboutModal />
-
-  <!-- Despachador Único de la App (Tema, Gestos, Colapso y Modales) -->
   <script>
-    import { alternarTema, obtenerTema } from '@widev/tema.js';
-    import { iniciarGestosSwipe } from '@widev/gestos.js';
-    import { tituloPro } from '@widev/tituloPro.js';
-
-    function sincronizarUI() {
-      const t = document.documentElement.dataset.theme || obtenerTema();
-      const esNoche = t === 'noche';
-
-      // Sidebar & Controles de Tema
-      const txtS = document.getElementById('textoTemaSidebar');
-      const icoS = document.getElementById('iconoTemaSidebar');
-      if (txtS) txtS.textContent = esNoche ? 'Modo Luz' : 'Tema Noche';
-      if (icoS) icoS.className = esNoche ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-
-      // Sincronizar estado colapsado en Sidebar y Main Area
-      const isCollapsed = localStorage.getItem('timewii_sidebar_collapsed') === 'true';
-      const sb = document.getElementById('wiiSidebar');
-      const ma = document.querySelector('.wii-main-area');
-      if (isCollapsed && window.innerWidth >= 901) {
-        document.documentElement.classList.add('wii-sidebar-is-collapsed');
-        if (sb) sb.classList.add('collapsed');
-        if (ma) ma.classList.add('collapsed');
-      } else {
-        document.documentElement.classList.remove('wii-sidebar-is-collapsed');
-        if (sb) sb.classList.remove('collapsed');
-        if (ma) ma.classList.remove('collapsed');
-      }
-    }
-
-    if (typeof window !== 'undefined' && !(window as any).__wiAppDelegated) {
-      (window as any).__wiAppDelegated = true;
-
-      // Delegación de Eventos Click
-      document.addEventListener('click', (e: any) => {
-        // A. Alternar Tema
-        const btnTema = e.target.closest('#btnTemaSidebar, #btnTemaBottom, #btnThemeToggle');
-        if (btnTema) {
-          e.preventDefault();
-          alternarTema();
-          sincronizarUI();
-          return;
-        }
-
-        // B. Colapsar / Expandir Sidebar con LocalStorage
-        const btnCollapse = e.target.closest('#btnCollapseSidebar');
-        if (btnCollapse) {
-          e.preventDefault();
-          const currentlyCollapsed = localStorage.getItem('timewii_sidebar_collapsed') === 'true';
-          const newState = !currentlyCollapsed;
-          localStorage.setItem('timewii_sidebar_collapsed', newState ? 'true' : 'false');
-          sincronizarUI();
-          return;
-        }
-
-        // C. Abrir Modal About
-        const btnAbout = e.target.closest('#btnAboutSidebar');
-        if (btnAbout) {
-          e.preventDefault();
-          const modal = document.getElementById('modalAboutBackdrop');
-          if (modal) {
-            modal.style.display = 'flex';
-            document.documentElement.classList.add('wii-modal-open');
-            document.body.classList.add('wii-modal-open');
-          }
-          return;
-        }
-
-        // D. Cerrar Modal About
-        const btnCloseAbout = e.target.closest('#btnCerrarAbout, #btnEntendidoAbout');
-        if (btnCloseAbout) {
-          e.preventDefault();
-          const modal = document.getElementById('modalAboutBackdrop');
-          if (modal) {
-            modal.style.display = 'none';
-            document.documentElement.classList.remove('wii-modal-open');
-            document.body.classList.remove('wii-modal-open');
-          }
-          return;
-        }
-
-        // E. Click en el backdrop del modal para cerrar
-        if (e.target && e.target.id === 'modalAboutBackdrop') {
-          e.target.style.display = 'none';
-          document.documentElement.classList.remove('wii-modal-open');
-          document.body.classList.remove('wii-modal-open');
-          return;
-        }
-
-        // F. Micro-vibración háptica al pulsar el dock inferior o ítems de navegación
-        const dockBtn = e.target.closest('.wii-nav-dock-btn, .wii-nav-item');
-        if (dockBtn && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-          navigator.vibrate(8);
-        }
-      });
-
-      // Atajos de teclado ergonómicos
-      document.addEventListener('keydown', (e: KeyboardEvent) => {
-        // Alt + C -> Colapsar / Expandir Sidebar
-        if (e.altKey && (e.key === 'c' || e.key === 'C')) {
-          e.preventDefault();
-          const currentlyCollapsed = localStorage.getItem('timewii_sidebar_collapsed') === 'true';
-          localStorage.setItem('timewii_sidebar_collapsed', !currentlyCollapsed ? 'true' : 'false');
-          sincronizarUI();
-        }
-        // Alt + L -> Alternar Tema
-        else if (e.altKey && (e.key === 'l' || e.key === 'L')) {
-          e.preventDefault();
-          alternarTema();
-          sincronizarUI();
-        }
-        // Escape -> Cerrar modal About
-        else if (e.key === 'Escape') {
-          const modal = document.getElementById('modalAboutBackdrop');
-          if (modal && modal.style.display !== 'none') {
-            modal.style.display = 'none';
-            document.documentElement.classList.remove('wii-modal-open');
-            document.body.classList.remove('wii-modal-open');
-          }
-        }
-      });
-
-      window.addEventListener('witema-changed', sincronizarUI);
-    }
-
-    // Inicializar Motor Universal de Gestos Swipe
-    iniciarGestosSwipe();
-
-    // Iniciar Reloj Dinámico en el <title> de la Pestaña sincronizado con wii.js
-    tituloPro();
-
-    // Sincronizar en cada cambio de ruta SPA
-    sincronizarUI();
-    document.addEventListener('astro:page-load', () => {
-      sincronizarUI();
-      tituloPro();
-    });
+    import '@layouts/principal.js';
   </script>
 </body>
 </html>

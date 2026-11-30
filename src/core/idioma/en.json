@@ -1,0 +1,37 @@
+{
+  "nav": {
+    "general": { "label": "GENERAL", "short": "General" },
+    "geography": { "label": "TIME", "short": "Time" },
+    "time": { "label": "TIME", "short": "Time" },
+    "metricas": { "label": "METRICS", "short": "Metrics" },
+    "metrics": { "label": "METRICS", "short": "Metrics" },
+    "eeuu": { "label": "USA & CULTURE", "short": "USA" },
+    "usa": { "label": "USA & CULTURE", "short": "USA" },
+    "ruleta": { "label": "WHEEL & BREAK", "short": "Wheel" },
+    "wheel": { "label": "WHEEL & BREAK", "short": "Wheel" },
+    "calculadora": { "label": "CALCULATOR", "short": "Calc" },
+    "calculator": { "label": "CALCULATOR", "short": "Calc" }
+  },
+  "util": {
+    "temaLuz": "Dark Mode",
+    "temaNoche": "Light Mode",
+    "idioma": "English (EN)",
+    "about": "ABOUT",
+    "collapse": "COLLAPSE"
+  },
+  "about": {
+    "version": "Version",
+    "secureBadge": "100% Local-First & Private",
+    "lead": "Built for educational and professional use as an ergonomic, private, high-speed workstation for remote advisors assisting US customers.",
+    "card1Title": "Educational & Professional Use",
+    "card1Desc": "Designed to improve call communication, US time zones, English phonetic spelling, and CSAT quality goal tracking.",
+    "card2Title": "Zero External Servers",
+    "card2Desc": "TimeWii runs with zero remote databases or cloud storage. All preferences stay strictly inside your browser's localStorage.",
+    "card3Title": "Total Privacy & Compliance",
+    "card3Desc": "Your metrics, presets, and shift controls stay exclusively on your device. Zero analytics trackers and zero sensitive data.",
+    "card4Title": "Instant 0ms Performance",
+    "card4Desc": "Statically built with Astro and on-demand script loading for instant memory execution with zero network lag during calls.",
+    "footerCopy": "Crafted with care by Wilder Taype",
+    "btnClose": "Got it"
+  }
+}

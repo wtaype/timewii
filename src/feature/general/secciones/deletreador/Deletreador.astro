@@ -1,0 +1,50 @@
+---
+// src/feature/general/secciones/deletreador/Deletreador.astro
+// 🔤 Cuadro 2: Deletreador Fonético Amigable (General por defecto + Lugares, Nombres, Militar)
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
+
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('../../idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma).deletreador;
+---
+
+<div class="gen-card gen-card--speller" id="cuadroDeletreador">
+  <div class="gen-card-header">
+    <div class="gen-header-title">
+      <i class="fa-solid fa-spell-check gen-icon-mco"></i>
+      <span data-g-i18n="deletreador.title">{t.title}</span>
+    </div>
+
+    <!-- Modos: GENERAL primero por defecto -->
+    <div class="gen-speller-modes" id="genSpellerModes">
+      <button type="button" class="gen-mode-btn active" data-mode="general" data-g-i18n="deletreador.modes.general">{t.modes.general}</button>
+      <button type="button" class="gen-mode-btn" data-mode="things" data-g-i18n="deletreador.modes.things">{t.modes.things}</button>
+      <button type="button" class="gen-mode-btn" data-mode="names" data-g-i18n="deletreador.modes.names">{t.modes.names}</button>
+      <button type="button" class="gen-mode-btn" data-mode="military" data-g-i18n="deletreador.modes.military">{t.modes.military}</button>
+    </div>
+  </div>
+
+  <div class="gen-speller-input-wrap">
+    <input
+      type="text"
+      class="gen-speller-input"
+      id="genSpellerInput"
+      data-g-ph="deletreador.placeholder"
+      placeholder={t.placeholder}
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <button type="button" class="gen-speller-clear-btn" id="genSpellerClearBtn" title="Limpiar texto">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <div class="gen-speller-actions-bar">
+    <span class="gen-speller-hint" id="genSpellerCountHint" data-g-i18n="deletreador.hint">{t.hint}</span>
+  </div>
+
+  <div class="gen-speller-output-box" id="genSpellerOutput">
+    <span class="gen-empty-state-text" data-g-i18n="deletreador.empty">{t.empty}</span>
+  </div>
+</div>

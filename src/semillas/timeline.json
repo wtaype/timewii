@@ -1,0 +1,22 @@
+[
+  {
+    "id": "navidad",
+    "nombreEs": "Navidad",
+    "nombreEn": "Christmas",
+    "tagEs": "🎄 Feliz Navidad",
+    "tagEn": "🎄 Merry Xmas",
+    "desde": "11-25",
+    "hasta": "12-27",
+    "activo": true
+  },
+  {
+    "id": "anio-nuevo",
+    "nombreEs": "Año Nuevo",
+    "nombreEn": "New Year",
+    "tagEs": "🥂 Feliz Año Nuevo",
+    "tagEn": "🥂 Happy New Year",
+    "desde": "12-28",
+    "hasta": "01-06",
+    "activo": true
+  }
+]
