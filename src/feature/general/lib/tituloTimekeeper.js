@@ -88,23 +88,6 @@ export function playTkChime() {
   } catch {}
 }
 
-function sendDesktopNotification() {
-  if (typeof window === 'undefined' || !('Notification' in window)) return;
-  if (Notification.permission === 'granted') {
-    const isEn = document.documentElement.lang === 'en';
-    new Notification('TimeWii · TimeKeeper', {
-      body: isEn ? 'Your lunch break ended. Remember to mark TimeKeeper!' : 'Tu hora de almuerzo terminó. ¡Marca TimeKeeper!',
-      icon: '/favicon.ico'
-    });
-  }
-}
-
-export function requestNotifPermissionIfNeeded() {
-  if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
-    try { Notification.requestPermission().catch(() => {}); } catch {}
-  }
-}
-
 export function startLunch(customSeconds = null) {
   const current = getTkState();
   const sec = customSeconds || current.durSec || 3600;
@@ -114,7 +97,6 @@ export function startLunch(customSeconds = null) {
     localStorage.setItem(KEYS.lunchEnd, String(now + sec * 1000));
     localStorage.setItem(KEYS.state, 'lunch');
   } catch {}
-  requestNotifPermissionIfNeeded();
   syncTitleWithTk();
   emitTkChange();
 }
@@ -122,7 +104,6 @@ export function startLunch(customSeconds = null) {
 export function triggerAlert() {
   try { localStorage.setItem(KEYS.state, 'alert'); } catch {}
   playTkChime();
-  sendDesktopNotification();
   syncTitleWithTk();
   emitTkChange();
 }

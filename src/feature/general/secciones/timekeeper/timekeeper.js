@@ -139,51 +139,55 @@ export function initTimekeeper() {
     }
   }
 
-  gearBtn?.addEventListener('click', () => {
-    const hidden = drawer?.classList.toggle('tk-hidden');
-    gearBtn.classList.toggle('active', !hidden);
-  });
+  if (card.dataset.bound !== 'true') {
+    card.dataset.bound = 'true';
 
-  card.querySelectorAll('[data-tk-notif]').forEach((b) => {
-    b.addEventListener('click', () => {
-      setNotifMode(b.getAttribute('data-tk-notif'));
-      syncSettingsUI();
+    gearBtn?.addEventListener('click', () => {
+      const hidden = drawer?.classList.toggle('tk-hidden');
+      gearBtn.classList.toggle('active', !hidden);
     });
-  });
 
-  card.querySelectorAll('[data-tk-dur]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const sec = Number(b.getAttribute('data-tk-dur'));
-      setLunchDurationSec(sec);
-      if (customMin) customMin.value = '';
-      syncSettingsUI();
-      if (sec === 5) {
-        drawer?.classList.add('tk-hidden');
-        gearBtn?.classList.remove('active');
-        startLunch(5);
+    card.querySelectorAll('[data-tk-notif]').forEach((b) => {
+      b.addEventListener('click', () => {
+        setNotifMode(b.getAttribute('data-tk-notif'));
+        syncSettingsUI();
+      });
+    });
+
+    card.querySelectorAll('[data-tk-dur]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const sec = Number(b.getAttribute('data-tk-dur'));
+        setLunchDurationSec(sec);
+        if (customMin) customMin.value = '';
+        syncSettingsUI();
+        if (sec === 5) {
+          drawer?.classList.add('tk-hidden');
+          gearBtn?.classList.remove('active');
+          startLunch(5);
+        }
+      });
+    });
+
+    customMin?.addEventListener('input', () => {
+      const mins = parseInt(customMin.value, 10);
+      if (!isNaN(mins) && mins >= 1 && mins <= 240) {
+        setLunchDurationSec(mins * 60);
+        syncSettingsUI();
       }
     });
-  });
 
-  customMin?.addEventListener('input', () => {
-    const mins = parseInt(customMin.value, 10);
-    if (!isNaN(mins) && mins >= 1 && mins <= 240) {
-      setLunchDurationSec(mins * 60);
-      syncSettingsUI();
-    }
-  });
+    btnWork?.addEventListener('click', () => {
+      if (getTkState().state !== 'working') resetToWorking();
+    });
 
-  btnWork?.addEventListener('click', () => {
-    if (getTkState().state !== 'working') resetToWorking();
-  });
+    btnLunch?.addEventListener('click', () => {
+      const st = getTkState();
+      if (st.state === 'lunch') resetToWorking();
+      else startLunch();
+    });
 
-  btnLunch?.addEventListener('click', () => {
-    const st = getTkState();
-    if (st.state === 'working') startLunch();
-    else if (st.state === 'lunch') resetToWorking();
-  });
-
-  btnConfirm?.addEventListener('click', resetToWorking);
+    btnConfirm?.addEventListener('click', resetToWorking);
+  }
 
   const handleLang = () => { syncSeasonBadge(); renderUI(); };
   if (window.__twTkStateEv) window.removeEventListener('tw-timekeeper-changed', window.__twTkStateEv);

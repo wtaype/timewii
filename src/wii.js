@@ -3,7 +3,7 @@ export const id = 'timewii';
 export const app = 'TimeWii';
 export const slogan = 'Smart tools for you';
 export const by = '@wilder.taype';
-export const version = '3.0.1';
+export const version = '3.0.2';
 export const versionName = 'v3';
 export const linkweb = 'https://timewii.vercel.app';
 
