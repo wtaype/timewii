@@ -27,9 +27,14 @@ export const fmtHHMMSS = (ms) => {
 
 export const fmtClock = (ts) => {
   try {
-    return new Date(ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+    return new Date(ts).toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true
+    });
   } catch {
-    return '--:--';
+    return '--:--:--';
   }
 };
 
@@ -146,6 +151,7 @@ export function syncTitleWithTk() {
     return true;
   }
 
+  document.title = `${fmtClock(Date.now())} · ${nombre}`;
   return false; // tituloPro normal se encarga del reloj cuando está en working
 }
 

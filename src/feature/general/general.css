@@ -670,9 +670,10 @@
 }
 .gen-card--timekeeper[data-lunch-state="alert"] .gen-header-title span { color: var(--warning, #f59e0b); }
 
+.tw-tk-hd { gap: 4px; flex-wrap: wrap; }
 .tk-gear-btn {
   background: var(--inp); border: 1px solid var(--brd); color: var(--tx3);
-  width: 24px; height: 24px; border-radius: 6px; cursor: pointer;
+  width: 22px; height: 22px; border-radius: 6px; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: var(--fz_s1); transition: all var(--tr_f); flex-shrink: 0;
 }
@@ -684,8 +685,8 @@
 }
 .tk-shift-opt {
   border: none; background: transparent; color: var(--tx3);
-  font-family: var(--ff_P); font-size: var(--fz_s1); font-weight: 700;
-  padding: 3px 9px; border-radius: 999px; cursor: pointer;
+  font-family: var(--ff_P); font-size: clamp(0.60rem, 0.78vh, 0.68rem); font-weight: 700;
+  padding: 2px 7px; border-radius: 999px; cursor: pointer; white-space: nowrap;
   display: inline-flex; align-items: center; gap: 4px; transition: all var(--tr_f);
 }
 .tk-dot-mini { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -699,13 +700,13 @@
   background: var(--inp); border: 1px solid var(--brd); user-select: none;
 }
 
-.tk-hud-bar { padding: 0.45vh 0.8vh; background: var(--inp); z-index: 2; }
-.tk-hud-top { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; border-bottom: 1px solid var(--brd); }
-.tk-hud-cell { display: flex; flex-direction: column; line-height: 1.15; }
+.tk-hud-bar { padding: 0.45vh 0.7vh; background: var(--inp); z-index: 2; }
+.tk-hud-top { display: grid; grid-template-columns: auto 1fr auto; gap: 4px; align-items: center; border-bottom: 1px solid var(--brd); }
+.tk-hud-cell { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .tk-hud-center { text-align: center; }
 .tk-hud-right { text-align: right; }
-.tk-hud-cell small { font-size: 0.58rem; font-weight: 700; color: var(--tx3); text-transform: uppercase; letter-spacing: 0.03em; }
-.tk-hud-cell strong { font-family: 'Consolas', monospace; font-size: var(--fz_s2); font-weight: 800; color: var(--tx1); }
+.tk-hud-cell small { font-size: clamp(0.50rem, 0.70vh, 0.56rem); font-weight: 700; color: var(--tx3); text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
+.tk-hud-cell strong { font-family: 'Consolas', monospace; font-size: clamp(0.64rem, 0.85vh, 0.76rem); font-weight: 800; color: var(--tx1); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tk-hud-accent { color: #10b981 !important; }
 .gen-card--timekeeper[data-lunch-state="lunch"] .tk-hud-accent { color: var(--mco) !important; }
 .gen-card--timekeeper[data-lunch-state="alert"] .tk-hud-accent { color: var(--warning, #f59e0b) !important; }
