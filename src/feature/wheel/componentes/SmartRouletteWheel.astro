@@ -1,6 +1,9 @@
 ---
-// src/feature/ruleta/componentes/SmartRouletteWheel.astro
-// 🎯 Super Smart Ruleta Grupal (Canvas): Para Sorteos de Equipo, Exposiciones y Premios
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('../idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma);
 ---
 
 <div class="wii-ruleta-card wii-card-wheel">
@@ -9,51 +12,46 @@
       <i class="fa-solid fa-arrows-spin"></i>
     </div>
     <div class="wii-header-titles">
-      <h2 class="wii-card-title">Super Smart Ruleta de Equipo</h2>
-      <p class="wii-card-sub" id="wheelSubtitle">Sorteos de grupo: selecciona al ganador de dinámicas o premios del equipo</p>
+      <h2 class="wii-card-title">{t.wheelTitle}</h2>
+      <p class="wii-card-sub" id="wheelSubtitle">{t.wheelSubDefault}</p>
     </div>
     <div class="wii-wheel-status-badge">
       <span class="wii-badge-dot"></span>
-      <span id="wheelModeBadge">MODO: GANADOR PREMIO</span>
+      <span id="wheelModeBadge">{t.modeBadgePremio}</span>
     </div>
   </div>
 
   <div class="wii-wheel-station">
-    <!-- Contenedor de la Ruleta y Puntero -->
     <div class="wii-wheel-container">
-      <!-- Puntero Superior -->
       <div class="wii-wheel-pointer" id="wheelPointer">
         <i class="fa-solid fa-caret-down"></i>
       </div>
 
-      <!-- Lienzo Giratorio de la Ruleta (Canvas) -->
       <div class="wii-wheel-disc" id="wheelDisc">
         <canvas id="wheelCanvas" width="440" height="440"></canvas>
       </div>
 
-      <!-- Botón Central de Giro -->
-      <button type="button" class="wii-wheel-center-btn" id="btnSpinWheel" title="¡Girar Ruleta!">
+      <button type="button" class="wii-wheel-center-btn" id="btnSpinWheel" title={t.spinTitle}>
         <i class="fa-solid fa-rotate"></i>
-        <span>GIRAR</span>
+        <span>{t.spinBtn}</span>
       </button>
     </div>
 
-    <!-- Banner / Modal de Anuncio del Ganador -->
     <div class="wii-winner-announcement wii-hidden" id="winnerAnnouncement">
       <div class="wii-winner-trophy">
         <i class="fa-solid fa-trophy" id="winnerIcon"></i>
       </div>
       <div class="wii-winner-info">
-        <span class="wii-winner-tag" id="winnerTag">🏆 ¡GANADOR DEL PREMIO!</span>
+        <span class="wii-winner-tag" id="winnerTag">{t.winnerTagInit}</span>
         <h3 class="wii-winner-name" id="winnerName">Wilder Mendoza</h3>
-        <p class="wii-winner-action-desc" id="winnerActionDesc">¡Felicidades! Ganador de la dinámica de equipo.</p>
+        <p class="wii-winner-action-desc" id="winnerActionDesc">{t.winnerDescPremioKeep}</p>
       </div>
       <div class="wii-winner-controls">
         <button type="button" class="wii-btn-winner-action" id="btnSpinAgain">
-          <i class="fa-solid fa-arrows-rotate"></i> Girar Siguiente
+          <i class="fa-solid fa-arrows-rotate"></i> {t.spinAgain}
         </button>
         <button type="button" class="wii-btn-winner-dismiss" id="btnDismissWinner">
-          <i class="fa-solid fa-check"></i> Listo
+          <i class="fa-solid fa-check"></i> {t.btnDone}
         </button>
       </div>
     </div>

@@ -2,22 +2,23 @@
 // src/feature/metricas/metricasPage.astro
 // 📊 Orquestador Maestro de la Vista /metricas: Calculadora Visual CSAT (Estilo Imagen 1)
 // 5 Cajas Coloreadas, Velocímetro Semicircular, Barra de Distribución y Tabla de Leyenda Fácil
+import { langPrincipal, type Idioma } from '@idioma';
 import CsatInputCards from './componentes/CsatInputCards.astro';
 import CsatSpeedometer from './componentes/CsatSpeedometer.astro';
 import CsatLegendTable from './componentes/CsatLegendTable.astro';
 import './metrics.css';
-interface Props { idioma?: string; }
-const { idioma: _idioma } = Astro.props;
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
 ---
 
 <div class="wii-metricas-container" id="metricasContainer">
   <!-- 1. SECCIÓN SUPERIOR: 5 CAJAS DE CALIFICACIÓN (VERY DISSATISFIED A VERY SATISFIED) -->
-  <CsatInputCards />
+  <CsatInputCards idioma={idioma} />
 
   <!-- 2. SECCIÓN CENTRAL: VELOCÍMETRO SEMICIRCULAR & CONTROL DE META AMIGABLE -->
-  <CsatSpeedometer />
+  <CsatSpeedometer idioma={idioma} />
 
   <!-- 3. SECCIÓN INFERIOR: TABLA DE LEYENDA & DESGLOSE FÁCIL DE CALCULAR -->
-  <CsatLegendTable />
+  <CsatLegendTable idioma={idioma} />
 </div>
 

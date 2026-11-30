@@ -1,8 +1,12 @@
 ---
-// src/feature/eeuu/componentes/EtiquetteCard.astro
-// 🤝 Choque Cultural & Estilo de Vida: EE.UU. vs Perú
-// Estilo guía de viajero/turista en tabla organizada y concisa, sin textos excesivos
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
 import { CULTURE_COMPARISON_DATA } from '@semillas/cultureData.js';
+
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('../idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma);
+const isEn = idioma === 'en';
 ---
 
 <div class="wii-eeuu-card wii-card-etiquette">
@@ -12,8 +16,8 @@ import { CULTURE_COMPARISON_DATA } from '@semillas/cultureData.js';
         <i class="fa-solid fa-handshake"></i>
       </div>
       <div class="wii-header-titles">
-        <h2 class="wii-card-title">Choque Cultural & Estilo de Vida: EE.UU. vs Perú</h2>
-        <p class="wii-card-sub">Guía comparativa rápida: propinas, horarios, enchufes, unidades y costumbres cotidianas</p>
+        <h2 class="wii-card-title">{t.etiquetteTitle}</h2>
+        <p class="wii-card-sub">{t.etiquetteSub}</p>
       </div>
     </div>
   </div>
@@ -24,10 +28,10 @@ import { CULTURE_COMPARISON_DATA } from '@semillas/cultureData.js';
         <thead>
           <tr>
             <th class="wii-th-num wii-cell-center">#</th>
-            <th>Aspecto Cotidiano</th>
-            <th>🇺🇸 En Estados Unidos</th>
-            <th>🇵🇪 En Perú</th>
-            <th>Diferencia Clave / Curiosidad (Nivel Turista)</th>
+            <th>{t.etThAspect}</th>
+            <th>{t.etThUsa}</th>
+            <th>{t.etThPeru}</th>
+            <th>{t.etThDiff}</th>
           </tr>
         </thead>
         <tbody>
@@ -38,25 +42,25 @@ import { CULTURE_COMPARISON_DATA } from '@semillas/cultureData.js';
               </td>
               <td>
                 <div class="wii-tbl-category">
-                  <i class={`fa-solid ${item.icon}`} class="wii-etiquette-ico"></i>
-                  <strong>{item.aspecto}</strong>
+                  <i class={`fa-solid ${item.icon} wii-etiquette-ico`}></i>
+                  <strong>{isEn ? item.aspectoEn : item.aspecto}</strong>
                 </div>
               </td>
               <td>
                 <span class="wii-cell-country">
                   <span class="wii-flag-tag">🇺🇸</span>
-                  <span>{item.usa}</span>
+                  <span>{isEn ? item.usaEn : item.usa}</span>
                 </span>
               </td>
               <td>
                 <span class="wii-cell-country">
                   <span class="wii-flag-tag">🇵🇪</span>
-                  <span>{item.peru}</span>
+                  <span>{isEn ? item.peruEn : item.peru}</span>
                 </span>
               </td>
               <td class="wii-tbl-desc">
                 <span class="wii-culture-tip-pill">
-                  <i class="fa-solid fa-lightbulb wii-ico-bulb"></i> {item.diferencia}
+                  <i class="fa-solid fa-lightbulb wii-ico-bulb"></i> {isEn ? item.diferenciaEn : item.diferencia}
                 </span>
               </td>
             </tr>

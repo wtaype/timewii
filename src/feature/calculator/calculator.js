@@ -3,6 +3,10 @@
 // 100% Cero latencia · Local-First · Soporte de teclado físico · Persistencia en localStorage
 import { Mensaje } from '@widev/mensajes.js';
 import { wiConfirmar } from '@widev/confirmar.js';
+import esLocale from './idioma/es.json';
+import enLocale from './idioma/en.json';
+
+const getT = () => (document.documentElement.lang === 'en' ? enLocale : esLocale);
 
 // =============================================================================
 // ESTADO GLOBAL: PRO (1), VIP (2) Y ULTRA (3)
@@ -540,15 +544,15 @@ function actualizarUltraDisplay() {
   }
   if (expr) {
     if (ultraPrev !== null && ultraOp) {
-      const tc = obtenerUltraTC();
+      const t = getT();
       if (ultraOp === 'desc') {
-        expr.textContent = `${formatearNumero(ultraPrev)}% dscto ${ultraWaiting ? '...' : formatearNumero(ultraInput)}`;
+        expr.textContent = `${formatearNumero(ultraPrev)}% ${t.exprDesc} ${ultraWaiting ? '...' : formatearNumero(ultraInput)}`;
       } else if (ultraOp === 'pct_de') {
-        expr.textContent = `${formatearNumero(ultraPrev)}% de ${ultraWaiting ? '...' : formatearNumero(ultraInput)}`;
+        expr.textContent = `${formatearNumero(ultraPrev)}% ${t.exprOf} ${ultraWaiting ? '...' : formatearNumero(ultraInput)}`;
       } else if (ultraOp === 'to_pen') {
-        expr.textContent = `$ ${formatearNumero(ultraPrev)} a s/ Soles es =`;
+        expr.textContent = `$ ${formatearNumero(ultraPrev)} ${t.exprToPen}`;
       } else if (ultraOp === 'to_usd') {
-        expr.textContent = `S/ ${formatearNumero(ultraPrev)} a $ Dólares es =`;
+        expr.textContent = `S/ ${formatearNumero(ultraPrev)} ${t.exprToUsd}`;
       } else {
         const opSign = ultraOp === '*' ? '×' : ultraOp === '/' ? '÷' : ultraOp;
         if (!ultraWaiting && ultraInput !== '0') {
@@ -647,6 +651,7 @@ function ultraManejarEspecial(accion) {
 }
 
 function ultraEjecutarIgual() {
+  const t = getT();
   ultimaEstacionActiva = 'ultra';
   if (ultraOp === null || ultraPrev === null) return;
 
@@ -667,44 +672,44 @@ function ultraEjecutarIgual() {
     const pagas = parseFloat(Math.max(0, precio - ahorro).toFixed(2));
 
     res = ahorro;
-    operacionHist = `${formatearNumero(pct)}% dscto ${formatearNumero(precio)} es ${ahorro} (pagar: ${pagas})`;
+    operacionHist = `${formatearNumero(pct)}% ${t.exprDesc} ${formatearNumero(precio)} ${t.histIs} ${ahorro} (${t.exprPay} ${pagas})`;
     customSpoken = `${numeroAIngles(ahorro)}`;
     tipoHist = 'DESCUENTO';
-    ultraLastExpr = `${formatearNumero(pct)}% dscto ${formatearNumero(precio)} =`;
-    Mensaje(`Descuento: $${ahorro} | Total a pagar: $${pagas}`, 'exito');
+    ultraLastExpr = `${formatearNumero(pct)}% ${t.exprDesc} ${formatearNumero(precio)} =`;
+    Mensaje(t.msgDescResult.replace('{save}', String(ahorro)).replace('{pay}', String(pagas)), 'exito');
   } else if (op === 'pct_de') {
     const pct = prev;
     const base = curr;
     const calc = parseFloat(((pct * base) / 100).toFixed(4));
 
     res = calc;
-    operacionHist = `${formatearNumero(pct)}% de ${formatearNumero(base)} es ${calc}`;
+    operacionHist = `${formatearNumero(pct)}% ${t.exprOf} ${formatearNumero(base)} ${t.histIs} ${calc}`;
     customSpoken = `${numeroAIngles(calc)}`;
     tipoHist = 'PORCENTAJE';
-    ultraLastExpr = `${formatearNumero(pct)}% de ${formatearNumero(base)} =`;
-    Mensaje(`${pct}% de ${base} es ${calc}`, 'info');
+    ultraLastExpr = `${formatearNumero(pct)}% ${t.exprOf} ${formatearNumero(base)} =`;
+    Mensaje(t.msgPctResult.replace('{pct}', String(pct)).replace('{base}', String(base)).replace('{calc}', String(calc)), 'info');
   } else if (op === 'to_pen') {
     const usd = prev;
     const penStr = (usd * tc).toFixed(2);
     const penNum = parseFloat(penStr);
 
     res = penStr;
-    operacionHist = `$ ${formatearNumero(usd)} a s/ Soles es = ${penStr}`;
+    operacionHist = `$ ${formatearNumero(usd)} ${t.exprToPen} ${penStr}`;
     customSpoken = `${numeroAIngles(penNum).replace(' dollars', ' soles').replace(' dollar', ' sol')}`;
     tipoHist = 'DIVISAS';
-    ultraLastExpr = `$ ${formatearNumero(usd)} a s/ Soles es =`;
-    Mensaje(`$ ${formatearNumero(usd)} = S/ ${penStr} Soles`, 'exito');
+    ultraLastExpr = `$ ${formatearNumero(usd)} ${t.exprToPen}`;
+    Mensaje(t.msgToPenResult.replace('{usd}', formatearNumero(usd)).replace('{pen}', penStr), 'exito');
   } else if (op === 'to_usd') {
     const pen = prev;
     const usdStr = (pen / tc).toFixed(2);
     const usdNum = parseFloat(usdStr);
 
     res = usdStr;
-    operacionHist = `S/ ${formatearNumero(pen)} a $ Dólares es = ${usdStr}`;
+    operacionHist = `S/ ${formatearNumero(pen)} ${t.exprToUsd} ${usdStr}`;
     customSpoken = `${numeroAIngles(usdNum)}`;
     tipoHist = 'DIVISAS';
-    ultraLastExpr = `S/ ${formatearNumero(pen)} a $ Dólares es =`;
-    Mensaje(`S/ ${formatearNumero(pen)} = $ ${usdStr} Dólares`, 'exito');
+    ultraLastExpr = `S/ ${formatearNumero(pen)} ${t.exprToUsd}`;
+    Mensaje(t.msgToUsdResult.replace('{pen}', formatearNumero(pen)).replace('{usd}', usdStr), 'exito');
   } else {
     res = parseFloat(calcularAritmetica(prev, curr, op).toFixed(7));
     const opSign = op === '*' ? '×' : op === '/' ? '÷' : op;
@@ -781,7 +786,7 @@ function configurarUltraStation() {
       const val = parseFloat(ultraInput) || 0;
 
       if (val === 0 && ultraPrev === null) {
-        Mensaje('Ingresa primero el precio del producto y luego presiona el chip de descuento', 'alerta');
+        Mensaje(getT().msgNeedPrice, 'alerta');
         return;
       }
 
@@ -792,7 +797,7 @@ function configurarUltraStation() {
       ultraInput = `${pct}`;
       ultraWaiting = false;
       actualizarUltraDisplay();
-      Mensaje(`Descuento de ${pct}% seleccionado. Presiona '=' para calcular y guardar.`, 'info');
+      Mensaje(getT().msgDescSelected.replace('{pct}', String(pct)), 'info');
     });
   });
 
@@ -801,7 +806,7 @@ function configurarUltraStation() {
   if (tcInput) {
     tcInput.addEventListener('change', () => {
       const tc = obtenerUltraTC();
-      Mensaje(`Tasa preferencial de dólar fijada en S/ ${tc.toFixed(2)}`, 'info');
+      Mensaje(getT().msgTcSet.replace('{tc}', tc.toFixed(2)), 'info');
     });
   }
 }
@@ -826,23 +831,24 @@ function configurarFooterUnificado() {
   const btnClearHist = document.getElementById('btnClearHistory');
   if (btnClearHist) {
     btnClearHist.addEventListener('click', async () => {
+      const t = getT();
       const list = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
       if (list.length === 0) {
-        Mensaje('El historial ya está vacío', 'info');
+        Mensaje(t.msgHistAlreadyEmpty, 'info');
         return;
       }
 
-      const confirmado = await wiConfirmar('¿Estás seguro de que deseas vaciar todos los registros del historial?', {
-        titulo: 'Vaciar Historial',
+      const confirmado = await wiConfirmar(t.confirmClearHistMsg, {
+        titulo: t.confirmClearHistTitle,
         tipo: 'danger',
-        siTexto: 'Sí, vaciar',
-        noTexto: 'Cancelar'
+        siTexto: t.confirmClearHistYes,
+        noTexto: t.confirmClearHistNo
       });
 
       if (confirmado) {
         localStorage.removeItem(STORAGE_KEY_HISTORY);
         renderizarHistorial([]);
-        Mensaje('Historial vaciado correctamente', 'info');
+        Mensaje(t.msgHistCleared, 'info');
       }
     });
   }
@@ -895,6 +901,7 @@ function cargarHistorial() {
 }
 
 function renderizarHistorial(list) {
+  const t = getT();
   const container = document.getElementById('calcHistoryList');
   const empty = document.getElementById('calcHistoryEmpty');
   const wrapper = document.getElementById('calcHistoryWrapper');
@@ -903,7 +910,7 @@ function renderizarHistorial(list) {
   if (!container || !empty) return;
 
   if (counter) {
-    counter.textContent = `${list.length} REGISTRO${list.length === 1 ? '' : 'S'}`;
+    counter.textContent = `${list.length} ${list.length === 1 ? t.histCountSingle : t.histCountMulti}`;
   }
 
   if (list.length === 0) {
@@ -938,10 +945,10 @@ function renderizarHistorial(list) {
         <td class="wii-td-spoken"><span class="wii-hist-spoken-text">${item.comoSeDice || ''}</span></td>
         <td class="wii-td-actions">
           <div class="wii-hist-action-btns">
-            <button type="button" class="wii-btn-hist-edit" data-action="edit" title="Cargar y reutilizar en Calculadora ${item.origen.toUpperCase()}">
+            <button type="button" class="wii-btn-hist-edit" data-action="edit" title="${t.histEditTitle.replace('{station}', item.origen.toUpperCase())}">
               <i class="fa-solid fa-pencil"></i>
             </button>
-            <button type="button" class="wii-btn-hist-del" data-action="delete" title="Eliminar este cálculo">
+            <button type="button" class="wii-btn-hist-del" data-action="delete" title="${t.histDelTitle}">
               <i class="fa-solid fa-trash-can"></i>
             </button>
           </div>
@@ -950,8 +957,8 @@ function renderizarHistorial(list) {
     `;
   }).join('');
 
-  // Delegación de eventos en tabla de historial (Eliminar & Reutilizar con lápiz ✏️)
   container.onclick = (e) => {
+    const tt = getT();
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
 
@@ -968,9 +975,8 @@ function renderizarHistorial(list) {
       const filtrado = list.filter(it => it.id !== id);
       localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(filtrado));
       renderizarHistorial(filtrado);
-      Mensaje('Cálculo eliminado del historial', 'info');
+      Mensaje(tt.msgHistDeleted, 'info');
     } else if (action === 'edit') {
-      // Reutilizar y cargar el valor en la calculadora correspondiente
       const origen = item.origen || 'pro';
       const numStr = `${item.val}`;
 
@@ -982,7 +988,7 @@ function renderizarHistorial(list) {
         vipWaiting = false;
         vipLastExpr = item.expresion;
         actualizarVipDisplay();
-        Mensaje(`Cálculo cargado en Calculadora VIP (${item.val})`, 'exito');
+        Mensaje(tt.msgHistLoaded.replace('{station}', 'VIP').replace('{val}', String(item.val)), 'exito');
       } else if (origen === 'ultra') {
         ultimaEstacionActiva = 'ultra';
         ultraInput = numStr;
@@ -991,7 +997,7 @@ function renderizarHistorial(list) {
         ultraWaiting = false;
         ultraLastExpr = item.expresion;
         actualizarUltraDisplay();
-        Mensaje(`Cálculo cargado en Calculadora Ultra (${item.val})`, 'exito');
+        Mensaje(tt.msgHistLoaded.replace('{station}', 'Ultra').replace('{val}', String(item.val)), 'exito');
       } else {
         ultimaEstacionActiva = 'pro';
         proInput = numStr;
@@ -1000,7 +1006,7 @@ function renderizarHistorial(list) {
         proWaiting = false;
         proLastExpr = item.expresion;
         actualizarProDisplay();
-        Mensaje(`Cálculo cargado en Calculadora Pro (${item.val})`, 'exito');
+        Mensaje(tt.msgHistLoaded.replace('{station}', 'Pro').replace('{val}', String(item.val)), 'exito');
       }
     }
   };

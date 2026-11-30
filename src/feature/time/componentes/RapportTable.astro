@@ -1,8 +1,12 @@
 ---
-// src/feature/geography/componentes/RapportTable.astro
-// 🏛️ Directorio de los 50 Estados USA: 11 Columnas Estructuradas con Curiosidades y Población
-// SIGLA | ESTADO | CAPITAL | CIUDADES CLAVE | ZIP Code | HUSO | HORA LOCAL | PREFIJOS | CLIMA | POBLACION | CURIOSIDADES
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
 import { STATES_DATA, ZONAS_HORARIAS } from '@semillas/statesData.js';
+
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('../idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma);
+const isEn = idioma === 'en';
 
 function obtenerIanaEstado(estado: any) {
   if (estado.abbr === 'AZ') return 'America/Phoenix';
@@ -18,8 +22,8 @@ function obtenerIanaEstado(estado: any) {
         <i class="fa-solid fa-address-book"></i>
       </div>
       <div>
-        <h2 class="wii-table-title">Directorio de los 50 Estados USA & Ciudades Clave</h2>
-        <p class="wii-table-sub">Consulta instantánea de capitales, ciudades, ZIP, prefijos, población y curiosidades útiles</p>
+        <h2 class="wii-table-title">{t.dirTitle}</h2>
+        <p class="wii-table-sub">{t.dirSub}</p>
       </div>
     </div>
 
@@ -31,16 +35,16 @@ function obtenerIanaEstado(estado: any) {
           type="text"
           id="geoSearchInput"
           class="wii-geo-search-input"
-          placeholder="Buscar estado, sigla (TX, FL), ciudad (Dallas, Miami), ZIP, prefijo..."
+          placeholder={t.searchPlaceholder}
           autocomplete="off"
           spellcheck="false"
         />
-        <button type="button" id="btnClearGeoSearch" class="wii-geo-clear-btn" style="display: none;" title="Limpiar búsqueda">
+        <button type="button" id="btnClearGeoSearch" class="wii-geo-clear-btn" style="display: none;" title={t.clearSearchTitle}>
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <div class="wii-geo-count-badge" id="geoStateCounter">
-        50 ESTADOS
+        {t.statesPill}
       </div>
     </div>
   </div>
@@ -48,8 +52,8 @@ function obtenerIanaEstado(estado: any) {
   <!-- Tabs de Filtrado Rápido por Zona Horaria -->
   <div class="wii-geo-filter-tabs" id="geoFilterTabs">
     <button type="button" class="wii-filter-tab active" data-filter="Todos">
-      <span>Todos</span>
-      <span class="wii-tab-num">50</span>
+      <span>{t.allLabel}</span>
+      <span class="wii-tab-num">{STATES_DATA.length}</span>
     </button>
     <button type="button" class="wii-filter-tab" data-filter="Eastern">
       <span class="wii-tab-dot wii-dot-est"></span>
@@ -88,23 +92,25 @@ function obtenerIanaEstado(estado: any) {
     <table class="wii-geo-table" id="geoStatesTable">
       <thead>
         <tr>
-          <th style="width: 55px; text-align: center;">SIGLA</th>
-          <th style="width: 130px;">ESTADO</th>
-          <th style="width: 125px;">CAPITAL</th>
-          <th style="width: 200px;">CIUDADES CLAVE</th>
-          <th style="width: 110px;">ZIP CODE</th>
-          <th style="width: 95px;">HUSO</th>
-          <th style="width: 115px;">HORA LOCAL</th>
-          <th style="width: 140px;">PREFIJOS (ÁREA)</th>
-          <th style="width: 130px;">CLIMA TÍPICO</th>
-          <th style="width: 95px;">POBLACIÓN</th>
-          <th>CURIOSIDADES</th>
+          <th style="width: 55px; text-align: center;">{t.thAbbr}</th>
+          <th style="width: 130px;">{t.thState}</th>
+          <th style="width: 125px;">{t.thCapital}</th>
+          <th style="width: 200px;">{t.thCities}</th>
+          <th style="width: 110px;">{t.thZip}</th>
+          <th style="width: 95px;">{t.thZone}</th>
+          <th style="width: 115px;">{t.thTime}</th>
+          <th style="width: 140px;">{t.thCodes}</th>
+          <th style="width: 130px;">{t.thWeather}</th>
+          <th style="width: 95px;">{t.thPop}</th>
+          <th>{t.thCurio}</th>
         </tr>
       </thead>
       <tbody>
         {STATES_DATA.map((st) => {
           const iana = obtenerIanaEstado(st);
           const zoneClass = `wii-badge-${st.zone.toLowerCase()}`;
+          const weatherTxt = isEn ? (st.weatherEn || st.weather) : st.weather;
+          const curioTxt = isEn ? (st.curioEn || st.curio) : st.curio;
           return (
             <tr
               class="wii-geo-row"
@@ -116,9 +122,9 @@ function obtenerIanaEstado(estado: any) {
               data-zip={st.zip}
               data-pop={st.pop}
               data-codes={st.codes}
-              data-weather={st.weather.toLowerCase()}
-              data-curio={st.curio.toLowerCase()}
-              data-search={`${st.abbr} ${st.name} ${st.cap} ${st.cities} ${st.zip} ${st.codes} ${st.weather} ${st.pop} ${st.curio}`.toLowerCase()}
+              data-weather={weatherTxt.toLowerCase()}
+              data-curio={curioTxt.toLowerCase()}
+              data-search={`${st.abbr} ${st.name} ${st.cap} ${st.cities} ${st.zip} ${st.codes} ${st.weather} ${st.weatherEn || ''} ${st.pop} ${st.curio} ${st.curioEn || ''}`.toLowerCase()}
             >
               <!-- 1. SIGLA -->
               <td class="wii-td-abbr">
@@ -150,7 +156,7 @@ function obtenerIanaEstado(estado: any) {
                 <span class:list={['wii-zone-badge', zoneClass]}>
                   {st.zone}
                 </span>
-                {st.abbr === 'AZ' && <span class="wii-no-dst-tag" title="No observa horario de verano">Sin DST</span>}
+                {st.abbr === 'AZ' && <span class="wii-no-dst-tag" title={t.noDstTitle}>{t.noDstTag}</span>}
               </td>
 
               <!-- 7. HORA LOCAL TICKER -->
@@ -167,7 +173,7 @@ function obtenerIanaEstado(estado: any) {
 
               <!-- 9. CLIMA TÍPICO -->
               <td class="wii-td-weather">
-                <span class="wii-weather-pill">{st.weather}</span>
+                <span class="wii-weather-pill">{weatherTxt}</span>
               </td>
 
               <!-- 10. POBLACIÓN -->
@@ -175,9 +181,9 @@ function obtenerIanaEstado(estado: any) {
                 <span class="wii-pop-pill"><i class="fa-solid fa-users"></i> {st.pop}</span>
               </td>
 
-              <!-- 11. CURIOSIDADES (CORTO Y SUPER ÚTIL) -->
+              <!-- 11. CURIOSIDADES -->
               <td class="wii-td-curio">
-                <span class="wii-curio-text">{st.curio}</span>
+                <span class="wii-curio-text">{curioTxt}</span>
               </td>
             </tr>
           );
@@ -185,12 +191,11 @@ function obtenerIanaEstado(estado: any) {
       </tbody>
     </table>
 
-    <!-- Estado Vacío cuando no hay resultados de búsqueda -->
     <div class="wii-geo-empty" id="geoEmptyState" style="display: none;">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <p>No se encontraron estados para tu búsqueda.</p>
+      <p>{t.emptySearch}</p>
       <button type="button" class="wii-btn-reset-filter" id="btnResetGeoFilter">
-        Restablecer Filtros
+        {t.resetFilters}
       </button>
     </div>
   </div>

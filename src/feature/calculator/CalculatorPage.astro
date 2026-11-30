@@ -2,29 +2,25 @@
 // src/feature/calculadora/calculadoraPage.astro
 // 🧮 Orquestador Maestro de la Vista /calculadora: 3 Calculadoras (VIP Clásica / Pro Azul / Ultra WiTema) + Footer Unificado
 // 100% Variables de witema.css · Tipografía var(--ff_J) · Cero dependencias externas
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
 import CalculadoraVip from './componentes/CalculadoraVip.astro';
 import CalculadoraPro from './componentes/CalculadoraPro.astro';
 import CalculadoraUltra from './componentes/CalculadoraUltra.astro';
 import CalculadoraFooter from './componentes/CalculadoraFooter.astro';
 import './calculator.css';
-interface Props { idioma?: string; }
-const { idioma: _idioma } = Astro.props;
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('./idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma);
 ---
 
-<div class="wii-calc-container" aria-label="Estación de 3 Calculadoras y Tiempos">
-  <!-- TRIO STATION: Fila Superior con 3 Calculadoras (1° Pro / 2° VIP / 3° Ultra) -->
+<div class="wii-calc-container" aria-label={t.containerAria}>
   <div class="wii-calc-trio-grid">
-    <!-- 1. CALCULADORA PRO (Aritmética Científica & Cyan Neón) -->
-    <CalculadoraPro />
-
-    <!-- 2. CALCULADORA VIP (Clásica Dark & Teclas Naranja) -->
-    <CalculadoraVip />
-
-    <!-- 3. CALCULADORA ULTRA (WiTema, Descuentos, Divisas Soles/Dólares & WFM) -->
-    <CalculadoraUltra />
+    <CalculadoraPro idioma={idioma} />
+    <CalculadoraVip idioma={idioma} />
+    <CalculadoraUltra idioma={idioma} />
   </div>
 
-  <!-- FOOTER UNIFICADO: Fila Inferior con Desglose en Vivo & Historial Correlativo -->
-  <CalculadoraFooter />
+  <CalculadoraFooter idioma={idioma} />
 </div>
 

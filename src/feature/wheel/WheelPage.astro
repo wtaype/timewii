@@ -2,25 +2,26 @@
 // src/feature/ruleta/ruletaPage.astro
 // 🎯 Orquestador Maestro de la Vista /ruleta: Super Smart Ruleta Grupal & Sorteos de Equipo
 // Carga desde Excel, autoeliminación de ganadores, orden de exposición y podio de resultados
+import { langPrincipal, type Idioma } from '@idioma';
 import SmartRouletteWheel from './componentes/SmartRouletteWheel.astro';
 import ParticipantsPanel from './componentes/ParticipantsPanel.astro';
 import WinnersTable from './componentes/WinnersTable.astro';
 import './wheel.css';
-interface Props { idioma?: string; }
-const { idioma: _idioma } = Astro.props;
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
 ---
 
 <div class="wii-ruleta-container" id="ruletaContainer">
   <!-- 1. GRID SUPERIOR: RULETA CANVAS (IZQ) & PANEL DE PARTICIPANTES EXCEL (DER) -->
   <div class="wii-ruleta-grid-top">
     <!-- Ruleta Grupal -->
-    <SmartRouletteWheel />
+    <SmartRouletteWheel idioma={idioma} />
 
     <!-- Panel de Control para Supervisor -->
-    <ParticipantsPanel />
+    <ParticipantsPanel idioma={idioma} />
   </div>
 
   <!-- 2. SECCIÓN INFERIOR: PODIO Y RESULTADOS DEL SORTEO -->
-  <WinnersTable />
+  <WinnersTable idioma={idioma} />
 </div>
 

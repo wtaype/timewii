@@ -1,7 +1,9 @@
 ---
-// src/feature/metricas/componentes/CsatSpeedometer.astro
-// 🧭 Velocímetro SVG & Barra de Distribución CSAT (Diseño exacto de la Imagen 1)
-// Con aguja dinámica interactiva, barra segmentada de 5 colores y control de meta amigable
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('../idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma);
 ---
 
 <div class="wii-csat-speedometer-station">
@@ -10,14 +12,14 @@
     <div class="wii-speedo-header">
       <div class="wii-speedo-title-group">
         <i class="fa-solid fa-gauge-high" style="color: var(--mco);"></i>
-        <h3 class="wii-speedo-title">Puntaje CSAT & Distribución Porcentual</h3>
+        <h3 class="wii-speedo-title">{t.speedoTitle}</h3>
       </div>
       <!-- Selector de Metodología de Cálculo -->
       <div class="wii-formula-toggle" id="formulaToggle">
-        <button type="button" class="wii-formula-btn active" data-formula="likert" title="Fórmula oficial normalizada Likert 1-5 (Imagen 1)">
+        <button type="button" class="wii-formula-btn active" data-formula="likert" title={t.likertTitle}>
           Likert 1-5★
         </button>
-        <button type="button" class="wii-formula-btn" data-formula="top2" title="Fórmula Top 2 Box (Porcentaje de 4★ y 5★)">
+        <button type="button" class="wii-formula-btn" data-formula="top2" title={t.top2Title}>
           Top 2 Box
         </button>
       </div>
@@ -72,9 +74,9 @@
 
       <!-- Texto del Puntaje Central (CSAT score 100.00) -->
       <div class="wii-gauge-score-display">
-        <span class="wii-score-label">CSAT score</span>
+        <span class="wii-score-label">{t.scoreLabel}</span>
         <strong class="wii-score-value" id="csatScoreDisplay">100.00</strong>
-        <span class="wii-score-badge badge-good" id="csatScoreBadge">OBJETIVO CUMPLIDO (100.0%)</span>
+        <span class="wii-score-badge badge-good" id="csatScoreBadge">{t.statusAchieved} (100.0%)</span>
       </div>
     </div>
 
@@ -119,19 +121,19 @@
     <div class="wii-goal-header">
       <div class="wii-goal-title-group">
         <i class="fa-solid fa-bullseye" style="color: var(--ok, #00e676);"></i>
-        <h3 class="wii-goal-title">Tu Meta CSAT & Diagnóstico</h3>
+        <h3 class="wii-goal-title">{t.goalTitle}</h3>
       </div>
-      <span class="wii-goal-current-meta" id="txtCurrentMetaBadge">Meta: 92.0%</span>
+      <span class="wii-goal-current-meta" id="txtCurrentMetaBadge">{t.metaPrefix}: 92.0%</span>
     </div>
 
     <!-- Controles de Meta: Steppers Directos, Input Amigable, Slider y Presets -->
     <div class="wii-goal-slider-box">
       <div class="wii-slider-labels">
         <span class="wii-meta-control-title">
-          <i class="fa-solid fa-sliders"></i> Ajustar Meta:
+          <i class="fa-solid fa-sliders"></i> {t.adjustMeta}
         </span>
         <div class="wii-meta-stepper-wrap">
-          <button type="button" class="wii-meta-step-btn" id="btnMetaDec" title="Disminuir meta (-1%)">
+          <button type="button" class="wii-meta-step-btn" id="btnMetaDec" title={t.decMetaTitle}>
             <i class="fa-solid fa-minus"></i>
           </button>
           <div class="wii-meta-input-box">
@@ -143,11 +145,11 @@
               max="100"
               value="92"
               step="1"
-              aria-label="Porcentaje de meta CSAT"
+              aria-label={t.goalInputAria}
             />
             <span class="wii-meta-pct-sign">%</span>
           </div>
-          <button type="button" class="wii-meta-step-btn" id="btnMetaInc" title="Aumentar meta (+1%)">
+          <button type="button" class="wii-meta-step-btn" id="btnMetaInc" title={t.incMetaTitle}>
             <i class="fa-solid fa-plus"></i>
           </button>
         </div>
@@ -161,14 +163,14 @@
         max="100"
         step="1"
         value="92"
-        title="Desliza para cambiar tu meta CSAT"
+        title={t.goalSliderTitle}
       />
 
       <div class="wii-goal-presets">
         <button type="button" class="wii-preset-chip" data-goal="80">80%</button>
         <button type="button" class="wii-preset-chip" data-goal="85">85%</button>
         <button type="button" class="wii-preset-chip" data-goal="90">90%</button>
-        <button type="button" class="wii-preset-chip active" data-goal="92">92% (Objetivo)</button>
+        <button type="button" class="wii-preset-chip active" data-goal="92">92% ({t.goalPresetTarget})</button>
         <button type="button" class="wii-preset-chip" data-goal="95">95%</button>
       </div>
     </div>
@@ -182,29 +184,28 @@
         </div>
         <div class="wii-dh-content">
           <div class="wii-dh-headline" id="diagHeroHeadline">
-            ¡Objetivo Cumplido! 🎉
+            {t.diagAchievedHeadline}
           </div>
           <div class="wii-dh-sub" id="diagHeroSub">
-            +8.00% sobre tu meta de 92.0%
+            +8.00%
           </div>
         </div>
         <div class="wii-dh-stat-box" id="diagHeroStatBox">
           <span class="wii-dh-stat-num" id="diagHeroStatNum">100%</span>
-          <span class="wii-dh-stat-lbl" id="diagHeroStatLbl">CSAT Score</span>
+          <span class="wii-dh-stat-lbl" id="diagHeroStatLbl">{t.scoreLabel}</span>
         </div>
       </div>
 
       <!-- 2. Mensaje Explicativo Dinámico y Motivacional -->
-      <div class="wii-diag-message" id="diagMessageText">
-        🎉 ¡Excelente trabajo! Tienes un CSAT perfecto de <strong>100.00%</strong>. Estás brindando una atención excepcional a tus clientes. 🚀✨ ¡A mantener ese nivel estelar!
+      <div class="wii-diag-message" id="diagMessageText" set:html={t.diagPerfectMsg.replace('{tol}', '0').replace('{meta}', '92')}>
       </div>
 
-      <!-- 3. Métricas Clave del Turno (Cajas Amplias con Tipografía Grande y Amigable) -->
+      <!-- 3. Métricas Clave del Turno -->
       <div class="wii-diag-metrics-grid">
         <div class="wii-diag-metric-cell">
           <div class="wii-dm-header">
             <i class="fa-solid fa-clipboard-check wii-dm-ic"></i>
-            <span class="wii-dm-lbl">Total Encuestas</span>
+            <span class="wii-dm-lbl">{t.totalSurveys}</span>
           </div>
           <strong class="wii-dm-val" id="diagTotalSurveys">5</strong>
         </div>
@@ -212,17 +213,17 @@
         <div class="wii-diag-metric-cell">
           <div class="wii-dm-header">
             <i class="fa-solid fa-award wii-dm-ic"></i>
-            <span class="wii-dm-lbl">Puntos Obtenidos</span>
+            <span class="wii-dm-lbl">{t.pointsObtained}</span>
           </div>
-          <strong class="wii-dm-val" id="diagTotalPoints">25 / 25 pts</strong>
+          <strong class="wii-dm-val" id="diagTotalPoints">25 / 25 {t.pts}</strong>
         </div>
 
         <div class="wii-diag-metric-cell">
           <div class="wii-dm-header">
             <i class="fa-solid fa-shield-halved wii-dm-ic"></i>
-            <span class="wii-dm-lbl">Tolerancia Detonadores</span>
+            <span class="wii-dm-lbl">{t.detractorTolerance}</span>
           </div>
-          <strong class="wii-dm-val" id="diagTolerance">1 adicional</strong>
+          <strong class="wii-dm-val" id="diagTolerance">0 {t.additionalPlural}</strong>
         </div>
       </div>
     </div>

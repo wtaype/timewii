@@ -1,6 +1,9 @@
-// src/feature/metricas/metricas.js
-// 📊 Motor de Cálculo CSAT Visual e Interactivo (Inspirado exactamente en la Imagen 1)
-// Soporta Escala Likert Normalizada (1-5★ = 79.17%), Top 2 Box, Velocímetro SVG y Tabla de Leyenda
+// src/feature/metrics/metrics.js
+// 📊 Motor de Cálculo CSAT Visual e Interactivo
+import esLocale from './idioma/es.json';
+import enLocale from './idioma/en.json';
+
+const getT = () => (document.documentElement.lang === 'en' ? enLocale : esLocale);
 
 const STORAGE_KEY = 'timewii_csat_v4_data';
 
@@ -135,8 +138,9 @@ function calcularMetricas() {
 // ACTUALIZACIÓN VISUAL DEL DOM
 // =============================================================================
 function actualizarInterfaz() {
+  const t = getT();
   const m = calcularMetricas();
-  const { v1, v2, v3, v4, v5, meta, formula } = estado;
+  const { meta, formula } = estado;
 
   // 1. Cajas Superiores de Entrada (Inputs, Sliders, Pct, Pts)
   ['1', '2', '3', '4', '5'].forEach((k) => {
@@ -152,7 +156,7 @@ function actualizarInterfaz() {
     if (input && document.activeElement !== input) input.value = val;
     if (range) range.value = Math.min(30, val);
     if (pctEl) pctEl.textContent = `${pct.toFixed(2)}%`;
-    if (ptsEl) ptsEl.textContent = `${pts} pts`;
+    if (ptsEl) ptsEl.textContent = `${pts} ${t.pts}`;
   });
 
   // 2. Velocímetro SVG & Aguja Dinámica
@@ -161,14 +165,11 @@ function actualizarInterfaz() {
   const scoreDisplay = document.getElementById('csatScoreDisplay');
   const scoreBadge = document.getElementById('csatScoreBadge');
 
-  // Ángulo de la aguja: de -90° (0 de score) a +90° (100 de score)
-  // En score 79.17: -90 + 0.7917 * 180 = 52.5°
   const needleAngle = -90 + (m.activeScore / 100) * 180;
   if (needle) {
     needle.setAttribute('transform', `translate(150, 150) rotate(${needleAngle.toFixed(1)})`);
   }
 
-  // Desplazamiento del arco de color (longitud del semicírculo ~345.5px)
   if (arcFill) {
     const dashoffset = 345.5 * (1 - m.activeScore / 100);
     arcFill.setAttribute('stroke-dashoffset', `${dashoffset.toFixed(1)}`);
@@ -180,21 +181,21 @@ function actualizarInterfaz() {
 
   if (scoreBadge) {
     if (m.total === 0) {
-      scoreBadge.textContent = 'SIN DATOS';
+      scoreBadge.textContent = t.statusNoData;
       scoreBadge.className = 'wii-score-badge';
     } else if (m.activeScore >= meta) {
-      scoreBadge.textContent = `OBJETIVO CUMPLIDO (${m.activeScore.toFixed(1)}%)`;
+      scoreBadge.textContent = `${t.statusAchieved} (${m.activeScore.toFixed(1)}%)`;
       scoreBadge.className = 'wii-score-badge badge-good';
     } else if (m.activeScore >= meta - 5) {
-      scoreBadge.textContent = `EN RANGO DE ALCANCE (${m.activeScore.toFixed(1)}%)`;
+      scoreBadge.textContent = `${t.statusReach} (${m.activeScore.toFixed(1)}%)`;
       scoreBadge.className = 'wii-score-badge badge-warn';
     } else {
-      scoreBadge.textContent = `EN RIESGO (${m.activeScore.toFixed(1)}%)`;
+      scoreBadge.textContent = `${t.statusRisk} (${m.activeScore.toFixed(1)}%)`;
       scoreBadge.className = 'wii-score-badge badge-danger';
     }
   }
 
-  // 3. Barra de Distribución Segmentada Horizontal (Imagen 1)
+  // 3. Barra de Distribución Segmentada Horizontal
   ['1', '2', '3', '4', '5'].forEach((k) => {
     const barSeg = document.getElementById(`segBarV${k}`);
     const pct = m[`pct${k}`];
@@ -203,7 +204,6 @@ function actualizarInterfaz() {
     }
   });
 
-  // Leyenda de Puntos de Color
   const names = ['', 'Very dissatisfied', 'Dissatisfied', 'Neutral', 'Satisfied', 'Very satisfied'];
   ['1', '2', '3', '4', '5'].forEach((k) => {
     const legTxt = document.getElementById(`legTxtV${k}`);
@@ -217,17 +217,15 @@ function actualizarInterfaz() {
   const goalRange = document.getElementById('goalRangeSlider');
   const inputMeta = document.getElementById('inputMetaDirect');
 
-  if (metaBadge) metaBadge.textContent = `Meta: ${meta.toFixed(1)}%`;
+  if (metaBadge) metaBadge.textContent = `${t.metaPrefix}: ${meta.toFixed(1)}%`;
   if (goalRange && document.activeElement !== goalRange) goalRange.value = meta;
   if (inputMeta && document.activeElement !== inputMeta) inputMeta.value = meta;
 
-  // Presets de Meta Activos
   document.querySelectorAll('.wii-preset-chip[data-goal]').forEach((chip) => {
     const g = Number(chip.getAttribute('data-goal'));
     chip.classList.toggle('active', g === meta);
   });
 
-  // Hero Banner de Diagnóstico y Mensaje Motivacional
   const heroBanner = document.getElementById('diagHeroBanner');
   const heroIcon = document.getElementById('diagHeroIcon');
   const heroHeadline = document.getElementById('diagHeroHeadline');
@@ -240,47 +238,65 @@ function actualizarInterfaz() {
   const diagTol = document.getElementById('diagTolerance');
 
   if (diagTotSurveys) diagTotSurveys.textContent = `${m.total}`;
-  if (diagTotPoints) diagTotPoints.textContent = `${m.sumPts} / ${m.total * 5} pts`;
-  if (diagTol) diagTol.textContent = `${m.tolerance} adicional${m.tolerance === 1 ? '' : 'es'}`;
+  if (diagTotPoints) diagTotPoints.textContent = `${m.sumPts} / ${m.total * 5} ${t.pts}`;
+  if (diagTol) {
+    const tolWord = m.tolerance === 1 ? t.additionalSingular : t.additionalPlural;
+    diagTol.textContent = `${m.tolerance} ${tolWord}`;
+  }
 
   if (heroBanner && diagMsg) {
     if (m.total === 0) {
       heroBanner.className = 'wii-diag-hero-banner banner-waiting';
       if (heroIcon) heroIcon.innerHTML = '<i class="fa-solid fa-sparkles"></i>';
-      if (heroHeadline) heroHeadline.innerHTML = '✨ Esperando Primeras Encuestas';
-      if (heroSub) heroSub.textContent = `Meta configurada en ${meta.toFixed(1)}%`;
+      if (heroHeadline) heroHeadline.innerHTML = t.diagWaitingHeadline;
+      if (heroSub) heroSub.textContent = t.diagWaitingSub.replace('{meta}', meta.toFixed(1));
       if (heroStatNum) heroStatNum.textContent = '0';
-      if (heroStatLbl) heroStatLbl.textContent = 'Encuestas';
-      diagMsg.innerHTML = `Ingresa las calificaciones de tu turno para proyectar tu CSAT Score hacia la meta de <strong>${meta}%</strong>. ¡Mucho éxito en tu jornada! 🚀`;
+      if (heroStatLbl) heroStatLbl.textContent = t.diagWaitingStatLbl;
+      diagMsg.innerHTML = t.diagWaitingMsg.replace('{meta}', String(meta));
     } else if (m.activeScore >= meta) {
       heroBanner.className = 'wii-diag-hero-banner banner-achieved';
       if (heroIcon) heroIcon.innerHTML = '<i class="fa-solid fa-trophy"></i>';
       if (heroStatNum) heroStatNum.textContent = `${m.activeScore.toFixed(1)}%`;
-      if (heroStatLbl) heroStatLbl.textContent = '¡Superado!';
+      if (heroStatLbl) heroStatLbl.textContent = t.diagExceededStatLbl;
 
       if (m.activeScore === 100) {
-        if (heroHeadline) heroHeadline.innerHTML = '¡Puntaje Perfecto 100%! 🎉';
-        if (heroSub) heroSub.textContent = `+${m.gap.toFixed(2)}% sobre tu meta de ${meta.toFixed(1)}%`;
-        diagMsg.innerHTML = `🎉 ¡Increíble desempeño! Tienes un CSAT impecable de <strong>100.00%</strong>. Tus clientes están fascinados con tu atención. 🛡️ Tienes colchón para recibir hasta <strong>${m.tolerance} encuesta(s) detonadora(s)</strong> sin caer de tu meta de ${meta}%. ¡A seguir brillando! ✨`;
+        if (heroHeadline) heroHeadline.innerHTML = t.diagPerfectHeadline;
+        if (heroSub) heroSub.textContent = t.diagGapOver.replace('{gap}', m.gap.toFixed(2)).replace('{meta}', meta.toFixed(1));
+        diagMsg.innerHTML = t.diagPerfectMsg
+          .replace('{tol}', String(m.tolerance))
+          .replace('{meta}', String(meta));
       } else {
-        if (heroHeadline) heroHeadline.innerHTML = '¡Objetivo Cumplido con Éxito! 🎉';
-        if (heroSub) heroSub.textContent = `+${m.gap.toFixed(2)}% sobre tu meta de ${meta.toFixed(1)}%`;
-        diagMsg.innerHTML = `👏 ¡Excelente trabajo! Tu CSAT actual es de <strong>${m.activeScore.toFixed(2)}%</strong>, superando con creces tu meta del ${meta}%. 🛡️ Puedes recibir hasta <strong>${m.tolerance} encuesta(s) menor(es)</strong> manteniendo tu objetivo seguro. ¡A seguir con todo! 🚀`;
+        if (heroHeadline) heroHeadline.innerHTML = t.diagAchievedHeadline;
+        if (heroSub) heroSub.textContent = t.diagGapOver.replace('{gap}', m.gap.toFixed(2)).replace('{meta}', meta.toFixed(1));
+        diagMsg.innerHTML = t.diagAchievedMsg
+          .replace('{score}', m.activeScore.toFixed(2))
+          .replace('{meta}', String(meta))
+          .replace('{tol}', String(m.tolerance));
       }
     } else {
       heroBanner.className = 'wii-diag-hero-banner banner-pending';
       if (heroIcon) heroIcon.innerHTML = '<i class="fa-solid fa-bullseye"></i>';
       if (heroHeadline) {
-        heroHeadline.innerHTML = `🎯 Te faltan <strong>${m.needed}</strong> encuesta${m.needed === 1 ? '' : 's'} de 5★`;
+        heroHeadline.innerHTML = m.needed === 1
+          ? t.diagPendingHeadlineOne
+          : t.diagPendingHeadlineMany.replace('{needed}', String(m.needed));
       }
-      if (heroSub) heroSub.textContent = `${m.gap.toFixed(2)}% para alcanzar tu meta de ${meta.toFixed(1)}%`;
+      if (heroSub) {
+        heroSub.textContent = t.diagPendingSub
+          .replace('{gap}', m.gap.toFixed(2))
+          .replace('{meta}', meta.toFixed(1));
+      }
       if (heroStatNum) heroStatNum.textContent = `${m.needed}`;
-      if (heroStatLbl) heroStatLbl.textContent = '5★ Necesarias';
+      if (heroStatLbl) heroStatLbl.textContent = t.diagPendingStatLbl;
 
       if (m.needed <= 2) {
-        diagMsg.innerHTML = `🔥 ¡Estás a un pasito de lograrlo! Solo necesitas <strong>${m.needed} encuesta${m.needed === 1 ? '' : 's'} consecutiva${m.needed === 1 ? '' : 's'} de 5★</strong> para asegurar tu meta de ${meta.toFixed(1)}%. ¡A dar el 100% en tu próxima llamada y lo conquistas! 💪⭐`;
+        diagMsg.innerHTML = (m.needed === 1 ? t.diagPendingMsgCloseOne : t.diagPendingMsgCloseMany)
+          .replace('{needed}', String(m.needed))
+          .replace('{meta}', meta.toFixed(1));
       } else {
-        diagMsg.innerHTML = `💪 ¡Ánimo que cada llamada es una oportunidad de oro! Necesitas <strong>${m.needed} encuestas consecutivas de 5★</strong> para alcanzar o superar tu meta de ${meta.toFixed(1)}%. ¡Conecta con el cliente, brinda tu mejor atención y sumamos ese 5★! ⭐🚀`;
+        diagMsg.innerHTML = t.diagPendingMsgFar
+          .replace('{needed}', String(m.needed))
+          .replace('{meta}', meta.toFixed(1));
       }
     }
   }
@@ -298,7 +314,7 @@ function actualizarInterfaz() {
 
     if (tblVal) tblVal.textContent = val;
     if (tblPct) tblPct.textContent = `${pct.toFixed(2)}%`;
-    if (tblPts) tblPts.textContent = `${val} × ${k}★ = ${pts} pts`;
+    if (tblPts) tblPts.textContent = `${val} × ${k}★ = ${pts} ${t.pts}`;
     if (tblFill) tblFill.style.width = `${pct}%`;
   });
 
@@ -309,17 +325,17 @@ function actualizarInterfaz() {
   const lthBadge = document.getElementById('lthTotalBadge');
 
   if (tblTotSurveys) tblTotSurveys.textContent = `${m.total}`;
-  if (tblTotPoints) tblTotPoints.textContent = `${m.sumPts} / ${m.total * 5} pts`;
+  if (tblTotPoints) tblTotPoints.textContent = `${m.sumPts} / ${m.total * 5} ${t.pts}`;
   if (tblAvgRating) tblAvgRating.textContent = `${m.avgRating.toFixed(2)}★`;
   if (tblFinalCsat) tblFinalCsat.textContent = `${m.activeScore.toFixed(2)}%`;
-  if (lthBadge) lthBadge.textContent = `${m.total} ENCUESTA${m.total === 1 ? '' : 'S'} REGISTRADA${m.total === 1 ? '' : 'S'}`;
+  if (lthBadge) {
+    lthBadge.textContent = (m.total === 1 ? t.legendBadgeSingle : t.legendBadgeMulti).replace('{n}', String(m.total));
+  }
 
-  // Botones de fórmula
   document.querySelectorAll('.wii-formula-btn[data-formula]').forEach((btn) => {
     btn.classList.toggle('active', btn.getAttribute('data-formula') === formula);
   });
 
-  // Guardar en almacenamiento local
   guardarEstado();
 }
 

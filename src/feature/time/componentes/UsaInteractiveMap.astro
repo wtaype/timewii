@@ -1,26 +1,29 @@
 ---
-// src/feature/geography/componentes/UsaInteractiveMap.astro
-// 🗺️ Mapa Vectorial Original de los 50 Estados USA: Interactivo, Ligero y 100% Autónomo
-// Cada estado cuenta con su propio vector SVG con hover dinámico, tooltip con ciudades y población
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
 import { STATES_DATA } from '@semillas/statesData.js';
 import { US_MAP_PATHS } from '@semillas/usMapSvgData.js';
 import { STATE_LABEL_POSITIONS } from '@semillas/usMapCentroids.js';
+
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('../idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma);
+const isEn = idioma === 'en';
 ---
 
 <div class="wii-geo-card wii-card-map">
-  <!-- Cabecera del Mapa -->
   <div class="wii-card-header">
     <div class="wii-card-title-group">
       <div class="wii-card-icon wii-ico-map">
         <i class="fa-solid fa-map-location-dot"></i>
       </div>
       <div class="wii-header-titles">
-        <h2 class="wii-card-title">Mapa Interactivo de los 50 Estados USA</h2>
-        <p class="wii-card-sub">Pasa el cursor por cada estado para ver ciudades, población, huso y curiosidades</p>
+        <h2 class="wii-card-title">{t.mapTitle}</h2>
+        <p class="wii-card-sub">{t.mapSub}</p>
       </div>
     </div>
     <div class="wii-map-status-pill">
-      <span class="wii-legend-dot dot-conus"></span> 50 ESTADOS
+      <span class="wii-legend-dot dot-conus"></span> {t.statesPill}
     </div>
   </div>
 
@@ -58,7 +61,7 @@ import { STATE_LABEL_POSITIONS } from '@semillas/usMapCentroids.js';
                 data-zone={st.zone}
                 data-zip={st.zip}
                 data-pop={st.pop}
-                data-curio={st.curio}
+                data-curio={isEn ? (st.curioEn || st.curio) : st.curio}
               />
             );
           })}
@@ -114,24 +117,24 @@ import { STATE_LABEL_POSITIONS } from '@semillas/usMapCentroids.js';
         </div>
         <div class="wii-tt-body">
           <div class="wii-tt-row">
-            <span class="wii-tt-lbl"><i class="fa-solid fa-landmark"></i> Capital:</span>
+            <span class="wii-tt-lbl"><i class="fa-solid fa-landmark"></i> {t.ttCapital}</span>
             <span class="wii-tt-val" id="ttCap">Sacramento</span>
           </div>
           <div class="wii-tt-row">
-            <span class="wii-tt-lbl"><i class="fa-solid fa-city"></i> Ciudades:</span>
+            <span class="wii-tt-lbl"><i class="fa-solid fa-city"></i> {t.ttCities}</span>
             <span class="wii-tt-val" id="ttCities">Los Angeles, San Francisco, San Diego</span>
           </div>
           <div class="wii-tt-row">
-            <span class="wii-tt-lbl"><i class="fa-solid fa-users"></i> Población:</span>
+            <span class="wii-tt-lbl"><i class="fa-solid fa-users"></i> {t.ttPop}</span>
             <span class="wii-tt-val" id="ttPop">39.0M</span>
           </div>
           <div class="wii-tt-row">
-            <span class="wii-tt-lbl"><i class="fa-solid fa-mail-bulk"></i> ZIP Code:</span>
+            <span class="wii-tt-lbl"><i class="fa-solid fa-mail-bulk"></i> {t.ttZip}</span>
             <span class="wii-tt-val" id="ttZip">900xx–961xx</span>
           </div>
           <div class="wii-tt-curio-box">
             <i class="fa-solid fa-lightbulb" style="color: #f0c547;"></i>
-            <span id="ttCurio">Potencia económica; Silicon Valley y playas doradas.</span>
+            <span id="ttCurio">...</span>
           </div>
         </div>
       </div>
@@ -141,7 +144,7 @@ import { STATE_LABEL_POSITIONS } from '@semillas/usMapCentroids.js';
     <div class="wii-geo-map-legend">
       <div class="wii-map-legend-pills">
         <button type="button" class="wii-leg-btn active" data-zone-filter="Todos">
-          <span class="wii-leg-dot dot-all"></span> Todos (50)
+          <span class="wii-leg-dot dot-all"></span> {t.allCount}
         </button>
         <button type="button" class="wii-leg-btn" data-zone-filter="Pacific">
           <span class="wii-leg-dot dot-pst"></span> Pacific (PST)
@@ -164,7 +167,7 @@ import { STATE_LABEL_POSITIONS } from '@semillas/usMapCentroids.js';
       </div>
       <div class="wii-geo-tip-inline">
         <i class="fa-solid fa-sun" style="color: #f0c547;"></i>
-        <span>Arizona (MST) no utiliza horario de verano (sin DST)</span>
+        <span>{t.azNoDstTip}</span>
       </div>
     </div>
   </div>

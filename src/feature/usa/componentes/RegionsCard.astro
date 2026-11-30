@@ -1,8 +1,12 @@
 ---
-// src/feature/eeuu/componentes/RegionsCard.astro
-// 🗺️ Regiones de EE.UU. comparadas con Ciudades del Perú
-// Vibra, estilo de vida y paralelismos culturales entre las 4 zonas de EE.UU. y regiones peruanas
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
 import { REGIONS_PERU_DATA } from '@semillas/cultureData.js';
+
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('../idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma);
+const isEn = idioma === 'en';
 ---
 
 <div class="wii-eeuu-card wii-card-regions">
@@ -12,8 +16,8 @@ import { REGIONS_PERU_DATA } from '@semillas/cultureData.js';
         <i class="fa-solid fa-earth-americas"></i>
       </div>
       <div class="wii-header-titles">
-        <h2 class="wii-card-title">Regiones de EE.UU. comparadas con Ciudades del Perú</h2>
-        <p class="wii-card-sub">Vibra, estilo de vida y paralelismos culturales entre las 4 zonas de EE.UU. y regiones peruanas</p>
+        <h2 class="wii-card-title">{t.regionsTitle}</h2>
+        <p class="wii-card-sub">{t.regionsSub}</p>
       </div>
     </div>
   </div>
@@ -24,11 +28,11 @@ import { REGIONS_PERU_DATA } from '@semillas/cultureData.js';
         <thead>
           <tr>
             <th class="wii-th-num wii-cell-center">#</th>
-            <th>Región de EE.UU.</th>
-            <th>Estados / Ciudades Clave</th>
-            <th>Vibra & Estilo de Vida</th>
-            <th>Paralelo Cultural en Perú</th>
-            <th>Dato Curioso / Nivel Turista</th>
+            <th>{t.regThUsa}</th>
+            <th>{t.regThStates}</th>
+            <th>{t.regThVibe}</th>
+            <th>{t.regThPeru}</th>
+            <th>{t.regThFun}</th>
           </tr>
         </thead>
         <tbody>
@@ -40,18 +44,18 @@ import { REGIONS_PERU_DATA } from '@semillas/cultureData.js';
               <td>
                 <span class="wii-cell-country">
                   <span class="wii-flag-tag">🇺🇸</span>
-                  <strong>{item.regionUsa}</strong>
+                  <strong>{isEn ? item.regionUsaEn : item.regionUsa}</strong>
                 </span>
               </td>
-              <td><span class="wii-pill-sub">{item.estados}</span></td>
-              <td class="wii-tbl-desc wii-tx-bright">{item.estiloVida}</td>
+              <td><span class="wii-pill-sub">{isEn ? (item.estadosEn || item.estados) : item.estados}</span></td>
+              <td class="wii-tbl-desc wii-tx-bright">{isEn ? item.estiloVidaEn : item.estiloVida}</td>
               <td>
                 <span class="wii-cell-country">
                   <span class="wii-flag-tag">🇵🇪</span>
-                  <strong class="wii-tx-cyan">{item.equivalentePeru}</strong>
+                  <strong class="wii-tx-cyan">{isEn ? item.equivalentePeruEn : item.equivalentePeru}</strong>
                 </span>
               </td>
-              <td class="wii-tbl-desc">{item.detalleTurista}</td>
+              <td class="wii-tbl-desc">{isEn ? item.detalleTuristaEn : item.detalleTurista}</td>
             </tr>
           ))}
         </tbody>

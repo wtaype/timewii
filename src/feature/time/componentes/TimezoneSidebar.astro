@@ -1,7 +1,9 @@
 ---
-// src/feature/geography/componentes/TimezoneSidebar.astro
-// ⏰ Panel Lateral de Husos Horarios (40%): Pacific, Mountain, Central, Eastern y Reloj Local
-// Diseño minimalista, ejecutivo y de alto contraste sin texto excesivo
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('../idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma);
 ---
 
 <aside class="wii-geo-sidebar-panel">
@@ -9,10 +11,10 @@
   <div class="wii-geo-device-box">
     <div class="wii-device-top-row">
       <div class="wii-device-meta">
-        <span class="wii-device-badge"><i class="fa-solid fa-laptop"></i> TU RELOJ LOCAL</span>
-        <span class="wii-device-date-str" id="geoDeviceDate">Hoy: --/--/----</span>
+        <span class="wii-device-badge"><i class="fa-solid fa-laptop"></i> {t.yourLocalClock}</span>
+        <span class="wii-device-date-str" id="geoDeviceDate">{t.today}: --/--/----</span>
       </div>
-      <button type="button" class="wii-format-btn" id="btnToggle24h" title="Alternar formato 12h / 24h">
+      <button type="button" class="wii-format-btn" id="btnToggle24h" title={t.toggle24hTitle}>
         <i class="fa-solid fa-clock"></i>
         <span id="txtFormatLabel">12H</span>
       </button>
@@ -21,15 +23,14 @@
       --:--:-- --
     </div>
     <div class="wii-device-status-row">
-      <span class="wii-sync-indicator"><span class="wii-sync-pulse"></span> Sincronizado</span>
+      <span class="wii-sync-indicator"><span class="wii-sync-pulse"></span> {t.synced}</span>
       <span class="wii-device-zone" id="geoDeviceZone">Local</span>
     </div>
   </div>
 
   <!-- 2. Grid de las 4 Zonas Principales de EE.UU. (Interactivas) -->
   <div class="wii-geo-zones-grid">
-    <!-- PACIFIC TIME -->
-    <div class="wii-tz-card tz-pacific" data-zone-filter="Pacific" title="Clic para filtrar estados Pacific">
+    <div class="wii-tz-card tz-pacific" data-zone-filter="Pacific" title={`${t.clickFilterPrefix} Pacific`}>
       <div class="wii-tz-bar"></div>
       <div class="wii-tz-header">
         <span class="wii-tz-title">PACIFIC TIME</span>
@@ -43,8 +44,7 @@
       </div>
     </div>
 
-    <!-- MOUNTAIN TIME -->
-    <div class="wii-tz-card tz-mountain" data-zone-filter="Mountain" title="Clic para filtrar estados Mountain">
+    <div class="wii-tz-card tz-mountain" data-zone-filter="Mountain" title={`${t.clickFilterPrefix} Mountain`}>
       <div class="wii-tz-bar"></div>
       <div class="wii-tz-header">
         <span class="wii-tz-title">MOUNTAIN TIME</span>
@@ -54,12 +54,11 @@
         --:--:-- --
       </div>
       <div class="wii-tz-footer">
-        <span>AZ (sin DST), CO, UT, etc.</span>
+        <span>{t.azNoDstShort}</span>
       </div>
     </div>
 
-    <!-- CENTRAL TIME -->
-    <div class="wii-tz-card tz-central" data-zone-filter="Central" title="Clic para filtrar estados Central">
+    <div class="wii-tz-card tz-central" data-zone-filter="Central" title={`${t.clickFilterPrefix} Central`}>
       <div class="wii-tz-bar"></div>
       <div class="wii-tz-header">
         <span class="wii-tz-title">CENTRAL TIME</span>
@@ -73,8 +72,7 @@
       </div>
     </div>
 
-    <!-- EASTERN TIME -->
-    <div class="wii-tz-card tz-eastern" data-zone-filter="Eastern" title="Clic para filtrar estados Eastern">
+    <div class="wii-tz-card tz-eastern" data-zone-filter="Eastern" title={`${t.clickFilterPrefix} Eastern`}>
       <div class="wii-tz-bar"></div>
       <div class="wii-tz-header">
         <span class="wii-tz-title">EASTERN TIME</span>
@@ -91,11 +89,11 @@
 
   <!-- 3. Zonas Especiales & Territorios en Cinta Rápida -->
   <div class="wii-geo-special-strip">
-    <div class="wii-special-chip" data-zone-filter="Alaska" title="Filtrar Alaska">
+    <div class="wii-special-chip" data-zone-filter="Alaska" title={`${t.filterTitle} Alaska`}>
       <span class="wii-chip-name">Alaska:</span>
       <span class="wii-chip-clock" id="clockAKST" data-tz="America/Anchorage">--:-- --</span>
     </div>
-    <div class="wii-special-chip" data-zone-filter="Hawaii" title="Filtrar Hawaii">
+    <div class="wii-special-chip" data-zone-filter="Hawaii" title={`${t.filterTitle} Hawaii`}>
       <span class="wii-chip-name">Hawaii:</span>
       <span class="wii-chip-clock" id="clockHST" data-tz="Pacific/Honolulu">--:-- --</span>
     </div>

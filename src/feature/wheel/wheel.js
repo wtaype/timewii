@@ -3,6 +3,10 @@
 // Carga desde Excel, autoeliminación de ganadores, orden de exposición y podio de resultados
 // 100% Local-First con persistencia en LocalStorage (timewii_smart_wheel)
 import { Mensaje } from '@widev/mensajes.js';
+import esLocale from './idioma/es.json';
+import enLocale from './idioma/en.json';
+
+const getT = () => (document.documentElement.lang === 'en' ? enLocale : esLocale);
 
 const STORAGE_KEY = 'timewii_smart_wheel';
 
@@ -106,7 +110,7 @@ export function dibujarRuleta() {
     if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('¡Agrega participantes para girar!', radius, radius);
+    ctx.fillText(getT().canvasEmpty, radius, radius);
     return;
   }
 
@@ -224,6 +228,7 @@ export function dibujarRuleta() {
 
 // 2. Renderizado del Podio / Historial de Ganadores
 function renderizarTablaGanadores() {
+  const t = getT();
   const tbody = document.getElementById('tbodyGanadores');
   if (!tbody) return;
 
@@ -231,7 +236,7 @@ function renderizarTablaGanadores() {
     tbody.innerHTML = `
       <tr>
         <td colspan="6" class="wii-tbl-empty-state">
-          <i class="fa-solid fa-trophy"></i> Aún no se han realizado sorteos. Pulsa <strong>GIRAR</strong> para comenzar.
+          <i class="fa-solid fa-trophy"></i> ${t.tableEmpty}
         </td>
       </tr>
     `;
@@ -239,16 +244,16 @@ function renderizarTablaGanadores() {
   }
 
   tbody.innerHTML = estado.historialGanadores.map((item, idx) => {
-    let modeBadge = '<span class="wii-tbl-pill pill-warning"><i class="fa-solid fa-trophy"></i> Ganador Premio</span>';
+    let modeBadge = `<span class="wii-tbl-pill pill-warning"><i class="fa-solid fa-trophy"></i> ${t.pillPremio}</span>`;
     if (item.modo === 'tarea' || item.modo === 'turno') {
-      modeBadge = '<span class="wii-tbl-pill pill-ok"><i class="fa-solid fa-list-check"></i> Asignación Tarea</span>';
+      modeBadge = `<span class="wii-tbl-pill pill-ok"><i class="fa-solid fa-list-check"></i> ${t.pillTarea}</span>`;
     } else if (item.modo === 'exponer') {
-      modeBadge = '<span class="wii-tbl-pill pill-neutral"><i class="fa-solid fa-chalkboard-user"></i> Quién Expone</span>';
+      modeBadge = `<span class="wii-tbl-pill pill-neutral"><i class="fa-solid fa-chalkboard-user"></i> ${t.pillExponer}</span>`;
     }
 
     const statusPill = item.autoEliminado
-      ? '<span class="wii-tbl-pill pill-danger"><i class="fa-solid fa-user-minus"></i> Autoeliminado</span>'
-      : '<span class="wii-tbl-pill pill-neutral"><i class="fa-solid fa-user-check"></i> En Ruleta</span>';
+      ? `<span class="wii-tbl-pill pill-danger"><i class="fa-solid fa-user-minus"></i> ${t.statusRemoved}</span>`
+      : `<span class="wii-tbl-pill pill-neutral"><i class="fa-solid fa-user-check"></i> ${t.statusInWheel}</span>`;
 
     const orderNum = item.num || (estado.historialGanadores.length - idx);
 
@@ -267,11 +272,11 @@ function renderizarTablaGanadores() {
         <td class="wii-cell-center">
           <div class="wii-tbl-actions-group">
             ${item.autoEliminado ? `
-              <button type="button" class="wii-tbl-action-btn btn-readd-participant" data-name="${item.nombre}" title="Reincorporar a la ruleta">
-                <i class="fa-solid fa-user-plus"></i> Reincorporar
+              <button type="button" class="wii-tbl-action-btn btn-readd-participant" data-name="${item.nombre}" title="${t.readdTitle}">
+                <i class="fa-solid fa-user-plus"></i> ${t.readdBtn}
               </button>
             ` : ''}
-            <button type="button" class="wii-tbl-action-btn btn-delete-winner-row" data-idx="${idx}" title="Eliminar del podio">
+            <button type="button" class="wii-tbl-action-btn btn-delete-winner-row" data-idx="${idx}" title="${t.deleteRowTitle}">
               <i class="fa-solid fa-trash-can"></i>
             </button>
           </div>
@@ -308,7 +313,7 @@ function configurarGiroRuleta() {
     }
 
     if (estado.participantes.length === 0) {
-      Mensaje('¡La ruleta está vacía! Pega o escribe nombres en el panel de supervisor.', 'warning');
+      Mensaje(getT().msgEmptyWheel, 'warning');
       return;
     }
 
@@ -384,6 +389,7 @@ function configurarGiroRuleta() {
 
 // 4. Mostrar Anuncio del Ganador
 function mostrarAnuncioGanador(nombre, autoEliminado) {
+  const t = getT();
   const banner = document.getElementById('winnerAnnouncement');
   const winnerName = document.getElementById('winnerName');
   const winnerTag = document.getElementById('winnerTag');
@@ -395,28 +401,22 @@ function mostrarAnuncioGanador(nombre, autoEliminado) {
   winnerName.textContent = nombre;
 
   if (estado.modo === 'premio') {
-    if (winnerTag) winnerTag.textContent = '🏆 ¡GANADOR DEL PREMIO / DINÁMICA!';
+    if (winnerTag) winnerTag.textContent = t.winnerTagPremio;
     if (winnerIcon) winnerIcon.className = 'fa-solid fa-trophy';
     if (winnerActionDesc) {
-      winnerActionDesc.textContent = autoEliminado
-        ? '¡Felicidades! Se ha registrado su victoria y retirado de la lista para no repetir.'
-        : '¡Felicidades! Ganador de la dinámica de equipo.';
+      winnerActionDesc.textContent = autoEliminado ? t.winnerDescPremioAuto : t.winnerDescPremioKeep;
     }
   } else if (estado.modo === 'tarea') {
-    if (winnerTag) winnerTag.textContent = '📋 ¡ASIGNACIÓN DE TAREA!';
+    if (winnerTag) winnerTag.textContent = t.winnerTagTarea;
     if (winnerIcon) winnerIcon.className = 'fa-solid fa-list-check';
     if (winnerActionDesc) {
-      winnerActionDesc.textContent = autoEliminado
-        ? 'Tarea asignada con éxito y retirado de la ruleta para el siguiente sorteo.'
-        : 'Tarea asignada con éxito al participante.';
+      winnerActionDesc.textContent = autoEliminado ? t.winnerDescTareaAuto : t.winnerDescTareaKeep;
     }
   } else {
-    if (winnerTag) winnerTag.textContent = '🗣️ ¡LE TOCA EXPONER!';
+    if (winnerTag) winnerTag.textContent = t.winnerTagExponer;
     if (winnerIcon) winnerIcon.className = 'fa-solid fa-chalkboard-user';
     if (winnerActionDesc) {
-      winnerActionDesc.textContent = autoEliminado
-        ? 'Ha sido seleccionado para exponer y retirado de la ruleta para el siguiente turno.'
-        : 'Ha sido seleccionado para exponer el tema ante el equipo.';
+      winnerActionDesc.textContent = autoEliminado ? t.winnerDescExponerAuto : t.winnerDescExponerKeep;
     }
   }
 
@@ -476,7 +476,7 @@ function configurarBotonesLista() {
       actualizarTextareaDesdeArray();
       guardarEstado();
       dibujarRuleta();
-      Mensaje('Lista de participantes mezclada aleatoriamente', 'info');
+      Mensaje(getT().msgShuffled, 'info');
     });
   }
 
@@ -488,20 +488,21 @@ function configurarBotonesLista() {
       guardarEstado();
       actualizarContadorParticipantes();
       dibujarRuleta();
-      Mensaje('Equipo de ejemplo cargado', 'success');
+      Mensaje(getT().msgSampleLoaded, 'success');
     });
   }
 
   if (btnClear) {
     btnClear.addEventListener('click', () => {
-      if (confirm('¿Deseas vaciar la lista de participantes?')) {
+      const t = getT();
+      if (confirm(t.confirmClearList)) {
         estado.participantes = [];
         ganadorPendienteEliminar = null;
         actualizarTextareaDesdeArray();
         guardarEstado();
         actualizarContadorParticipantes();
         dibujarRuleta();
-        Mensaje('Lista de participantes vaciada', 'warning');
+        Mensaje(t.msgListCleared, 'warning');
       }
     });
   }
@@ -524,20 +525,21 @@ function configurarOpcionesSorteo() {
   const wheelSub = document.getElementById('wheelSubtitle');
 
   function actualizarVisualModo(modo) {
+    const t = getT();
     modeChips.forEach(chip => {
       chip.classList.toggle('active', chip.getAttribute('data-mode') === modo);
     });
 
     if (modeBadge) {
-      if (modo === 'premio') modeBadge.textContent = 'MODO: GANADOR PREMIO';
-      else if (modo === 'tarea') modeBadge.textContent = 'MODO: ASIGNACIÓN DE TAREA';
-      else modeBadge.textContent = 'MODO: QUIÉN EXPONE';
+      if (modo === 'premio') modeBadge.textContent = t.modeBadgePremio;
+      else if (modo === 'tarea') modeBadge.textContent = t.modeBadgeTarea;
+      else modeBadge.textContent = t.modeBadgeExponer;
     }
 
     if (wheelSub) {
-      if (modo === 'premio') wheelSub.textContent = 'Selecciona al ganador de dinámicas o reconocimientos de turno';
-      else if (modo === 'tarea') wheelSub.textContent = 'Asignación aleatoria de tareas y responsabilidades del equipo';
-      else wheelSub.textContent = 'Sortea quién expone el tema ante el equipo';
+      if (modo === 'premio') wheelSub.textContent = t.wheelSubPremio;
+      else if (modo === 'tarea') wheelSub.textContent = t.wheelSubTarea;
+      else wheelSub.textContent = t.wheelSubExponer;
     }
   }
 
@@ -580,6 +582,7 @@ function configurarAccionesTabla() {
       // Reincorporar participante a la ruleta
       const btnReadd = e.target.closest('.btn-readd-participant');
       if (btnReadd) {
+        const t = getT();
         const nombre = btnReadd.getAttribute('data-name');
         if (nombre && !estado.participantes.includes(nombre)) {
           if (ganadorPendienteEliminar === nombre) {
@@ -590,9 +593,9 @@ function configurarAccionesTabla() {
           actualizarContadorParticipantes();
           dibujarRuleta();
           guardarEstado();
-          Mensaje(`¡<strong>${nombre}</strong> ha sido reincorporado a la ruleta!`, 'success');
+          Mensaje(t.msgReadded.replace('{name}', nombre), 'success');
         } else if (nombre) {
-          Mensaje(`<strong>${nombre}</strong> ya se encuentra en la ruleta`, 'info');
+          Mensaje(t.msgAlreadyIn.replace('{name}', nombre), 'info');
         }
         return;
       }
@@ -612,11 +615,12 @@ function configurarAccionesTabla() {
 
   if (btnClearPodium) {
     btnClearPodium.addEventListener('click', () => {
-      if (confirm('¿Deseas reiniciar el podio de ganadores a cero?')) {
+      const t = getT();
+      if (confirm(t.confirmResetPodium)) {
         estado.historialGanadores = [];
         guardarEstado();
         renderizarTablaGanadores();
-        Mensaje('Podio de ganadores reiniciado con éxito', 'success');
+        Mensaje(t.msgPodiumReset, 'success');
       }
     });
   }

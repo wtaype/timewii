@@ -1,6 +1,9 @@
 ---
-// src/feature/ruleta/componentes/WinnersTable.astro
-// 🏆 Tabla de Resultados & Podio de Ganadores del Sorteo
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('../idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma);
 ---
 
 <div class="wii-ruleta-card wii-card-winners">
@@ -9,13 +12,13 @@
       <i class="fa-solid fa-list-ol"></i>
     </div>
     <div class="wii-header-titles">
-      <h2 class="wii-card-title">Podio de Ganadores & Resultados del Sorteo</h2>
-      <p class="wii-card-sub">Registro cronológico de participantes seleccionados por la ruleta</p>
+      <h2 class="wii-card-title">{t.podiumTitle}</h2>
+      <p class="wii-card-sub">{t.podiumSub}</p>
     </div>
     <div class="wii-winners-header-actions">
-      <button type="button" class="wii-winners-btn btn-danger" id="btnClearWinnersPodium" title="Reiniciar podio de ganadores">
+      <button type="button" class="wii-winners-btn btn-danger" id="btnClearWinnersPodium" title={t.resetPodiumTitle}>
         <i class="fa-solid fa-rotate-left"></i>
-        <span>Reiniciar Podio</span>
+        <span>{t.resetPodiumBtn}</span>
       </button>
     </div>
   </div>
@@ -26,15 +29,14 @@
         <thead>
           <tr>
             <th class="wii-th-center">#</th>
-            <th>Hora de Sorteo</th>
-            <th>Participante Seleccionado</th>
-            <th>Motivo del Sorteo</th>
-            <th>Estado en Ruleta</th>
-            <th class="wii-th-center">Acción Rápida</th>
+            <th>{t.thTime}</th>
+            <th>{t.thWinner}</th>
+            <th>{t.thReason}</th>
+            <th>{t.thStatus}</th>
+            <th class="wii-th-center">{t.thAction}</th>
           </tr>
         </thead>
         <tbody id="tbodyGanadores">
-          <!-- Renderizado dinámico desde ruleta.js -->
         </tbody>
       </table>
     </div>

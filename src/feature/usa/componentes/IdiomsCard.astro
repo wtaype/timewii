@@ -1,8 +1,12 @@
 ---
-// src/feature/eeuu/componentes/IdiomsCard.astro
-// 🗣️ Slang Americano vs Jergas del Perú
-// Equivalencias directas entre modismos de EE.UU. y expresiones populares peruanas
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
 import { IDIOMS_PERU_DATA } from '@semillas/cultureData.js';
+
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('../idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma);
+const isEn = idioma === 'en';
 ---
 
 <div class="wii-eeuu-card wii-card-idioms">
@@ -12,8 +16,8 @@ import { IDIOMS_PERU_DATA } from '@semillas/cultureData.js';
         <i class="fa-solid fa-comments"></i>
       </div>
       <div class="wii-header-titles">
-        <h2 class="wii-card-title">Slang Americano vs Jergas del Perú</h2>
-        <p class="wii-card-sub">Equivalencias directas entre modismos de EE.UU. y modismos peruanos con pronunciación rápida</p>
+        <h2 class="wii-card-title">{t.idiomsTitle}</h2>
+        <p class="wii-card-sub">{t.idiomsSub}</p>
       </div>
     </div>
 
@@ -24,14 +28,14 @@ import { IDIOMS_PERU_DATA } from '@semillas/cultureData.js';
         type="text"
         id="idiomSearchInput"
         class="wii-search-input-idioms"
-        placeholder="Buscar modismo (ej. piece, clima, papayita)..."
+        placeholder={t.idiomsSearchPlaceholder}
         autocomplete="off"
         spellcheck="false"
       />
-      <button type="button" id="btnClearIdiomSearch" class="wii-search-clear-btn" style="display: none;" title="Limpiar búsqueda">
+      <button type="button" id="btnClearIdiomSearch" class="wii-search-clear-btn" style="display: none;" title={t.clearSearchTitle}>
         <i class="fa-solid fa-xmark"></i>
       </button>
-      <span class="wii-search-count-badge" id="idiomCountBadge">{IDIOMS_PERU_DATA.length} MODISMOS</span>
+      <span class="wii-search-count-badge" id="idiomCountBadge">{IDIOMS_PERU_DATA.length} {t.idiomsBadgePlural}</span>
     </div>
   </div>
 
@@ -41,16 +45,16 @@ import { IDIOMS_PERU_DATA } from '@semillas/cultureData.js';
         <thead>
           <tr>
             <th class="wii-th-num wii-cell-center">#</th>
-            <th>Slang en EE.UU.</th>
-            <th>Pronunciación Rápida</th>
-            <th>Jerga Equivalente en Perú</th>
-            <th>Significado Real (En 3 palabras)</th>
-            <th>Situación / Contexto</th>
+            <th>{t.idThSlang}</th>
+            <th>{t.idThPhonetic}</th>
+            <th>{t.idThPeru}</th>
+            <th>{t.idThMeaning}</th>
+            <th>{t.idThContext}</th>
           </tr>
         </thead>
         <tbody id="tbodyModismos">
           {IDIOMS_PERU_DATA.map((item, index) => (
-            <tr class="wii-idiom-row" data-search={`${item.slangUsa} ${item.jergaPeru} ${item.significado}`.toLowerCase()}>
+            <tr class="wii-idiom-row" data-search={`${item.slangUsa} ${item.jergaPeru} ${item.significado} ${item.significadoEn}`.toLowerCase()}>
               <td class="wii-cell-center">
                 <span class="wii-tbl-num">{String(index + 1).padStart(2, '0')}</span>
               </td>
@@ -70,9 +74,9 @@ import { IDIOMS_PERU_DATA } from '@semillas/cultureData.js';
                 </span>
               </td>
               <td>
-                <span class="wii-meaning-pill">{item.significado}</span>
+                <span class="wii-meaning-pill">{isEn ? item.significadoEn : item.significado}</span>
               </td>
-              <td class="wii-tbl-desc">{item.contextoTurista}</td>
+              <td class="wii-tbl-desc">{isEn ? item.contextoTuristaEn : item.contextoTurista}</td>
             </tr>
           ))}
         </tbody>

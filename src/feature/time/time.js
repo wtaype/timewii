@@ -2,6 +2,11 @@
 // 🌐 Motor de Tiempo, Interactividad SVG y Filtros para /geography
 // 100% Cero latencia, interactividad sobre cada uno de los 50 estados SVG
 import { STATES_DATA, ZONAS_HORARIAS } from '@semillas/statesData.js';
+import esLocale from './idioma/es.json';
+import enLocale from './idioma/en.json';
+
+const getT = () => (document.documentElement.lang === 'en' ? enLocale : esLocale);
+const isEnLang = () => document.documentElement.lang === 'en';
 
 let timerId = null;
 let use24Hours = false;
@@ -48,8 +53,9 @@ function actualizarRelojes() {
   const dateTxt = document.getElementById('geoDeviceDate');
   const zoneTxt = document.getElementById('geoDeviceZone');
   if (dateTxt) {
-    const dStr = now.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    dateTxt.textContent = `Hoy: ${dStr}`;
+    const t = getT();
+    const dStr = now.toLocaleDateString(isEnLang() ? 'en-US' : 'es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    dateTxt.textContent = `${t.today}: ${dStr}`;
   }
   if (zoneTxt) {
     try {
@@ -170,7 +176,8 @@ function configurarBuscadorYFiltros() {
     });
 
     if (counter) {
-      counter.textContent = `${visibles} ESTADO${visibles === 1 ? '' : 'S'}`;
+      const t = getT();
+      counter.textContent = `${visibles} ${visibles === 1 ? t.stateSingular : t.statePlural}`;
     }
 
     if (emptyState) {
