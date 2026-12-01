@@ -5,10 +5,10 @@ import { limpiarPrefijoIdioma, buildRuta } from '@idioma';
 export const RUTAS = {
   general: '/',
   time: '/time',
-  metrics: '/metrics',
+  metricas: '/metricas',
   usa: '/usa',
-  wheel: '/wheel',
-  calculator: '/calculator'
+  ruleta: '/ruleta',
+  calculadora: '/calculadora'
 };
 
 export const normalizarRuta = (path = '/') => limpiarPrefijoIdioma(path);

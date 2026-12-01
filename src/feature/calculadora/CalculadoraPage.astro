@@ -7,7 +7,7 @@ import CalculadoraVip from './componentes/CalculadoraVip.astro';
 import CalculadoraPro from './componentes/CalculadoraPro.astro';
 import CalculadoraUltra from './componentes/CalculadoraUltra.astro';
 import CalculadoraFooter from './componentes/CalculadoraFooter.astro';
-import './calculator.css';
+import './calculadora.css';
 interface Props { idioma?: Idioma; }
 const { idioma = langPrincipal } = Astro.props;
 const locales = import.meta.glob('./idioma/*.json', { eager: true, import: 'default' });

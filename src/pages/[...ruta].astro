@@ -4,10 +4,10 @@
 import Principal from '@layouts/Principal.astro';
 import GeneralPage from '@feature/general/GeneralPage.astro';
 import TimePage from '@feature/time/TimePage.astro';
-import MetricsPage from '@feature/metrics/MetricsPage.astro';
+import MetricasPage from '@feature/metricas/MetricasPage.astro';
 import UsaPage from '@feature/usa/UsaPage.astro';
-import WheelPage from '@feature/wheel/WheelPage.astro';
-import CalculatorPage from '@feature/calculator/CalculatorPage.astro';
+import RuletaPage from '@feature/ruleta/RuletaPage.astro';
+import CalculadoraPage from '@feature/calculadora/CalculadoraPage.astro';
 import { app, slogan } from '@wii';
 import { LISTA_IDIOMAS, buildRuta, getCoreLang, type Idioma } from '@idioma';
 
@@ -15,10 +15,10 @@ export function getStaticPaths() {
   const modulos = [
     { id: 'general', href: '/' },
     { id: 'time', href: '/time' },
-    { id: 'metrics', href: '/metrics' },
+    { id: 'metricas', href: '/metricas' },
     { id: 'usa', href: '/usa' },
-    { id: 'wheel', href: '/wheel' },
-    { id: 'calculator', href: '/calculator' }
+    { id: 'ruleta', href: '/ruleta' },
+    { id: 'calculadora', href: '/calculadora' }
   ];
 
   return modulos.flatMap(({ id, href }) =>
@@ -32,10 +32,10 @@ export function getStaticPaths() {
 const PAGES: Record<string, any> = {
   general: GeneralPage,
   time: TimePage,
-  metrics: MetricsPage,
+  metricas: MetricasPage,
   usa: UsaPage,
-  wheel: WheelPage,
-  calculator: CalculatorPage
+  ruleta: RuletaPage,
+  calculadora: CalculadoraPage
 };
 
 const { idioma, modulo } = Astro.props;
