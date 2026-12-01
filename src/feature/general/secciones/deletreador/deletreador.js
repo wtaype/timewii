@@ -1,6 +1,6 @@
 // src/feature/general/secciones/deletreador/deletreador.js
 // 🔤 Controlador del Deletreador: Modo General por defecto + Lugares, Nombres y Militar
-import { PHONETIC_GENERAL } from '@semillas/phoneticGeneral.js';
+import { PHONETIC_GENERAL, PHONETIC_SYMBOLS } from '@semillas/phoneticGeneral.js';
 import { PHONETIC_THINGS } from '@semillas/phoneticThings.js';
 import { PHONETIC_NAMES } from '@semillas/phoneticNames.js';
 import { PHONETIC_MILITARY } from '@semillas/phoneticMilitary.js';
@@ -60,7 +60,7 @@ export function initDeletreador() {
         continue;
       }
 
-      const match = dict[char];
+      const match = dict[char] || PHONETIC_SYMBOLS[char];
       const card = document.createElement('div');
       card.className = 'gen-spell-card';
 

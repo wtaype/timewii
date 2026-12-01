@@ -6,7 +6,7 @@ import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
 import UsaInteractiveMap from './componentes/UsaInteractiveMap.astro';
 import TimezoneSidebar from './componentes/TimezoneSidebar.astro';
 import RapportTable from './componentes/RapportTable.astro';
-import './time.css';
+import './hora.css';
 interface Props { idioma?: Idioma; }
 const { idioma = langPrincipal } = Astro.props;
 const locales = import.meta.glob('./idioma/*.json', { eager: true, import: 'default' });

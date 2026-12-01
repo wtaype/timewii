@@ -4,9 +4,9 @@ import { limpiarPrefijoIdioma, buildRuta } from '@idioma';
 
 export const RUTAS = {
   general: '/',
-  time: '/time',
+  hora: '/hora',
   metricas: '/metricas',
-  usa: '/usa',
+  eeuu: '/eeuu',
   ruleta: '/ruleta',
   calculadora: '/calculadora'
 };

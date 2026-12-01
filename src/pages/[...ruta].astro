@@ -3,9 +3,9 @@
 // ⭐ Enrutador Único Bilingüe de TimeWii — Genera las 12 rutas (ES '/' + EN '/en/...') y carga cada JS bajo demanda
 import Principal from '@layouts/Principal.astro';
 import GeneralPage from '@feature/general/GeneralPage.astro';
-import TimePage from '@feature/time/TimePage.astro';
+import HoraPage from '@feature/hora/HoraPage.astro';
 import MetricasPage from '@feature/metricas/MetricasPage.astro';
-import UsaPage from '@feature/usa/UsaPage.astro';
+import EeuuPage from '@feature/eeuu/EeuuPage.astro';
 import RuletaPage from '@feature/ruleta/RuletaPage.astro';
 import CalculadoraPage from '@feature/calculadora/CalculadoraPage.astro';
 import { app, slogan } from '@wii';
@@ -14,9 +14,9 @@ import { LISTA_IDIOMAS, buildRuta, getCoreLang, type Idioma } from '@idioma';
 export function getStaticPaths() {
   const modulos = [
     { id: 'general', href: '/' },
-    { id: 'time', href: '/time' },
+    { id: 'hora', href: '/hora' },
     { id: 'metricas', href: '/metricas' },
-    { id: 'usa', href: '/usa' },
+    { id: 'eeuu', href: '/eeuu' },
     { id: 'ruleta', href: '/ruleta' },
     { id: 'calculadora', href: '/calculadora' }
   ];
@@ -31,9 +31,9 @@ export function getStaticPaths() {
 
 const PAGES: Record<string, any> = {
   general: GeneralPage,
-  time: TimePage,
+  hora: HoraPage,
   metricas: MetricasPage,
-  usa: UsaPage,
+  eeuu: EeuuPage,
   ruleta: RuletaPage,
   calculadora: CalculadoraPage
 };
