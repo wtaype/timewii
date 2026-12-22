@@ -7,14 +7,14 @@ const t = getFeatureLang(locales, idioma);
 ---
 
 <div class="wii-csat-speedometer-station">
-  <!-- Tarjeta 1: Velocímetro Semicircular & Barra Segmentada -->
+  {/* Tarjeta 1: Velocímetro Semicircular & Barra Segmentada */}
   <div class="wii-speedo-card">
     <div class="wii-speedo-header">
       <div class="wii-speedo-title-group">
         <i class="fa-solid fa-gauge-high" style="color: var(--mco);"></i>
         <h3 class="wii-speedo-title">{t.speedoTitle}</h3>
       </div>
-      <!-- Selector de Metodología de Cálculo -->
+      {/* Selector de Metodología de Cálculo */}
       <div class="wii-formula-toggle" id="formulaToggle">
         <button type="button" class="wii-formula-btn active" data-formula="likert" title={t.likertTitle}>
           Likert 1-5★
@@ -25,7 +25,7 @@ const t = getFeatureLang(locales, idioma);
       </div>
     </div>
 
-    <!-- Contenedor del Velocímetro SVG -->
+    {/* Contenedor del Velocímetro SVG */}
     <div class="wii-gauge-container">
       <svg viewBox="0 0 300 175" class="wii-gauge-svg" id="csatGaugeSvg">
         <defs>
@@ -37,7 +37,7 @@ const t = getFeatureLang(locales, idioma);
           </linearGradient>
         </defs>
 
-        <!-- Arco de fondo gris -->
+        {/* Arco de fondo gris */}
         <path
           d="M 40,150 A 110,110 0 0,1 260,150"
           fill="none"
@@ -46,7 +46,7 @@ const t = getFeatureLang(locales, idioma);
           stroke-linecap="round"
         />
 
-        <!-- Arco de color medidor -->
+        {/* Arco de color medidor */}
         <path
           id="gaugeArcFill"
           d="M 40,150 A 110,110 0 0,1 260,150"
@@ -58,21 +58,21 @@ const t = getFeatureLang(locales, idioma);
           stroke-dashoffset="0"
         />
 
-        <!-- Marcas numéricas 0, 50, 100 (Estilo Imagen 1) -->
+        {/* Marcas numéricas 0, 50, 100 (Estilo Imagen 1) */}
         <text x="32" y="156" class="wii-gauge-tick-text" text-anchor="end">0</text>
         <text x="150" y="24" class="wii-gauge-tick-text" text-anchor="middle">50</text>
         <text x="268" y="156" class="wii-gauge-tick-text" text-anchor="start">100</text>
 
-        <!-- Aguja Indicadora (Needle) con Centro y Giro Dinámico -->
+        {/* Aguja Indicadora (Needle) con Centro y Giro Dinámico */}
         <g id="gaugeNeedleGroup" transform="translate(150, 150) rotate(90)">
-          <!-- Sombra de la aguja -->
+          {/* Sombra de la aguja */}
           <polygon points="-5,0 0,-102 5,0" fill="#0088cc" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.5))" />
           <circle cx="0" cy="0" r="14" fill="#0088cc" />
           <circle cx="0" cy="0" r="6" fill="#ffffff" />
         </g>
       </svg>
 
-      <!-- Texto del Puntaje Central (CSAT score 100.00) -->
+      {/* Texto del Puntaje Central (CSAT score 100.00) */}
       <div class="wii-gauge-score-display">
         <span class="wii-score-label">{t.scoreLabel}</span>
         <strong class="wii-score-value" id="csatScoreDisplay">100.00</strong>
@@ -80,7 +80,7 @@ const t = getFeatureLang(locales, idioma);
       </div>
     </div>
 
-    <!-- Barra de Distribución Horizontal Segmentada (Idéntica a Imagen 1) -->
+    {/* Barra de Distribución Horizontal Segmentada (Idéntica a Imagen 1) */}
     <div class="wii-distribution-section">
       <div class="wii-dist-bar-track">
         <div class="wii-dist-seg seg-v1" id="segBarV1" style="width: 0%;" title="Very dissatisfied: 0.00%"></div>
@@ -90,7 +90,7 @@ const t = getFeatureLang(locales, idioma);
         <div class="wii-dist-seg seg-v5" id="segBarV5" style="width: 100%;" title="Very satisfied: 100.00%"></div>
       </div>
 
-      <!-- Leyenda con Puntos de Color y Porcentajes (Estilo Imagen 1) -->
+      {/* Leyenda con Puntos de Color y Porcentajes (Estilo Imagen 1) */}
       <div class="wii-dist-legend-row">
         <div class="wii-legend-item">
           <span class="wii-dot dot-v1"></span>
@@ -116,7 +116,7 @@ const t = getFeatureLang(locales, idioma);
     </div>
   </div>
 
-  <!-- Tarjeta 2: Control de Meta & Diagnóstico Amigable -->
+  {/* Tarjeta 2: Control de Meta & Diagnóstico Amigable */}
   <div class="wii-goal-control-card">
     <div class="wii-goal-header">
       <div class="wii-goal-title-group">
@@ -126,7 +126,7 @@ const t = getFeatureLang(locales, idioma);
       <span class="wii-goal-current-meta" id="txtCurrentMetaBadge">{t.metaPrefix}: 92.0%</span>
     </div>
 
-    <!-- Controles de Meta: Steppers Directos, Input Amigable, Slider y Presets -->
+    {/* Controles de Meta: Steppers Directos, Input Amigable, Slider y Presets */}
     <div class="wii-goal-slider-box">
       <div class="wii-slider-labels">
         <span class="wii-meta-control-title">
@@ -175,9 +175,9 @@ const t = getFeatureLang(locales, idioma);
       </div>
     </div>
 
-    <!-- Diagnóstico Claro, Amplio y con Altura Óptima -->
+    {/* Diagnóstico Claro, Amplio y con Altura Óptima */}
     <div class="wii-goal-diagnostic-box" id="goalDiagnosticBox">
-      <!-- 1. Hero Banner Prominente: Faltantes Grandes o Felicitación -->
+      {/* 1. Hero Banner Prominente: Faltantes Grandes o Felicitación */}
       <div class="wii-diag-hero-banner banner-achieved" id="diagHeroBanner">
         <div class="wii-dh-icon" id="diagHeroIcon">
           <i class="fa-solid fa-trophy"></i>
@@ -196,11 +196,11 @@ const t = getFeatureLang(locales, idioma);
         </div>
       </div>
 
-      <!-- 2. Mensaje Explicativo Dinámico y Motivacional -->
+      {/* 2. Mensaje Explicativo Dinámico y Motivacional */}
       <div class="wii-diag-message" id="diagMessageText" set:html={t.diagPerfectMsg.replace('{tol}', '0').replace('{meta}', '92')}>
       </div>
 
-      <!-- 3. Métricas Clave del Turno -->
+      {/* 3. Métricas Clave del Turno */}
       <div class="wii-diag-metrics-grid">
         <div class="wii-diag-metric-cell">
           <div class="wii-dm-header">

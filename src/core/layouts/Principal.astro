@@ -50,66 +50,25 @@ const timelineJson = configurar.timeline || [];
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-  <!-- Script Anti-FOUC de Cero Latencia (Tema + Temporada timeline.json + Colapso) -->
-  <script is:inline define:vars={{ colorLuz, colorNoche, timelineJson }} data-astro-rerun>
-    (function () {
-      try {
-        // 1. Tema
-        var guardado = localStorage.getItem('wiTema');
-        var tema = guardado === 'noche' || guardado === 'luz'
-          ? guardado
-          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'noche' : 'luz');
-        document.documentElement.dataset.theme = tema;
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = tema === 'noche' ? colorNoche : colorLuz;
+  {/* Script Anti-FOUC compacto (tema + temporada + colapso + prefs visuales) */}
+  <script is:inline define:vars={{ colorLuz, colorNoche, timelineJson }} data-astro-rerun>(function(){try{var d=document.documentElement,l=localStorage,g=l.getItem('wiTema'),t=g==='noche'||g==='luz'?g:matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'noche':'luz';d.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='noche'?colorNoche:colorLuz;var n=new Date(),mm=String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'),s='normal';for(var i=0;i<timelineJson.length;i++){var x=timelineJson[i];if(!x||x.activo===false)continue;if(x.desde<=x.hasta?mm>=x.desde&&mm<=x.hasta:mm>=x.desde||mm<=x.hasta){s=x.id;break}}d.dataset.season=s;var w=innerWidth,c=l.getItem('timewii_sidebar_collapsed')==='true';d.classList.toggle('wii-sidebar-is-collapsed',(w>=501&&w<=900)||(w>=901&&c));d.classList.toggle('tw-no-particles',l.getItem('tw_particles')==='0');d.classList.toggle('tw-reduced-motion',l.getItem('tw_reduced_motion')==='1')}catch(e){}})()</script>
 
-        // 2. Temporada desde timeline.json
-        var now = new Date();
-        var mmdd = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-        var season = 'normal';
-        for (var i = 0; i < timelineJson.length; i++) {
-          var item = timelineJson[i];
-          if (!item || item.activo === false) continue;
-          if (item.desde <= item.hasta) {
-            if (mmdd >= item.desde && mmdd <= item.hasta) { season = item.id; break; }
-          } else {
-            if (mmdd >= item.desde || mmdd <= item.hasta) { season = item.id; break; }
-          }
-        }
-        document.documentElement.dataset.season = season;
-
-        // 3. Estado Colapsado 3 niveles (>900 preferencia | 501–900 auto-colapsado | <=500 móvil)
-        var w = window.innerWidth;
-        var colapsado = localStorage.getItem('timewii_sidebar_collapsed') === 'true';
-        if ((w >= 501 && w <= 900) || (w >= 901 && colapsado)) {
-          document.documentElement.classList.add('wii-sidebar-is-collapsed');
-        } else {
-          document.documentElement.classList.remove('wii-sidebar-is-collapsed');
-        }
-
-        // 4. Preferencias visuales (partículas y movimiento reducido)
-        document.documentElement.classList.toggle('tw-no-particles', localStorage.getItem('tw_particles') === '0');
-        document.documentElement.classList.toggle('tw-reduced-motion', localStorage.getItem('tw_reduced_motion') === '1');
-      } catch (e) {}
-    })();
-  </script>
-
-  <!-- ⚡ Precarga de fuentes críticas above-the-fold -->
+  {/* Precarga de fuentes críticas above-the-fold */}
   <link rel="preload" href="/google/PlusJakartaSans.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/google/Poppins-700.woff2" as="font" type="font/woff2" crossorigin />
 
-  <!-- 🎨 Fuentes e Iconos externos cacheables 1 año immutable + CSS global persistido + CSS aislado del módulo -->
+  {/* Fuentes e Iconos externos cacheables 1 año immutable + CSS global persistido + CSS aislado del módulo */}
   <link rel="stylesheet" href={`/google/fonts.min.css?v=${configurar.version}`} />
   <link rel="stylesheet" href={`/fontawesome/css/all.min.css?v=${configurar.version}`} />
   <style is:global data-astro-transition-persist="global-css" set:html={globalCss}></style>
   {moduloCss && <style is:global data-modulo-css={modulo} set:html={moduloCss}></style>}
 
-  <!-- Client Router de Astro para Navegación SPA Fluida (0ms) -->
+  {/* Client Router de Astro para Navegación SPA Fluida (0ms) */}
   <ClientRouter fallback="swap" />
 </head>
 
 <body>
-  <!-- Orbes Estacionales Ambientales (0 imágenes pesadas, GPU puro) -->
+  {/* Orbes Estacionales Ambientales (GPU puro) */}
   <div class="wi-orbs" aria-hidden="true">
     <div class="wi-season-bg-layer"></div>
     <div class="wi-orb wi-orb-1"></div>

@@ -592,6 +592,8 @@
    3. SECCIÓN INFERIOR: DIRECTORIO DE 50 ESTADOS EN 11 COLUMNAS (100%)
    ========================================================================== */
 .wii-geo-rapport-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 620px;
   display: flex;
   flex-direction: column;
   background: var(--wb);

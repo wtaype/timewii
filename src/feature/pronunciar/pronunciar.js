@@ -101,6 +101,7 @@ export function init() {
   let playingMode = '';
   let recognition = null;
   let isRecording = false;
+  let micNoticeTimer = null;
   let missedQueue = [];
 
   const syncSeg = (id, attr, val) => {
@@ -210,7 +211,10 @@ export function init() {
     }
     missedQueue = aligned.filter((x) => x.status === 'miss' || x.status === 'near').map((x) => x.word);
     if (missedBtn) missedBtn.hidden = !missedQueue.length || !canTts;
-    if (evalHint) evalHint.textContent = missedQueue.length ? t.hintClick : t.allGood;
+    if (evalHint) {
+      evalHint.textContent = missedQueue.length ? t.hintClick : t.allGood;
+      evalHint.hidden = !!(micState && !micState.hidden);
+    }
   }
 
   function stopMic() {
@@ -223,14 +227,28 @@ export function init() {
     const rSpan = recBtn?.querySelector('span');
     if (rSpan) rSpan.textContent = getT().right.recStart;
     if (micState && micState.dataset.sticky !== '1') micState.hidden = true;
+    if (evalHint) evalHint.hidden = !!(micState && !micState.hidden);
+  }
+
+  function clearMicNotice() {
+    clearTimeout(micNoticeTimer);
+    micNoticeTimer = null;
+    if (micState) { micState.dataset.sticky = '0'; micState.hidden = true; }
+    if (evalHint) evalHint.hidden = false;
   }
 
   function setMicNotice(txt, sticky = false, isErr = false) {
     if (!micState) return;
+    clearTimeout(micNoticeTimer);
+    micNoticeTimer = null;
     micState.textContent = txt;
     micState.dataset.sticky = sticky ? '1' : '0';
     micState.classList.toggle('is-err', isErr);
     micState.hidden = !txt;
+    if (evalHint) evalHint.hidden = !!txt;
+    if (isErr && txt) {
+      micNoticeTimer = setTimeout(clearMicNotice, 30000);
+    }
   }
 
   // ── Controles de cabecera ──
@@ -402,8 +420,17 @@ export function init() {
         if (transcript) transcript.value = (finalTxt + interim).trim();
         runEvaluation();
       };
-      rec.onerror = () => {
-        setMicNotice(getT().right.micBlocked, true, true);
+      rec.onerror = (ev) => {
+        const err = ev?.error || '';
+        if (err === 'aborted') { stopMic(); return; }
+        if (err === 'no-speech') {
+          if (!transcript?.value.trim()) setMicNotice(getT().right.noSpeech, true, true);
+          stopMic();
+          return;
+        }
+        if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
+          setMicNotice(getT().right.micBlocked, true, true);
+        }
         stopMic();
       };
       rec.onend = () => {
@@ -472,6 +499,7 @@ export function init() {
   document.addEventListener('astro:before-swap', () => {
     stopPlayback();
     stopMic();
+    clearTimeout(micNoticeTimer);
     if (canTts) window.speechSynthesis.removeEventListener?.('voiceschanged', fillVoices);
   }, { once: true });
 

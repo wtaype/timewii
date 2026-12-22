@@ -33,6 +33,7 @@
     "recStop": "Detener",
     "noMic": "Tu navegador no soporta reconocimiento de voz nativo. Puedes escribir o pegar lo que dijiste abajo para evaluarlo.",
     "micBlocked": "No se pudo activar el micrófono (permiso denegado o bloqueado).",
+    "noSpeech": "No se detectó voz; pulsa Practicar e inténtalo de nuevo.",
     "listening": "Escuchando… lee el párrafo en voz alta.",
     "transcriptPh": "Aquí aparecerá lo que digas con el micrófono (o escríbelo manualmente para evaluar)...",
     "scoreLabel": "Coincidencia estimada",

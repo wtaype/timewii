@@ -33,6 +33,7 @@
     "recStop": "Stop",
     "noMic": "Your browser does not support native speech recognition. You can still type or paste your transcript below to score it.",
     "micBlocked": "Could not start the microphone (permission denied or blocked).",
+    "noSpeech": "No speech detected; click Practice and try again.",
     "listening": "Listening… read the paragraph aloud.",
     "transcriptPh": "Your spoken transcript will appear here (or type it manually to compare)...",
     "scoreLabel": "Estimated match",

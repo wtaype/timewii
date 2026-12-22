@@ -717,6 +717,8 @@
    5. TABLA COMPARATIVA INFERIOR
    ========================================================================== */
 .wii-holidays-table-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
   display: flex;
   flex-direction: column;
   gap: 0.8vh;

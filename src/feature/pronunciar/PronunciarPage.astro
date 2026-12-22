@@ -11,7 +11,7 @@ const t = getFeatureLang(locales, idioma);
 ---
 
 <section class="vz-page" id="vozPage" data-sample-en={VOZ_SAMPLE_EN} data-sample-es={VOZ_SAMPLE_ES}>
-  <!-- Cabecera: título a la izquierda + aviso educativo calmado a la derecha -->
+  {/* Cabecera: título a la izquierda + aviso educativo calmado a la derecha */}
   <header class="vz-hero">
     <div class="vz-hero-left">
       <div class="vz-hero-ico"><i class="fa-solid fa-volume-high"></i></div>
@@ -27,7 +27,7 @@ const t = getFeatureLang(locales, idioma);
     </div>
   </header>
 
-  <!-- Barra organizada de controles (idioma, velocidad, voz + Ejemplo / Limpiar / Reiniciar) -->
+  {/* Barra organizada de controles (idioma, velocidad, voz + Ejemplo / Limpiar / Reiniciar) */}
   <div class="vz-toolbar">
     <div class="vz-toolbar-left">
       <div class="vz-seg" id="vzLangSeg" role="group">
@@ -57,9 +57,9 @@ const t = getFeatureLang(locales, idioma);
     </div>
   </div>
 
-  <!-- Estudio principal 2 columnas -->
+  {/* Estudio principal 2 columnas */}
   <div class="vz-studio">
-    <!-- Columna Izquierda: Pronuncia siguiendo el párrafo -->
+    {/* Columna Izquierda: Pronuncia siguiendo el párrafo */}
     <article class="vz-card">
       <div class="vz-card-head">
         <div>
@@ -100,7 +100,7 @@ const t = getFeatureLang(locales, idioma);
       <div class="vz-words-box" id="vzWordsBox"></div>
     </article>
 
-    <!-- Columna Derecha: Tu Lectura & Evaluación (color verde positivo) -->
+    {/* Columna Derecha: Tu Lectura & Evaluación (color verde positivo) */}
     <article class="vz-card vz-card--eval">
       <div class="vz-card-head">
         <div>
@@ -115,17 +115,15 @@ const t = getFeatureLang(locales, idioma);
         </button>
       </div>
 
-      <div class="vz-mic-state" id="vzMicState" hidden></div>
-
       <textarea
         id="vzTranscript"
-        class="vz-textarea vz-textarea--rec"
+        class="vz-textarea"
         rows="4"
         placeholder={t.right.transcriptPh}
         spellcheck="false"
       ></textarea>
 
-      <!-- Resultado de calificación -->
+      {/* Resultado de calificación */}
       <div class="vz-eval-box" id="vzEvalBox" hidden>
         <div class="vz-eval-top">
           <div>
@@ -147,10 +145,12 @@ const t = getFeatureLang(locales, idioma);
           </button>
         </div>
       </div>
+
+      <div class="vz-mic-state" id="vzMicState" hidden></div>
     </article>
   </div>
 
-  <!-- Palabras para practicar tu inglés (1 clic) -->
+  {/* Palabras para practicar tu inglés (1 clic) */}
   <article class="vz-card vz-bank-card">
     <div class="vz-card-head">
       <div>

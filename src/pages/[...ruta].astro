@@ -56,7 +56,7 @@ const Page = entry.page;
     <Page idioma={idioma} />
   </div>
 
-  <!-- ⚡ Carga Lazy Bajo Demanda: solo descarga el JS del módulo activo (sin doble init) -->
+  {/* ⚡ Carga Lazy Bajo Demanda: solo descarga el JS del módulo activo (sin doble init) */}
   <script>
     const scripts = import.meta.glob('../feature/*/*.js');
     const cargarModulo = async () => {

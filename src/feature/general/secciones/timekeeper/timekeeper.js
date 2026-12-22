@@ -39,15 +39,32 @@ export function initTimekeeper() {
 
   let lastVideoFile = '';
   let lastWidth = '';
-  function setVideoFile(file) {
-    if (!video || lastVideoFile === file) return;
-    lastVideoFile = file;
-    const base = file.replace(/\.mp4$/, '');
+  let videoBooted = false;
+  let idleVideoTimer = null;
+  function attachVideo(file, base) {
+    if (!video || !video.isConnected) return;
     if (!video.getAttribute('src')?.endsWith(file)) {
       video.poster = `/timewii/${base}-poster.webp`;
       video.src = `/timewii/${file}`;
       video.play().catch(() => {});
     }
+  }
+  function setVideoFile(file) {
+    if (!video || lastVideoFile === file) return;
+    lastVideoFile = file;
+    const base = file.replace(/\.mp4$/, '');
+    video.poster = `/timewii/${base}-poster.webp`;
+    if (!videoBooted) {
+      videoBooted = true;
+      const run = () => attachVideo(lastVideoFile, lastVideoFile.replace(/\.mp4$/, ''));
+      if (typeof window.requestIdleCallback === 'function') {
+        idleVideoTimer = window.requestIdleCallback(run, { timeout: 900 });
+      } else {
+        idleVideoTimer = setTimeout(run, 350);
+      }
+      return;
+    }
+    attachVideo(file, base);
   }
 
   const setFill = (w) => { if (fill && lastWidth !== w) { lastWidth = w; fill.style.width = w; } };
@@ -197,6 +214,11 @@ export function initTimekeeper() {
   window.addEventListener('tw-timekeeper-changed', renderUI);
   document.addEventListener('astro:before-swap', () => {
     window.removeEventListener('tw-timekeeper-changed', renderUI);
+    if (idleVideoTimer !== null) {
+      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleVideoTimer);
+      else clearTimeout(idleVideoTimer);
+      idleVideoTimer = null;
+    }
   }, { once: true });
 
   syncSeasonBadge();

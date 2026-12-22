@@ -19,7 +19,7 @@ const t = getFeatureLang(locales, idioma).timekeeper;
       </button>
     </div>
 
-    <!-- Toggle Trabajando | Almuerzo (Almorzando) -->
+    {/* Toggle Trabajando | Almuerzo */}
     <div class="tk-shift-toggle" role="group" aria-label="Control de turno y almuerzo">
       <button type="button" class="tk-shift-opt active" id="tkBtnWorking">
         <span class="tk-dot-mini"></span>
@@ -32,7 +32,7 @@ const t = getFeatureLang(locales, idioma).timekeeper;
     </div>
   </div>
 
-  <!-- Escenario: HUD Superior + Video 100% Completo (Ardilla + Foquita) + HUD Inferior -->
+  {/* Escenario: HUD Superior + Video + HUD Inferior */}
   <div class="tk-stage">
     <div class="tk-hud-bar tk-hud-top">
       <div class="tk-hud-cell">
@@ -53,13 +53,11 @@ const t = getFeatureLang(locales, idioma).timekeeper;
       <video
         id="tkVideo"
         class="tk-video"
-        src="/timewii/work.mp4"
         poster="/timewii/work-poster.webp"
-        autoplay
         loop
         muted
         playsinline
-        preload="metadata"
+        preload="none"
       ></video>
       <div class="tk-season-tag" id="tkSeasonTag"></div>
     </div>
@@ -74,7 +72,7 @@ const t = getFeatureLang(locales, idioma).timekeeper;
       </div>
     </div>
 
-    <!-- Panel Flotante de Ajustes (Pop + Sonido / Solo Pop, 1h, 15min, ⚡ 5s, X min libre) -->
+    {/* Panel Flotante de Ajustes */}
     <div class="tk-settings-overlay tk-hidden" id="tkSettingsDrawer">
       <div class="tk-set-row">
         <span data-g-i18n="timekeeper.setNotif">{t.setNotif}</span>
@@ -94,7 +92,7 @@ const t = getFeatureLang(locales, idioma).timekeeper;
       </div>
     </div>
 
-    <!-- Pop-up Banner de Alerta Timekeeper -->
+    {/* Pop-up Banner de Alerta Timekeeper */}
     <div class="tk-alert-banner" id="tkAlertBanner">
       <i class="fa-solid fa-bell"></i>
       <div class="tk-alert-txt">
@@ -105,7 +103,7 @@ const t = getFeatureLang(locales, idioma).timekeeper;
     </div>
   </div>
 
-  <!-- Pie Fijo: Solo Palabras Positivas -->
+  {/* Pie Fijo: Solo Palabras Positivas */}
   <div class="tk-footer">
     <div class="tk-pos-msg">
       <i class="fa-solid fa-sparkles"></i>

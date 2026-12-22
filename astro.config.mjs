@@ -37,7 +37,22 @@ export default defineConfig({
       cssMinify: true,
       cssCodeSplit: true,
       sourcemap: false,
-      chunkSizeWarningLimit: 800
+      chunkSizeWarningLimit: 800,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            const norm = id.replace(/\\/g, '/');
+            if (norm.includes('/node_modules/astro/')) return 'astro-core';
+            if (
+              norm.includes('/src/core/widev/') ||
+              norm.includes('/src/core/layouts/principal.js') ||
+              norm.includes('/src/feature/general/lib/tituloTimekeeper.js')
+            ) {
+              return 'principal';
+            }
+          }
+        }
+      }
     }
   }
 });

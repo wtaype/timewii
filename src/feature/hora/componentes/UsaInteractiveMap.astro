@@ -27,7 +27,7 @@ const t = getFeatureLang(locales, idioma);
   </div>
 
   <div class="wii-map-viewport-wrapper">
-    <!-- Contenedor del Mapa SVG Propio -->
+    {/* Contenedor del Mapa SVG Propio */}
     <div class="wii-svg-map-stage" id="usaMapStage">
       <svg
         viewBox="0 0 959 593"
@@ -36,7 +36,7 @@ const t = getFeatureLang(locales, idioma);
         preserveAspectRatio="xMidYMid meet"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <!-- Capa de Caminos Vectoriales de Cada Estado (datos en stateLookup JS, 0 atributos duplicados) -->
+        {/* Capa de Caminos Vectoriales de Cada Estado (datos en stateLookup JS, 0 atributos duplicados) */}
         <g class="wii-states-layer" id="statesPathsGroup">
           {STATES_DATA.map((st) => {
             const pathD = US_MAP_PATHS[st.abbr as keyof typeof US_MAP_PATHS] || '';
@@ -52,15 +52,15 @@ const t = getFeatureLang(locales, idioma);
           })}
         </g>
 
-        <!-- Separadores Visuales de Alaska y Hawaii -->
+        {/* Separadores Visuales de Alaska y Hawaii */}
         <g class="wii-insets-dividers" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.5" fill="none">
-          <!-- Marco de Alaska -->
+          {/* Marco de Alaska */}
           <path d="M 0,420 L 260,420 L 260,593" />
-          <!-- Marco de Hawaii -->
+          {/* Marco de Hawaii */}
           <path d="M 260,490 L 380,490 L 380,593" />
         </g>
 
-        <!-- Capa de Etiquetas de Siglas Centradas -->
+        {/* Capa de Etiquetas de Siglas Centradas */}
         <g class="wii-labels-layer" pointer-events="none">
           {STATES_DATA.map((st) => {
             const pos = STATE_LABEL_POSITIONS[st.abbr as keyof typeof STATE_LABEL_POSITIONS];
@@ -81,7 +81,7 @@ const t = getFeatureLang(locales, idioma);
         </g>
       </svg>
 
-      <!-- Badges de Insets de Tiempo en Esquina -->
+      {/* Badges de Insets de Tiempo en Esquina */}
       <div class="wii-inset-badge-ak" title="Alaska Standard Time (AKST)">
         <span class="wii-inset-tag">AK</span>
         <span class="wii-inset-clock" id="insetClockAK">--:-- --</span>
@@ -91,7 +91,7 @@ const t = getFeatureLang(locales, idioma);
         <span class="wii-inset-clock" id="insetClockHI">--:-- --</span>
       </div>
 
-      <!-- Tooltip Flotante Inteligente con Curiosidades y Ciudades -->
+      {/* Tooltip Flotante Inteligente con Curiosidades y Ciudades */}
       <div class="wii-geo-tooltip" id="geoTooltip" style="display: none;">
         <div class="wii-tt-header">
           <div class="wii-tt-title-group">
@@ -125,7 +125,7 @@ const t = getFeatureLang(locales, idioma);
       </div>
     </div>
 
-    <!-- Barra de Chips de Leyenda y Filtrado Rápido -->
+    {/* Barra de Chips de Leyenda y Filtrado Rápido */}
     <div class="wii-geo-map-legend">
       <div class="wii-map-legend-pills">
         <button type="button" class="wii-leg-btn active" data-zone-filter="Todos">

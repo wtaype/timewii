@@ -18,7 +18,7 @@ const baseTitle = nombreApp.length > 3 ? nombreApp.slice(0, -3) : nombreApp;
 const accentTitle = nombreApp.length > 3 ? nombreApp.slice(-3) : '';
 ---
 
-<!-- Header compacto móvil (<= 500px): Marca + Idioma + Tema + About -->
+{/* Header compacto móvil (<= 500px): Marca + Idioma + Tema + About */}
 <header class="wii-mobile-header" id="wiiMobileHeader" transition:persist="wii-mobile-header" aria-label="Cabecera móvil TimeWii">
   <a href={buildRuta('/', idioma)} class="wii-mh-brand" data-nav-link data-base-href="/" data-astro-prefetch="hover">
     <span class="wii-mh-logo">
@@ -52,7 +52,7 @@ const accentTitle = nombreApp.length > 3 ? nombreApp.slice(-3) : '';
   </div>
 </header>
 
-<!-- Dock inferior móvil (<= 500px): 6 módulos principales (compatible con gestos.js) -->
+{/* Dock inferior móvil (<= 500px): 6 módulos principales (compatible con gestos.js) */}
 <nav class="wii-nav-bottom" id="wiiNavBottom" transition:persist="wii-nav-bottom" aria-label="Navegación móvil inferior">
   {itemsNav.map((item) => {
     const shortTxt = t.nav?.[item.id]?.short || item.labelCorto || item.label || '';

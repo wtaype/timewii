@@ -11,16 +11,16 @@ const { idioma = langPrincipal } = Astro.props;
 ---
 
 <div class="wii-ruleta-container" id="ruletaContainer">
-  <!-- 1. GRID SUPERIOR: RULETA CANVAS (IZQ) & PANEL DE PARTICIPANTES EXCEL (DER) -->
+  {/* 1. GRID SUPERIOR: RULETA CANVAS (IZQ) & PANEL DE PARTICIPANTES EXCEL (DER) */}
   <div class="wii-ruleta-grid-top">
-    <!-- Ruleta Grupal -->
+    {/* Ruleta Grupal */}
     <SmartRouletteWheel idioma={idioma} />
 
-    <!-- Panel de Control para Supervisor -->
+    {/* Panel de Control para Supervisor */}
     <ParticipantsPanel idioma={idioma} />
   </div>
 
-  <!-- 2. SECCIÓN INFERIOR: PODIO Y RESULTADOS DEL SORTEO -->
+  {/* 2. SECCIÓN INFERIOR: PODIO Y RESULTADOS DEL SORTEO */}
   <WinnersTable idioma={idioma} />
 </div>
 

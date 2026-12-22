@@ -11,13 +11,13 @@ const { idioma = langPrincipal } = Astro.props;
 ---
 
 <div class="wii-metricas-container" id="metricasContainer">
-  <!-- 1. SECCIÓN SUPERIOR: 5 CAJAS DE CALIFICACIÓN (VERY DISSATISFIED A VERY SATISFIED) -->
+  {/* 1. SECCIÓN SUPERIOR: 5 CAJAS DE CALIFICACIÓN (VERY DISSATISFIED A VERY SATISFIED) */}
   <CsatInputCards idioma={idioma} />
 
-  <!-- 2. SECCIÓN CENTRAL: VELOCÍMETRO SEMICIRCULAR & CONTROL DE META AMIGABLE -->
+  {/* 2. SECCIÓN CENTRAL: VELOCÍMETRO SEMICIRCULAR & CONTROL DE META AMIGABLE */}
   <CsatSpeedometer idioma={idioma} />
 
-  <!-- 3. SECCIÓN INFERIOR: TABLA DE LEYENDA & DESGLOSE FÁCIL DE CALCULAR -->
+  {/* 3. SECCIÓN INFERIOR: TABLA DE LEYENDA & DESGLOSE FÁCIL DE CALCULAR */}
   <CsatLegendTable idioma={idioma} />
 </div>
 

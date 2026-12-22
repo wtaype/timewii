@@ -22,7 +22,7 @@ const subtituloBrand = wii.slogan || 'Smart tools for you';
 ---
 
 <aside class="wii-sidebar" id="wiiSidebar" transition:persist="wii-sidebar" aria-label="Menú principal TimeWii">
-  <!-- 1. Marca / Logo Estacional -->
+  {/* 1. Marca / Logo Estacional */}
   <div class="wii-brand">
     <div class="wii-brand-logo-wrap" title={subtituloBrand}>
       <div class="wii-brand-icon">
@@ -43,7 +43,7 @@ const subtituloBrand = wii.slogan || 'Smart tools for you';
     </div>
   </div>
 
-  <!-- 2. Menú de Navegación -->
+  {/* 2. Menú de Navegación */}
   <nav class="wii-nav-menu" aria-label="Herramientas del Asesor">
     {itemsNav.map((item) => {
       const navEntry = t.nav?.[item.id] || {};
@@ -74,7 +74,7 @@ const subtituloBrand = wii.slogan || 'Smart tools for you';
     })}
   </nav>
 
-  <!-- 3. Pie de Barra Lateral: Idioma + Tema + AboutModal + Colapsar -->
+  {/* 3. Pie de Barra Lateral: Idioma + Tema + AboutModal + Colapsar */}
   <div class="wii-sidebar-footer">
     <button
       type="button"

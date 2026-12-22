@@ -13,16 +13,16 @@ const t = getFeatureLang(locales, idioma);
 ---
 
 <div class="wii-geo-container">
-  <!-- 1. SECCIÓN SUPERIOR: 60% MAPA INTERACTIVO / 40% TIMEZONE SIDEBAR -->
+  {/* 1. SECCIÓN SUPERIOR: 60% MAPA INTERACTIVO / 40% TIMEZONE SIDEBAR */}
   <section class="wii-geo-top-station" aria-label={t.sectionAria}>
-    <!-- 60% Lienzo de Mapa Vectorial con Insets y Ciudades Clave -->
+    {/* 60% Lienzo de Mapa Vectorial con Insets y Ciudades Clave */}
     <UsaInteractiveMap idioma={idioma} />
 
-    <!-- 40% Panel de Husos Horarios Principales & Hora del Dispositivo -->
+    {/* 40% Panel de Husos Horarios Principales & Hora del Dispositivo */}
     <TimezoneSidebar idioma={idioma} />
   </section>
 
-  <!-- 2. SECCIÓN INFERIOR: DIRECTORIO DE 50 ESTADOS & CIUDADES CLAVE (100%) -->
+  {/* 2. SECCIÓN INFERIOR: DIRECTORIO DE 50 ESTADOS & CIUDADES CLAVE (100%) */}
   <RapportTable idioma={idioma} />
 </div>
 

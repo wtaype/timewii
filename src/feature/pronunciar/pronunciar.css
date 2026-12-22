@@ -181,7 +181,6 @@
 }
 .vz-textarea:focus { border-color: var(--mco); box-shadow: 0 0 0 3px var(--mco-glow); }
 .vz-card--eval .vz-textarea:focus { border-color: var(--success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 20%, transparent); }
-.vz-textarea--rec { min-height: 92px; }
 
 /* ── Barra de botones ── */
 .vz-action-bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
