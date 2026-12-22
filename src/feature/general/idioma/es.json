@@ -8,13 +8,15 @@
   },
   "deletreador": {
     "title": "Deletreador Amigable",
-    "modes": { "general": "General", "things": "Lugares", "names": "Nombres", "military": "Militar" },
-    "placeholder": "ESCRIBE PALABRA, CÓDIGO O APELLIDO (EJ: TEXAS O WILDER)...",
-    "hint": "Ingresa letras o números arriba para ver el desglose fonético",
-    "hintCount": "caracteres listos para lectura directa",
-    "empty": "Escribe en la caja de arriba para ver el desglose fonético en tiempo real...",
+    "modes": { "general": "General", "lugares": "Lugares", "nombres": "Nombres", "militar": "Militar", "spanish": "Spanish" },
+    "placeholder": "ESCRIBE PALABRA, CÓDIGO O APELLIDO (EJ: SMILE, TEXAS)...",
+    "hint": "Selecciona un modo arriba o usa las variantes de la derecha",
+    "hintCount": "caracteres listos para deletrear en",
+    "empty": "Escribe arriba para ver el desglose fonético en tiempo real...",
     "symbol": "Símbolo",
-    "symbolPhrase": "Carácter"
+    "symbolPhrase": "Carácter",
+    "toggleTip": "Clic de nuevo para alternar variante",
+    "speakAll": "Pronunciar todo"
   },
   "monedas": {
     "title": "Monedas & Tarifas",

@@ -52,7 +52,15 @@ export function wiConfirmar(mensaje, opciones = {}) {
     // Foco automático en el botón de confirmar para mejorar usabilidad
     setTimeout(() => btnSi.focus(), 50);
 
+    const keyHandler = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        cerrarConResultado(false);
+      }
+    };
+
     const cerrarConResultado = (resultado) => {
+      window.removeEventListener('keydown', keyHandler);
       overlay.classList.remove('active');
       setTimeout(() => {
         overlay.remove();
@@ -71,14 +79,6 @@ export function wiConfirmar(mensaje, opciones = {}) {
       }
     });
 
-    // Cerrar al pulsar Escape o confirmar al pulsar Enter
-    const keyHandler = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        window.removeEventListener('keydown', keyHandler);
-        cerrarConResultado(false);
-      }
-    };
     window.addEventListener('keydown', keyHandler);
   });
 }

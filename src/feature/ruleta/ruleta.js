@@ -2,7 +2,9 @@
 // 🎯 Motor Físico de Super Smart Ruleta Grupal & Sistema de Sorteos para Equipos
 // Carga desde Excel, autoeliminación de ganadores, orden de exposición y podio de resultados
 // 100% Local-First con persistencia en LocalStorage (timewii_smart_wheel)
-import { Mensaje } from '@widev/mensajes.js';
+import { Mensaje, escHtml } from '@widev/mensajes.js';
+import { wiConfirmar } from '@widev/confirmar.js';
+import { formatearHoraTz, debounce } from '@widev/reloj.js';
 import esLocale from './idioma/es.json';
 import enLocale from './idioma/en.json';
 
@@ -43,7 +45,8 @@ let estado = {
 
 let currentRotation = 0;
 let isSpinning = false;
-let ganadorPendienteEliminar = null; // Autoeliminación diferida: se retira en el siguiente giro
+let spinTimeout = null;
+let pendingRemoveIdx = -1; // Autoeliminación diferida por índice exacto (soporta duplicados)
 
 // Cargar estado persistente
 function cargarEstado() {
@@ -75,20 +78,29 @@ function guardarEstado() {
 }
 
 function obtenerHoraActual() {
-  return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+  return formatearHoraTz(new Date(), undefined, false, true);
 }
 
-// 1. Dibujar Ruleta Dinámica en Canvas
+// 1. Dibujar Ruleta Dinámica en Canvas (HiDPI / Retina nítido)
 export function dibujarRuleta() {
   const canvas = document.getElementById('wheelCanvas');
   if (!canvas) return;
 
+  const logicalSize = Number(canvas.dataset.size) || canvas.width || 440;
+  if (!canvas.dataset.size) canvas.dataset.size = String(logicalSize);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(logicalSize * dpr)) {
+    canvas.width = Math.round(logicalSize * dpr);
+    canvas.height = Math.round(logicalSize * dpr);
+  }
+
   const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const items = estado.participantes;
   const numSlices = items.length;
-  const radius = canvas.width / 2;
+  const radius = logicalSize / 2;
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, logicalSize, logicalSize);
 
   // Grosor blanco idéntico y uniforme (3px) para divisorias, aro exterior y aro de GIRAR
   const strokeWhite = 3;
@@ -264,7 +276,7 @@ function renderizarTablaGanadores() {
         <td>
           <span class="wii-winner-cell-name">
             <i class="fa-solid fa-crown wii-winner-crown-ico"></i>
-            <strong>${item.nombre}</strong>
+            <strong>${escHtml(item.nombre)}</strong>
           </span>
         </td>
         <td>${modeBadge}</td>
@@ -272,11 +284,11 @@ function renderizarTablaGanadores() {
         <td class="wii-cell-center">
           <div class="wii-tbl-actions-group">
             ${item.autoEliminado ? `
-              <button type="button" class="wii-tbl-action-btn btn-readd-participant" data-name="${item.nombre}" title="${t.readdTitle}">
-                <i class="fa-solid fa-user-plus"></i> ${t.readdBtn}
+              <button type="button" class="wii-tbl-action-btn btn-readd-participant" data-idx="${idx}" title="${escHtml(t.readdTitle)}">
+                <i class="fa-solid fa-user-plus"></i> ${escHtml(t.readdBtn)}
               </button>
             ` : ''}
-            <button type="button" class="wii-tbl-action-btn btn-delete-winner-row" data-idx="${idx}" title="${t.deleteRowTitle}">
+            <button type="button" class="wii-tbl-action-btn btn-delete-winner-row" data-idx="${idx}" title="${escHtml(t.deleteRowTitle)}">
               <i class="fa-solid fa-trash-can"></i>
             </button>
           </div>
@@ -299,17 +311,14 @@ function configurarGiroRuleta() {
   function girar() {
     if (isSpinning) return;
 
-    // Autoeliminación diferida: retiramos al ganador del tiro anterior justo antes de iniciar el nuevo giro
-    if (ganadorPendienteEliminar && estado.autoEliminar) {
-      const idx = estado.participantes.indexOf(ganadorPendienteEliminar);
-      if (idx !== -1) {
-        estado.participantes.splice(idx, 1);
-        actualizarTextareaDesdeArray();
-        actualizarContadorParticipantes();
-        dibujarRuleta();
-        guardarEstado();
-      }
-      ganadorPendienteEliminar = null;
+    // Autoeliminación diferida por índice exacto (respeta nombres duplicados)
+    if (pendingRemoveIdx >= 0 && estado.autoEliminar && pendingRemoveIdx < estado.participantes.length) {
+      estado.participantes.splice(pendingRemoveIdx, 1);
+      actualizarTextareaDesdeArray();
+      actualizarContadorParticipantes();
+      dibujarRuleta();
+      guardarEstado();
+      pendingRemoveIdx = -1;
     }
 
     if (estado.participantes.length === 0) {
@@ -339,38 +348,30 @@ function configurarGiroRuleta() {
       navigator.vibrate(25);
     }
 
-    // Fin de animación
-    setTimeout(() => {
+    // Fin de animación (cancelable en astro:before-swap)
+    clearTimeout(spinTimeout);
+    spinTimeout = setTimeout(() => {
+      spinTimeout = null;
       isSpinning = false;
       btnSpin.disabled = false;
 
-      // Calcular ganador (el puntero está en la parte superior a 270 grados)
       const sliceDeg = 360 / numSlices;
       const normalized = (currentRotation % 360 + 360) % 360;
       const pointerAngle = (270 - normalized + 360) % 360;
       const winningIndex = Math.floor(pointerAngle / sliceDeg) % numSlices;
       const winner = estado.participantes[winningIndex] || estado.participantes[0];
 
-      // Registrar en el historial de ganadores
-      const nuevoRegistro = {
+      estado.historialGanadores.unshift({
         id: Date.now(),
         num: estado.historialGanadores.length + 1,
         hora: obtenerHoraActual(),
         nombre: winner,
         modo: estado.modo,
         autoEliminado: estado.autoEliminar
-      };
-      estado.historialGanadores.unshift(nuevoRegistro);
+      });
 
-      // Mostrar anuncio del ganador (Andrea Morales sigue visible en su sector en el canvas)
       mostrarAnuncioGanador(winner, estado.autoEliminar);
-
-      // Autoeliminación diferida: queda pendiente para ser retirada en el siguiente giro
-      if (estado.autoEliminar) {
-        ganadorPendienteEliminar = winner;
-      } else {
-        ganadorPendienteEliminar = null;
-      }
+      pendingRemoveIdx = estado.autoEliminar ? winningIndex : -1;
 
       guardarEstado();
       renderizarTablaGanadores();
@@ -442,22 +443,16 @@ function configurarTextareaParticipantes() {
 
   function procesarTexto() {
     const raw = textarea.value;
-    // Divide por saltos de línea o tabulaciones de Excel o comas
-    const lineas = raw.split(/[\r\n,]+/)
-      .map(s => s.trim())
-      .filter(s => s.length > 0);
-
-    estado.participantes = lineas;
-    ganadorPendienteEliminar = null;
+    estado.participantes = raw.split(/[\r\n,]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    pendingRemoveIdx = -1;
     guardarEstado();
     actualizarContadorParticipantes();
     dibujarRuleta();
   }
 
-  textarea.addEventListener('input', procesarTexto);
-  textarea.addEventListener('paste', () => {
-    setTimeout(procesarTexto, 10);
-  });
+  textarea.addEventListener('input', debounce(procesarTexto, 120));
 }
 
 // 6. Botones de Control de Lista (Mezclar, Ejemplo, Limpiar)
@@ -483,7 +478,7 @@ function configurarBotonesLista() {
   if (btnSample) {
     btnSample.addEventListener('click', () => {
       estado.participantes = [...EQUIPO_EJEMPLO];
-      ganadorPendienteEliminar = null;
+      pendingRemoveIdx = -1;
       actualizarTextareaDesdeArray();
       guardarEstado();
       actualizarContadorParticipantes();
@@ -493,11 +488,18 @@ function configurarBotonesLista() {
   }
 
   if (btnClear) {
-    btnClear.addEventListener('click', () => {
+    btnClear.addEventListener('click', async () => {
       const t = getT();
-      if (confirm(t.confirmClearList)) {
+      const isEn = document.documentElement.lang === 'en';
+      const ok = await wiConfirmar(t.confirmClearList, {
+        titulo: isEn ? 'Clear list' : 'Limpiar lista',
+        tipo: 'danger',
+        siTexto: isEn ? 'Clear' : 'Limpiar',
+        noTexto: isEn ? 'Cancel' : 'Cancelar'
+      });
+      if (ok) {
         estado.participantes = [];
-        ganadorPendienteEliminar = null;
+        pendingRemoveIdx = -1;
         actualizarTextareaDesdeArray();
         guardarEstado();
         actualizarContadorParticipantes();
@@ -583,11 +585,10 @@ function configurarAccionesTabla() {
       const btnReadd = e.target.closest('.btn-readd-participant');
       if (btnReadd) {
         const t = getT();
-        const nombre = btnReadd.getAttribute('data-name');
+        const idx = Number(btnReadd.getAttribute('data-idx'));
+        const nombre = estado.historialGanadores[idx]?.nombre;
         if (nombre && !estado.participantes.includes(nombre)) {
-          if (ganadorPendienteEliminar === nombre) {
-            ganadorPendienteEliminar = null;
-          }
+          if (pendingRemoveIdx >= 0 && estado.participantes[pendingRemoveIdx] === nombre) pendingRemoveIdx = -1;
           estado.participantes.push(nombre);
           actualizarTextareaDesdeArray();
           actualizarContadorParticipantes();
@@ -614,9 +615,16 @@ function configurarAccionesTabla() {
   }
 
   if (btnClearPodium) {
-    btnClearPodium.addEventListener('click', () => {
+    btnClearPodium.addEventListener('click', async () => {
       const t = getT();
-      if (confirm(t.confirmResetPodium)) {
+      const isEn = document.documentElement.lang === 'en';
+      const ok = await wiConfirmar(t.confirmResetPodium, {
+        titulo: isEn ? 'Clear podium' : 'Limpiar podio',
+        tipo: 'danger',
+        siTexto: isEn ? 'Clear' : 'Limpiar',
+        noTexto: isEn ? 'Cancel' : 'Cancelar'
+      });
+      if (ok) {
         estado.historialGanadores = [];
         guardarEstado();
         renderizarTablaGanadores();
@@ -648,6 +656,10 @@ export function inicializarRuleta() {
   configurarBotonesLista();
   configurarOpcionesSorteo();
   configurarAccionesTabla();
+
+  document.addEventListener('astro:before-swap', () => {
+    if (spinTimeout) { clearTimeout(spinTimeout); spinTimeout = null; isSpinning = false; }
+  }, { once: true });
 }
 
 

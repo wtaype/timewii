@@ -16,14 +16,22 @@ const a = t.about || {};
 const appName = wii.app || 'TimeWii';
 const baseTitle = appName.length > 3 ? appName.slice(0, -3).toUpperCase() : appName.toUpperCase();
 const accentTitle = appName.length > 3 ? appName.slice(-3).toUpperCase() : '';
+const actualizado = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'America/Lima',
+  dateStyle: 'short',
+  timeStyle: 'medium'
+}).format(new Date()).replaceAll('-', '/').replace(' ', ' · ');
 ---
 
 <div class="wii-modal-backdrop" id="modalAboutBackdrop" aria-hidden="true" style="display: none;">
   <div class="wii-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
     <div class="wii-modal-header">
-      <div class="wii-modal-brand-badge">
-        <i class="fa-solid fa-heart-pulse"></i>
-        <span>{baseTitle}<b>{accentTitle}</b></span>
+      <div class="wii-modal-header-left">
+        <div class="wii-modal-brand-badge">
+          <i class="fa-solid fa-heart-pulse"></i>
+          <span>{baseTitle}<b>{accentTitle}</b></span>
+        </div>
+        <span class="wii-pill-secure"><i class="fa-solid fa-shield-halved"></i> <span data-i18n-about="secureBadge">{a.secureBadge}</span></span>
       </div>
       <button type="button" class="wii-modal-close-btn" id="btnCerrarAbout" data-action="close-about" aria-label="Cerrar modal">
         <i class="fa-solid fa-xmark"></i>
@@ -33,7 +41,10 @@ const accentTitle = appName.length > 3 ? appName.slice(-3).toUpperCase() : '';
     <div class="wii-modal-body">
       <div class="wii-about-badge-version">
         <span><span data-i18n-about="version">{a.version || 'Versión'}</span> {wii.version}</span>
-        <span class="wii-pill-secure"><i class="fa-solid fa-shield-halved"></i> <span data-i18n-about="secureBadge">{a.secureBadge}</span></span>
+        <span class="wii-about-updated">
+          <i class="fa-solid fa-clock" aria-hidden="true"></i>
+          <span><span data-i18n-about="updated">{a.updated || 'Actualizado'}</span>: <b>{actualizado}</b></span>
+        </span>
       </div>
 
       <div class="wii-about-hero">

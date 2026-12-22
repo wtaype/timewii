@@ -8,7 +8,6 @@ interface Props { idioma?: Idioma; }
 const { idioma = langPrincipal } = Astro.props;
 const locales = import.meta.glob('../idioma/*.json', { eager: true, import: 'default' });
 const t = getFeatureLang(locales, idioma);
-const isEn = idioma === 'en';
 ---
 
 <div class="wii-geo-card wii-card-map">
@@ -37,14 +36,7 @@ const isEn = idioma === 'en';
         preserveAspectRatio="xMidYMid meet"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <defs>
-          <filter id="stateGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="3" result="blur" />
-            <feComposite in="SourceGraphic" in2="blur" operator="over" />
-          </filter>
-        </defs>
-
-        <!-- Capa de Caminos Vectoriales de Cada Estado -->
+        <!-- Capa de Caminos Vectoriales de Cada Estado (datos en stateLookup JS, 0 atributos duplicados) -->
         <g class="wii-states-layer" id="statesPathsGroup">
           {STATES_DATA.map((st) => {
             const pathD = US_MAP_PATHS[st.abbr as keyof typeof US_MAP_PATHS] || '';
@@ -55,13 +47,6 @@ const isEn = idioma === 'en';
                 class={`wii-geo-state-path ${zoneClass}`}
                 d={pathD}
                 data-abbr={st.abbr}
-                data-state={st.name}
-                data-cap={st.cap}
-                data-cities={st.cities}
-                data-zone={st.zone}
-                data-zip={st.zip}
-                data-pop={st.pop}
-                data-curio={isEn ? (st.curioEn || st.curio) : st.curio}
               />
             );
           })}

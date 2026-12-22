@@ -2,6 +2,7 @@
 // 🦭 Controlador UI del Cuadro TimeKeeper (conectado a feature/general/lib/tituloTimekeeper.js)
 import { configurar } from '@semillas';
 import { resolverTemporada } from '@widev/temporada.js';
+import { onVisibleInterval } from '@widev/reloj.js';
 import {
   getTkState, setNotifMode, setLunchDurationSec,
   startLunch, triggerAlert, resetToWorking,
@@ -11,11 +12,8 @@ import es from '../../idioma/es.json';
 import en from '../../idioma/en.json';
 
 const DICTS = { es, en };
-let uiInterval = null;
-
-function getLang() {
-  return document.documentElement.lang === 'en' ? 'en' : 'es';
-}
+const getLang = () => (document.documentElement.lang === 'en' ? 'en' : 'es');
+const setText = (el, val) => { if (el && el.textContent !== val) el.textContent = val; };
 
 export function initTimekeeper() {
   const card = document.getElementById('cuadroTimekeeper');
@@ -39,19 +37,26 @@ export function initTimekeeper() {
   const fill = document.getElementById('tkProgressFill');
   const posTxt = document.getElementById('tkPosText');
 
+  let lastVideoFile = '';
+  let lastWidth = '';
   function setVideoFile(file) {
-    if (!video) return;
+    if (!video || lastVideoFile === file) return;
+    lastVideoFile = file;
+    const base = file.replace(/\.mp4$/, '');
     if (!video.getAttribute('src')?.endsWith(file)) {
+      video.poster = `/timewii/${base}-poster.webp`;
       video.src = `/timewii/${file}`;
       video.play().catch(() => {});
     }
   }
 
+  const setFill = (w) => { if (fill && lastWidth !== w) { lastWidth = w; fill.style.width = w; } };
+
   function syncSeasonBadge() {
     if (!seasonTag) return;
     const activa = resolverTemporada(configurar.timeline);
     const l = getLang();
-    seasonTag.textContent = activa ? (l === 'en' ? activa.tagEn : activa.tagEs) : '';
+    setText(seasonTag, activa ? (l === 'en' ? activa.tagEn : activa.tagEs) : '');
   }
 
   function syncSettingsUI() {
@@ -77,65 +82,63 @@ export function initTimekeeper() {
 
   function renderUI() {
     const st = getTkState();
-    const l = getLang();
-    const t = DICTS[l].timekeeper;
+    const t = DICTS[getLang()].timekeeper;
+    const now = Date.now();
+    const minIdx = new Date(now).getMinutes();
 
-    card.setAttribute('data-lunch-state', st.state);
+    if (card.getAttribute('data-lunch-state') !== st.state) {
+      card.setAttribute('data-lunch-state', st.state);
+    }
     btnWork?.classList.toggle('active', st.state === 'working');
     btnLunch?.classList.toggle('active', st.state !== 'working');
 
     if (st.state === 'working') {
       setVideoFile('work.mp4');
-      const elapsed = Date.now() - st.workStartAt;
-      if (headTitle) headTitle.textContent = t.title;
-      if (txtLunch) txtLunch.textContent = t.optLunch;
-      if (t1L) t1L.textContent = t.hudWorkStart;
-      if (t1V) t1V.textContent = fmtClock(st.workStartAt);
-      if (t2L) t2L.textContent = t.hudWorkElapsed;
-      if (t2V) t2V.textContent = fmtHHMMSS(elapsed);
-      if (t3L) t3L.textContent = t.hudWorkNow;
-      if (t3V) t3V.textContent = fmtClock(Date.now());
-      if (botL) botL.textContent = t.hudWorkBotL;
-      if (botR) botR.textContent = fmtHHMMSS(elapsed);
-      if (fill) fill.style.width = '100%';
-      if (posTxt) posTxt.textContent = t.posWork[new Date().getMinutes() % t.posWork.length];
+      const elapsed = fmtHHMMSS(now - st.workStartAt);
+      setText(headTitle, t.title);
+      setText(txtLunch, t.optLunch);
+      setText(t1L, t.hudWorkStart);
+      setText(t1V, fmtClock(st.workStartAt));
+      setText(t2L, t.hudWorkElapsed);
+      setText(t2V, elapsed);
+      setText(t3L, t.hudWorkNow);
+      setText(t3V, fmtClock(now));
+      setText(botL, t.hudWorkBotL);
+      setText(botR, elapsed);
+      setFill('100%');
+      setText(posTxt, t.posWork[minIdx % t.posWork.length]);
     } else if (st.state === 'lunch') {
       setVideoFile('lunch.mp4');
-      if (txtLunch) txtLunch.textContent = t.optLunchActive;
-      const leftMs = st.lunchEndAt - Date.now();
-      if (leftMs <= 0) {
-        triggerAlert();
-        return;
-      }
+      setText(txtLunch, t.optLunchActive);
+      const leftMs = st.lunchEndAt - now;
+      if (leftMs <= 0) { triggerAlert(); return; }
       const totalMs = Math.max(1000, st.lunchEndAt - st.lunchStartAt);
-      const elapsedMs = Math.min(totalMs, Date.now() - st.lunchStartAt);
       const mmss = fmtMMSS(leftMs);
-      const minsLeft = Math.ceil(leftMs / 60000);
-      if (headTitle) headTitle.textContent = `${mmss} (${minsLeft}m)`;
-      if (t1L) t1L.textContent = t.hudLunchStart;
-      if (t1V) t1V.textContent = fmtClock(st.lunchStartAt);
-      if (t2L) t2L.textContent = t.hudLunchElapsed;
-      if (t2V) t2V.textContent = fmtMMSS(elapsedMs);
-      if (t3L) t3L.textContent = t.hudLunchEnd;
-      if (t3V) t3V.textContent = fmtClock(st.lunchEndAt);
-      if (botL) botL.textContent = t.hudLunchBotL;
-      if (botR) botR.textContent = mmss;
-      if (fill) fill.style.width = `${Math.max(4, Math.round((leftMs / totalMs) * 100))}%`;
-      if (posTxt) posTxt.textContent = t.posLunch[new Date().getMinutes() % t.posLunch.length];
+      setText(headTitle, `${mmss} (${Math.ceil(leftMs / 60000)}m)`);
+      setText(t1L, t.hudLunchStart);
+      setText(t1V, fmtClock(st.lunchStartAt));
+      setText(t2L, t.hudLunchElapsed);
+      setText(t2V, fmtMMSS(Math.min(totalMs, now - st.lunchStartAt)));
+      setText(t3L, t.hudLunchEnd);
+      setText(t3V, fmtClock(st.lunchEndAt));
+      setText(botL, t.hudLunchBotL);
+      setText(botR, mmss);
+      setFill(`${Math.max(4, Math.round((leftMs / totalMs) * 100))}%`);
+      setText(posTxt, t.posLunch[minIdx % t.posLunch.length]);
     } else {
       setVideoFile('work.mp4');
-      if (headTitle) headTitle.textContent = '00:00 · TimeKeeper!';
-      if (txtLunch) txtLunch.textContent = t.optLunchActive;
-      if (t1L) t1L.textContent = t.hudLunchStart;
-      if (t1V) t1V.textContent = st.lunchStartAt ? fmtClock(st.lunchStartAt) : '--:--';
-      if (t2L) t2L.textContent = t.hudLunchElapsed;
-      if (t2V) t2V.textContent = fmtMMSS(st.lunchEndAt - st.lunchStartAt || 3600000);
-      if (t3L) t3L.textContent = t.hudLunchEnd;
-      if (t3V) t3V.textContent = st.lunchEndAt ? fmtClock(st.lunchEndAt) : '--:--';
-      if (botL) botL.textContent = t.hudAlertBotL;
-      if (botR) botR.textContent = '00:00';
-      if (fill) fill.style.width = '100%';
-      if (posTxt) posTxt.textContent = t.posAlert;
+      setText(headTitle, '00:00 · TimeKeeper!');
+      setText(txtLunch, t.optLunchActive);
+      setText(t1L, t.hudLunchStart);
+      setText(t1V, st.lunchStartAt ? fmtClock(st.lunchStartAt) : '--:--');
+      setText(t2L, t.hudLunchElapsed);
+      setText(t2V, fmtMMSS(st.lunchEndAt - st.lunchStartAt || 3600000));
+      setText(t3L, t.hudLunchEnd);
+      setText(t3V, st.lunchEndAt ? fmtClock(st.lunchEndAt) : '--:--');
+      setText(botL, t.hudAlertBotL);
+      setText(botR, '00:00');
+      setFill('100%');
+      setText(posTxt, t.posAlert);
     }
   }
 
@@ -189,20 +192,16 @@ export function initTimekeeper() {
     btnConfirm?.addEventListener('click', resetToWorking);
   }
 
-  const handleLang = () => { syncSeasonBadge(); renderUI(); };
   if (window.__twTkStateEv) window.removeEventListener('tw-timekeeper-changed', window.__twTkStateEv);
-  if (window.__twTkLangEv) window.removeEventListener('wi-lang-changed', window.__twTkLangEv);
   window.__twTkStateEv = renderUI;
-  window.__twTkLangEv = handleLang;
   window.addEventListener('tw-timekeeper-changed', renderUI);
-  window.addEventListener('wi-lang-changed', handleLang);
+  document.addEventListener('astro:before-swap', () => {
+    window.removeEventListener('tw-timekeeper-changed', renderUI);
+  }, { once: true });
 
   syncSeasonBadge();
   syncSettingsUI();
-  renderUI();
-
-  if (uiInterval) clearInterval(uiInterval);
-  uiInterval = setInterval(renderUI, 1000);
+  onVisibleInterval(renderUI, 1000);
 }
 
 export default { initTimekeeper };

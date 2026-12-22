@@ -1,0 +1,52 @@
+{
+  "title": "Voice & Pronunciation Studio",
+  "subtitle": "Improve your English pronunciation by practicing real paragraphs, word by word.",
+  "notice": "For educational and professional practice only.",
+  "voiceAuto": "Automatic (best natural)",
+  "toolbar": {
+    "sample": "Sample",
+    "clear": "Clear",
+    "reset": "Reset"
+  },
+  "left": {
+    "title": "Speak along with the paragraph in",
+    "langEn": "English",
+    "langEs": "Spanish",
+    "sub": "Listen at natural pace or click any word to hear it more slowly.",
+    "badge": "PRACTICE",
+    "placeholder": "Type or paste any word, sentence, or paragraph to practice...",
+    "listenAll": "Listen all",
+    "stop": "Stop",
+    "shadow": "Shadow mode",
+    "shadowWait": "Repeat now…",
+    "repeat3": "Repeat ×3",
+    "wordsTitle": "Clickable words (click to hear)",
+    "emptyWords": "Type above to split your paragraph into clickable words."
+  },
+  "right": {
+    "title": "Your Reading & Check in",
+    "langEn": "English",
+    "langEs": "Spanish",
+    "sub": "Compare your reading against the paragraph and focus only on flagged words.",
+    "badge": "CHECK",
+    "recStart": "Practice",
+    "recStop": "Stop",
+    "noMic": "Your browser does not support native speech recognition. You can still type or paste your transcript below to score it.",
+    "micBlocked": "Could not start the microphone (permission denied or blocked).",
+    "listening": "Listening… read the paragraph aloud.",
+    "transcriptPh": "Your spoken transcript will appear here (or type it manually to compare)...",
+    "scoreLabel": "Estimated match",
+    "ok": "exact",
+    "near": "close",
+    "miss": "practice",
+    "practiceMissed": "Practice flagged",
+    "allGood": "Great job! Every word matched.",
+    "hintClick": "Click any amber or red word to hear it slowly."
+  },
+  "bank": {
+    "title": "Words to practice your English",
+    "badge": "1 CLICK",
+    "sub": "Click any card or the volume icon to hear it right away.",
+    "speakTip": "Listen to pronunciation"
+  }
+}

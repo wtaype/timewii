@@ -1,27 +1,42 @@
 ---
 // src/feature/general/secciones/deletreador/Deletreador.astro
-// 🔤 Cuadro 2: Deletreador Fonético Amigable (General por defecto + Lugares, Nombres, Militar)
+// 🔤 Deletreador Pro: 5 botones con colores propios, 9 diccionarios (alternancia 2º clic/dblclick) y SMILE por defecto
 import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
 
 interface Props { idioma?: Idioma; }
 const { idioma = langPrincipal } = Astro.props;
 const locales = import.meta.glob('../../idioma/*.json', { eager: true, import: 'default' });
 const t = getFeatureLang(locales, idioma).deletreador;
+
+const BOTONES = [
+  { id: 'general', color: '#1877f2', badge: '1' },
+  { id: 'lugares', color: '#2563eb', badge: 'US' },
+  { id: 'nombres', color: '#ec4899', badge: '♀' },
+  { id: 'militar', color: '#16a34a', badge: '' },
+  { id: 'spanish', color: '#f97316', badge: '1' }
+];
 ---
 
-<div class="gen-card gen-card--speller" id="cuadroDeletreador">
-  <div class="gen-card-header">
+<div class="gen-card gen-card--speller" id="cuadroDeletreador" style="--sp-accent:#1877f2;">
+  <div class="gen-card-header gen-speller-header">
     <div class="gen-header-title">
       <i class="fa-solid fa-spell-check gen-icon-mco"></i>
       <span data-g-i18n="deletreador.title">{t.title}</span>
     </div>
 
-    <!-- Modos: GENERAL primero por defecto -->
-    <div class="gen-speller-modes" id="genSpellerModes">
-      <button type="button" class="gen-mode-btn active" data-mode="general" data-g-i18n="deletreador.modes.general">{t.modes.general}</button>
-      <button type="button" class="gen-mode-btn" data-mode="things" data-g-i18n="deletreador.modes.things">{t.modes.things}</button>
-      <button type="button" class="gen-mode-btn" data-mode="names" data-g-i18n="deletreador.modes.names">{t.modes.names}</button>
-      <button type="button" class="gen-mode-btn" data-mode="military" data-g-i18n="deletreador.modes.military">{t.modes.military}</button>
+    <div class="gen-speller-modes" id="genSpellerModes" role="group" aria-label="Modos fonéticos">
+      {BOTONES.map((b, i) => (
+        <button
+          type="button"
+          class:list={['gen-mode-btn', { active: i === 0 }]}
+          data-group={b.id}
+          style={`--btn-accent:${b.color};`}
+          title={b.badge ? t.toggleTip : t.modes[b.id]}
+        >
+          <span data-g-i18n={`deletreador.modes.${b.id}`}>{t.modes[b.id]}</span>
+          {b.badge && <em class="gen-mode-tag">{b.badge}</em>}
+        </button>
+      ))}
     </div>
   </div>
 
@@ -30,18 +45,25 @@ const t = getFeatureLang(locales, idioma).deletreador;
       type="text"
       class="gen-speller-input"
       id="genSpellerInput"
+      value="SMILE"
       data-g-ph="deletreador.placeholder"
       placeholder={t.placeholder}
       autocomplete="off"
       spellcheck="false"
+      onfocus="this.select()"
     />
-    <button type="button" class="gen-speller-clear-btn" id="genSpellerClearBtn" title="Limpiar texto">
+    <button type="button" class="gen-rate-btn" id="genSpellerRateBtn" title="Velocidad de voz">1.0×</button>
+    <button type="button" class="gen-speak-btn" id="genSpellerSpeakBtn" title={t.speakAll || 'Pronunciar todo'} aria-label={t.speakAll || 'Pronunciar todo'}>
+      <i class="fa-solid fa-volume-high"></i>
+    </button>
+    <button type="button" class="gen-speller-clear-btn" id="genSpellerClearBtn" title="Limpiar texto" aria-label="Limpiar">
       <i class="fa-solid fa-xmark"></i>
     </button>
   </div>
 
   <div class="gen-speller-actions-bar">
     <span class="gen-speller-hint" id="genSpellerCountHint" data-g-i18n="deletreador.hint">{t.hint}</span>
+    <div class="gen-speller-submodes" id="genSpellerSubmodes" role="group" aria-label="Variantes"></div>
   </div>
 
   <div class="gen-speller-output-box" id="genSpellerOutput">

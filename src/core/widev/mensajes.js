@@ -4,6 +4,10 @@
 
 import { wiInit } from './wiinit.js';
 
+// ── Helper XSS plano (escapa cualquier texto antes de interpolarlo en HTML) ─
+const _ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const escHtml = (txt) => String(txt ?? '').replace(/[&<>"']/g, (c) => _ESC_MAP[c]);
+
 // ── Helper XSS: convierte texto en contenido seguro para innerHTML ───────────
 const _safe = (txt) => {
   if (typeof document === 'undefined') return String(txt ?? '');

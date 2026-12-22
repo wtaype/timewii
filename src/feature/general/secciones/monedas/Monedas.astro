@@ -24,9 +24,11 @@ const t = getFeatureLang(locales, idioma).monedas;
         type="text"
         class="gen-input-reader"
         id="genMoneyInput"
+        value="277.78"
         data-g-ph="monedas.placeholder"
         placeholder={t.placeholder}
         autocomplete="off"
+        onfocus="this.select()"
       />
       <button type="button" class="gen-btn-clear" id="genMoneyClearBtn" title="Limpiar">
         <i class="fa-solid fa-xmark"></i>
@@ -35,7 +37,16 @@ const t = getFeatureLang(locales, idioma).monedas;
 
     <div class="gen-reader-result-card" id="genMoneyResultCard">
       <div class="gen-money-out-row">
-        <span class="gen-money-tag" data-g-i18n="monedas.label">{t.label}</span>
+        <span
+          class="gen-money-label-row"
+          id="genMoneySpeakTrigger"
+          role="button"
+          tabindex="0"
+          title="Clic para escuchar pronunciación"
+        >
+          <span class="gen-money-tag" data-g-i18n="monedas.label">{t.label}</span>
+          <i class="fa-solid fa-volume-high gen-money-vol-ico" id="genMoneyVolIco" aria-hidden="true"></i>
+        </span>
         <span class="gen-money-text-formal" id="genMoneyLiveFormal">{t.empty}</span>
       </div>
     </div>

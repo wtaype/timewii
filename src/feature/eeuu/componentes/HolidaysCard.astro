@@ -7,6 +7,7 @@ const { idioma = langPrincipal } = Astro.props;
 const locales = import.meta.glob('../idioma/*.json', { eager: true, import: 'default' });
 const t = getFeatureLang(locales, idioma);
 const isEn = idioma === 'en';
+const currentYear = new Date().getFullYear();
 
 const MESES_OFFSETS = [
   { num: 1, dias: 31, offset: 3 },
@@ -62,20 +63,20 @@ const FERIADOS_MAP_2026: Record<string, { country: 'peru' | 'usa' | 'both'; name
       </div>
       <div>
         <div class="wii-cal-title-row">
-          <h2 class="wii-card-title">{t.calAnnualTitlePrefix} <span id="calTitleYear">2026</span>: {t.calAnnualTitleSuffix}</h2>
+          <h2 class="wii-card-title">{t.calAnnualTitlePrefix} <span id="calTitleYear">{currentYear}</span>: {t.calAnnualTitleSuffix}</h2>
           <div class="wii-cal-year-controls">
             <div class="wii-cal-year-nav">
               <button type="button" class="wii-year-nav-btn" id="btnCalPrevYear" title={t.calPrevYear}>
                 <i class="fa-solid fa-chevron-left"></i>
               </button>
-              <span class="wii-year-display" id="lblCalCurrentYear">2026</span>
+              <span class="wii-year-display" id="lblCalCurrentYear">{currentYear}</span>
               <button type="button" class="wii-year-nav-btn" id="btnCalNextYear" title={t.calNextYear}>
                 <i class="fa-solid fa-chevron-right"></i>
               </button>
             </div>
             <div class="wii-year-quick-chips" id="yearQuickChips">
-              <button type="button" class="wii-year-chip active" data-year="2026">2026</button>
-              <button type="button" class="wii-year-chip" data-year="2027">2027</button>
+              <button type="button" class="wii-year-chip active" data-year={currentYear}>{currentYear}</button>
+              <button type="button" class="wii-year-chip" data-year={currentYear + 1}>{currentYear + 1}</button>
             </div>
           </div>
         </div>
@@ -100,6 +101,23 @@ const FERIADOS_MAP_2026: Record<string, { country: 'peru' | 'usa' | 'both'; name
   </div>
 
   <div class="wii-holidays-body">
+    <div class="wii-cal-smart-bar" id="calNextHolidayBar">
+      <div class="wii-next-pills">
+        <button type="button" class="wii-next-pill pill-usa" id="btnNextUsa">
+          <span class="wii-next-flag">🇺🇸</span>
+          <span class="wii-next-txt" id="nextUsaTxt">{t.nextUsaLabel}: —</span>
+        </button>
+        <button type="button" class="wii-next-pill pill-peru" id="btnNextPeru">
+          <span class="wii-next-flag">🇵🇪</span>
+          <span class="wii-next-txt" id="nextPeruTxt">{t.nextPeruLabel}: —</span>
+        </button>
+      </div>
+      <button type="button" class="wii-today-btn" id="btnJumpToday">
+        <i class="fa-solid fa-location-crosshairs"></i>
+        <span>{t.jumpToday}</span>
+      </button>
+    </div>
+
     <div class="wii-annual-calendar-box" id="annualCalendarBox">
       <div class="wii-holiday-tooltip" id="holidayHoverTooltip" aria-hidden="true" style="display: none;">
         <div class="wii-htt-top-meta">
@@ -113,7 +131,7 @@ const FERIADOS_MAP_2026: Record<string, { country: 'peru' | 'usa' | 'both'; name
         <div class="wii-htt-main">
           <h4 class="wii-htt-title" id="httHolidayTitle">New Year’s Day / Año Nuevo</h4>
           <div class="wii-htt-date-row">
-            <i class="fa-regular fa-calendar-check"></i>
+            <i class="fa-solid fa-calendar-check"></i>
             <span class="wii-htt-date" id="httDateDisplay">2026-01-01</span>
           </div>
           <p class="wii-htt-why" id="httHolidayWhy">...</p>
@@ -186,6 +204,7 @@ const FERIADOS_MAP_2026: Record<string, { country: 'peru' | 'usa' | 'both'; name
         </span>
         <div class="wii-holidays-filter-chips" id="holidaysFilterChips">
           <button type="button" class="wii-chip-btn active" data-filter="all">{t.filterAll} ({HOLIDAYS_COMPARISON_DATA.length})</button>
+          <button type="button" class="wii-chip-btn" data-filter="mes_actual">{t.filterThisMonth}</button>
           <button type="button" class="wii-chip-btn" data-filter="usa_libre">{t.filterUsaFree}</button>
           <button type="button" class="wii-chip-btn" data-filter="peru_trabaja">{t.filterPeruWork}</button>
           <button type="button" class="wii-chip-btn" data-filter="ambos_descanso">{t.filterBothRest}</button>

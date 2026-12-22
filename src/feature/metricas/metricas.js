@@ -2,8 +2,16 @@
 // 📊 Motor de Cálculo CSAT Visual e Interactivo
 import esLocale from './idioma/es.json';
 import enLocale from './idioma/en.json';
+import { debounce } from '@widev/reloj.js';
 
 const getT = () => (document.documentElement.lang === 'en' ? enLocale : esLocale);
+const guardarEstadoDebounced = debounce(guardarEstado, 150);
+let rafPending = false;
+function scheduleRender() {
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(() => { rafPending = false; actualizarInterfaz(); });
+}
 
 const STORAGE_KEY = 'timewii_csat_v4_data';
 
@@ -204,7 +212,7 @@ function actualizarInterfaz() {
     }
   });
 
-  const names = ['', 'Very dissatisfied', 'Dissatisfied', 'Neutral', 'Satisfied', 'Very satisfied'];
+  const names = t.ratingNames || ['', 'Very dissatisfied', 'Dissatisfied', 'Neutral', 'Satisfied', 'Very satisfied'];
   ['1', '2', '3', '4', '5'].forEach((k) => {
     const legTxt = document.getElementById(`legTxtV${k}`);
     if (legTxt) {
@@ -336,7 +344,7 @@ function actualizarInterfaz() {
     btn.classList.toggle('active', btn.getAttribute('data-formula') === formula);
   });
 
-  guardarEstado();
+  guardarEstadoDebounced();
 }
 
 // =============================================================================
@@ -377,7 +385,7 @@ export function inicializarMetricas() {
       input.addEventListener('input', () => {
         const val = Math.max(0, parseInt(input.value || '0', 10));
         estado[`v${k}`] = val;
-        actualizarInterfaz();
+        scheduleRender();
       });
     }
 
@@ -386,7 +394,7 @@ export function inicializarMetricas() {
       range.addEventListener('input', () => {
         const val = Number(range.value || '0');
         estado[`v${k}`] = val;
-        actualizarInterfaz();
+        scheduleRender();
       });
     }
   });
@@ -396,7 +404,7 @@ export function inicializarMetricas() {
   if (goalSlider) {
     goalSlider.addEventListener('input', () => {
       estado.meta = Number(goalSlider.value);
-      actualizarInterfaz();
+      scheduleRender();
     });
   }
 

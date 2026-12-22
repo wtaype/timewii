@@ -7,37 +7,47 @@ const DIEZ_A_DIECINUEVE = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'F
 const DECENAS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
 
 /**
- * Convierte un número de hasta 99,999,999 a texto en inglés
+ * Convierte un número de hasta 999,999,999,999 a texto en inglés (gramática natural)
  */
+const ESCALAS = ['', 'thousand', 'million', 'billion'];
+const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
+
+function convertirGrupo(n) {
+  let out = '';
+  const cen = Math.floor(n / 100);
+  const rem = n % 100;
+  if (cen > 0) out = `${UNIDADES[cen].toLowerCase()} hundred`;
+  if (rem > 0) {
+    if (out) out += ' ';
+    if (rem < 10) out += UNIDADES[rem].toLowerCase();
+    else if (rem < 20) out += DIEZ_A_DIECINUEVE[rem - 10].toLowerCase();
+    else {
+      const dec = Math.floor(rem / 10);
+      const uni = rem % 10;
+      out += DECENAS[dec].toLowerCase() + (uni > 0 ? `-${UNIDADES[uni].toLowerCase()}` : '');
+    }
+  }
+  return out;
+}
+
 export function numeroAIngles(num) {
   const n = parseInt(num, 10);
   if (isNaN(n)) return '';
   if (n === 0) return 'Zero';
-  if (n < 0) return 'Negative ' + numeroAIngles(Math.abs(n));
+  if (n < 0) return `Negative ${numeroAIngles(Math.abs(n)).toLowerCase()}`;
 
-  if (n < 10) return UNIDADES[n];
-  if (n < 20) return DIEZ_A_DIECINUEVE[n - 10];
-  if (n < 100) {
-    const dec = Math.floor(n / 10);
-    const uni = n % 10;
-    return DECENAS[dec] + (uni > 0 ? '-' + UNIDADES[uni] : '');
+  let temp = n;
+  let idx = 0;
+  const parts = [];
+  while (temp > 0 && idx < ESCALAS.length) {
+    const chunk = temp % 1000;
+    if (chunk > 0) {
+      parts.unshift(convertirGrupo(chunk) + (ESCALAS[idx] ? ` ${ESCALAS[idx]}` : ''));
+    }
+    temp = Math.floor(temp / 1000);
+    idx++;
   }
-  if (n < 1000) {
-    const cen = Math.floor(n / 100);
-    const rem = n % 100;
-    return UNIDADES[cen] + ' hundred' + (rem > 0 ? ' ' + numeroAIngles(rem) : '');
-  }
-  if (n < 1000000) {
-    const miles = Math.floor(n / 1000);
-    const rem = n % 1000;
-    return numeroAIngles(miles) + ' thousand' + (rem > 0 ? ' ' + numeroAIngles(rem) : '');
-  }
-  if (n < 100000000) {
-    const millones = Math.floor(n / 1000000);
-    const rem = n % 1000000;
-    return numeroAIngles(millones) + ' million' + (rem > 0 ? ', ' + numeroAIngles(rem) : '');
-  }
-  return n.toLocaleString('en-US');
+  return parts.length ? cap(parts.join(' ')) : n.toLocaleString('en-US');
 }
 
 /**
@@ -61,7 +71,7 @@ export function monedaAInglesFormal(val) {
   if (val === null || val === undefined || val === '') return null;
   const clean = String(val).replace(/[\$,]/g, '').trim();
   const num = parseFloat(clean);
-  if (isNaN(num)) return null;
+  if (!Number.isFinite(num)) return null;
 
   const partes = clean.split('.');
   const enteros = parseInt(partes[0] || '0', 10);

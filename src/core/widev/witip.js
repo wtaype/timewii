@@ -92,7 +92,9 @@ wiTip.ver = (elm, txt, tipo, tiempo) => {
     borderColor: colorTheme,
     pointerEvents: 'auto'
   });
-  tip.innerHTML = `<span>${txt}</span>`;
+  const span = document.createElement('span');
+  span.textContent = String(txt ?? '');
+  tip.appendChild(span);
   document.body.appendChild(tip);
   activeTip = tip;
 

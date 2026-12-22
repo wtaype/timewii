@@ -1,0 +1,70 @@
+{
+  "title": "Settings & Preferences",
+  "subtitle": "Customize your workstation live. Everything stays strictly inside your browser's localStorage (0 servers).",
+  "badge": "100% LOCAL",
+  "wakeLock": {
+    "title": "Keep Screen Awake",
+    "desc": "Keeps your screen awake while this tab stays open; use it responsibly without losing focus on your work.",
+    "badge": "W3C OFFICIAL",
+    "durLabel": "Active duration",
+    "statusIdle": "Inactive",
+    "statusActive": "Active",
+    "statusPaused": "Paused (tab hidden)",
+    "statusBlocked": "Blocked by browser or power policy",
+    "statusUnsupported": "Not supported in this browser"
+  },
+  "voice": {
+    "title": "Native Voice (EN / ES)",
+    "badge": "NO API KEYS",
+    "enLabel": "English Voice",
+    "enDesc": "Choose the browser voice used for English pronunciation.",
+    "esLabel": "Spanish Voice",
+    "esDesc": "Choose the browser voice used for Spanish pronunciation.",
+    "autoOption": "Automatic (best natural)",
+    "rateLabel": "Playback speed",
+    "rateDesc": "Controls how fast words and numbers are read aloud.",
+    "testEn": "Test EN",
+    "testEs": "Test ES",
+    "testSampleEn": "Hello! Clear pronunciation makes every conversation easier.",
+    "testSampleEs": "¡Hola! Una pronunciación clara mejora cada conversación.",
+    "unsupported": "This browser does not expose native speech synthesis (speechSynthesis)."
+  },
+  "visual": {
+    "title": "Appearance & Motion",
+    "badge": "INTERFACE",
+    "darkTitle": "Dark Mode",
+    "darkDesc": "Ergonomic dark palette for long shifts.",
+    "particlesTitle": "Seasonal particles",
+    "particlesDesc": "Subtle ambient effects during holiday dates.",
+    "motionTitle": "Reduce animations",
+    "motionDesc": "Recommended for remote sessions or older PCs.",
+    "sidebarTitle": "Collapsed sidebar",
+    "sidebarDesc": "Compact left rail on screens wider than 900px.",
+    "hapticsTitle": "Mobile haptic feedback",
+    "hapticsDesc": "Subtle tap vibration when switching tabs on phones."
+  },
+  "defaults": {
+    "title": "General & Clocks",
+    "badge": "DEFAULTS",
+    "timeFmtTitle": "Global clock format",
+    "timeFmtDesc": "Applies to USA Directory, Time, tab title, and TimeKeeper.",
+    "spellerWordLabel": "Default Speller word",
+    "spellerWordDesc": "Text loaded automatically when opening the Speller.",
+    "spellerWordPh": "e.g. SMILE",
+    "spellerModeLabel": "Default Speller mode",
+    "spellerModeDesc": "Phonetic dictionary selected on startup.",
+    "moneyLabel": "Default Money & Rates amount",
+    "moneyDesc": "Sample amount ready to read and listen to.",
+    "moneyPh": "e.g. 277.78",
+    "savedMsg": "Defaults saved"
+  },
+  "tk": {
+    "title": "TimeKeeper",
+    "badge": "BREAKS",
+    "soundTitle": "Sound when break ends",
+    "soundDesc": "Plays a gentle chime when the countdown hits 00:00.",
+    "testSound": "Test chime",
+    "durLabel": "Default duration",
+    "durDesc": "Preset time used when starting lunch or a break."
+  }
+}

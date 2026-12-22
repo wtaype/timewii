@@ -747,18 +747,72 @@
     grid-template-columns: 1fr;
     min-height: auto;
   }
-  .wii-wheel-container {
-    width: 320px;
-    height: 320px;
-  }
+  .wii-wheel-container,
   .wii-wheel-disc {
-    width: 320px;
-    height: 320px;
+    width: min(320px, 82vw);
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+  .wii-wheel-center-btn {
+    width: 19%;
+    height: 19%;
+    min-width: 56px;
+    min-height: 56px;
+    font-size: var(--fz_s2);
+  }
+  .wii-wheel-center-btn i {
+    font-size: var(--fz_m);
+    margin-bottom: 1px;
   }
   .wii-card-winners {
     max-height: none;
   }
   .wii-table-responsive-wrapper {
     max-height: 35vh;
+  }
+}
+
+@media (max-width: 500px) {
+  .wii-card-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .wii-wheel-status-badge,
+  .wii-participants-count-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .wii-wheel-station {
+    padding: 8px 0 4px;
+  }
+  .wii-wheel-container,
+  .wii-wheel-disc {
+    width: min(296px, 84vw);
+  }
+  .wii-wheel-disc {
+    border-width: 5px;
+  }
+  .wii-wheel-pointer {
+    top: -13px;
+    font-size: var(--fz_l1);
+  }
+  .wii-winner-announcement {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+  .wii-winner-info {
+    min-width: 160px;
+  }
+  .wii-winner-controls {
+    width: 100%;
+    justify-content: center;
+  }
+  .wii-participants-textarea {
+    min-height: 145px;
+  }
+  .wii-textarea-header {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

@@ -1,904 +1,330 @@
 // src/feature/calculadora/calculadora.js
-// 🧮 Motor de Cálculo de 3 Estaciones (Pro Azul / VIP Clásica / Ultra WiTema) & Historial Unificado
-// 100% Cero latencia · Local-First · Soporte de teclado físico · Persistencia en localStorage
-import { Mensaje } from '@widev/mensajes.js';
+// 🧮 Motor Unificado de 3 Estaciones (Pro / VIP / Ultra) — Factory DRY, 0 fugas SPA, estado persistente y XSS-safe
+import { Mensaje, escHtml } from '@widev/mensajes.js';
 import { wiConfirmar } from '@widev/confirmar.js';
+import { formatearHoraTz } from '@widev/reloj.js';
+import { numeroAIngles } from '@semillas/numbersMoneyData.js';
 import esLocale from './idioma/es.json';
 import enLocale from './idioma/en.json';
 
 const getT = () => (document.documentElement.lang === 'en' ? enLocale : esLocale);
 
-// =============================================================================
-// ESTADO GLOBAL: PRO (1), VIP (2) Y ULTRA (3)
-// =============================================================================
-let proInput = '0';
-let proPrev = null;
-let proOp = null;
-let proWaiting = false;
-let proLastExpr = '';
-
-let vipInput = '0';
-let vipPrev = null;
-let vipOp = null;
-let vipWaiting = false;
-let vipLastExpr = '';
-
-let ultraInput = '0';
-let ultraPrev = null;
-let ultraOp = null; // '+', '-', 'desc', 'pct_de', 'to_pen', 'to_usd'
-let ultraWaiting = false;
-let ultraLastExpr = '';
-
-let ultimaEstacionActiva = 'pro'; // 'pro', 'vip', 'ultra' (Pro primero)
-
 const STORAGE_KEY_HISTORY = 'timewii_calc_history_v4';
+const STORAGE_KEY_TC = 'timewii_calc_tc';
 const MAX_HISTORY_ITEMS = 30;
+const OP_SIGN = { '*': '×', '/': '÷' };
 
-// =============================================================================
-// 1. CONVERTIDOR DE NÚMEROS A PALABRAS EN INGLÉS (USA SPOKEN ENGLISH)
-// =============================================================================
-function numeroAIngles(num) {
-  if (isNaN(num)) return 'Zero dollars';
-  if (num === 0) return 'Zero dollars';
+// Estado persistente en memoria entre navegaciones SPA
+const STATIONS = {
+  pro: { input: '0', prev: null, op: null, waiting: false, lastExpr: '' },
+  vip: { input: '0', prev: null, op: null, waiting: false, lastExpr: '' },
+  ultra: { input: '0', prev: null, op: null, waiting: false, lastExpr: '' }
+};
+let ultimaEstacionActiva = 'pro';
+let historyCache = null;
 
-  const ones = [
-    '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
-    'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
-    'Seventeen', 'Eighteen', 'Nineteen'
-  ];
-  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-  const scales = ['', 'Thousand', 'Million', 'Billion', 'Trillion'];
-
-  function convertGroup(n) {
-    let groupStr = '';
-    const h = Math.floor(n / 100);
-    const t = n % 100;
-    if (h > 0) {
-      groupStr += ones[h] + ' Hundred';
-      if (t > 0) groupStr += ' ';
-    }
-    if (t > 0) {
-      if (t < 20) {
-        groupStr += ones[t];
-      } else {
-        const d = Math.floor(t / 10);
-        const u = t % 10;
-        groupStr += tens[d];
-        if (u > 0) groupStr += '-' + ones[u];
-      }
-    }
-    return groupStr;
+function montoHablado(num, unitSingular = 'dollar', unitPlural = 'dollars') {
+  const n = Number(num);
+  if (!Number.isFinite(n)) return 'Zero ' + unitPlural;
+  if (n === 0) return 'Zero ' + unitPlural;
+  const neg = n < 0 ? 'Minus ' : '';
+  const abs = Math.abs(n);
+  const intPart = Math.floor(abs);
+  const cents = Math.round((abs - intPart) * 100);
+  const adjInt = cents === 100 ? intPart + 1 : intPart;
+  const adjCents = cents === 100 ? 0 : cents;
+  const words = numeroAIngles(adjInt);
+  const dWord = adjInt === 1 ? unitSingular : unitPlural;
+  if (adjCents > 0) {
+    const cWords = numeroAIngles(adjCents).toLowerCase();
+    return `${neg}${words} ${dWord} and ${cWords} ${adjCents === 1 ? 'cent' : 'cents'}`;
   }
-
-  const isNeg = num < 0;
-  const absNum = Math.abs(num);
-  const intPart = Math.floor(absNum);
-  const cents = Math.round((absNum - intPart) * 100);
-
-  let words = '';
-  let temp = intPart;
-  let scaleIndex = 0;
-
-  while (temp > 0 && scaleIndex < scales.length) {
-    const chunk = temp % 1000;
-    if (chunk > 0) {
-      const chunkStr = convertGroup(chunk);
-      const scaleStr = scales[scaleIndex];
-      words = chunkStr + (scaleStr ? ' ' + scaleStr : '') + (words ? ' ' + words : '');
-    }
-    temp = Math.floor(temp / 1000);
-    scaleIndex++;
-  }
-
-  if (!words) words = 'Zero';
-  if (isNeg) words = 'Minus ' + words;
-
-  const dollarUnit = intPart === 1 ? 'dollar' : 'dollars';
-
-  if (cents > 0) {
-    const centsText = convertGroup(cents).toLowerCase();
-    const centUnit = cents === 1 ? 'cent' : 'cents';
-    return `${words} ${dollarUnit} and ${centsText} ${centUnit}`;
-  }
-
-  return `${words} ${dollarUnit}`;
+  return `${neg}${words} ${dWord}`;
 }
 
-// =============================================================================
-// 2. FORMATEADORES NUMÉRICOS & DE MONEDA
-// =============================================================================
 function formatearNumero(val) {
-  if (isNaN(val) || val === '' || val === null) return '0';
-  const parts = val.toString().split('.');
-  parts[0] = Number(parts[0]).toLocaleString('en-US');
-  return parts.join('.');
+  if (val === '' || val === null || val === undefined || isNaN(val)) return '0';
+  const [ent, dec] = String(val).split('.');
+  const fEnt = Number(ent).toLocaleString('en-US');
+  return dec !== undefined ? `${fEnt}.${dec}` : fEnt;
 }
 
-function ahoraFormateado() {
-  return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+const cleanFloat = (n) => parseFloat(Number(n).toFixed(7));
+
+function calcularAritmetica(prev, curr, op) {
+  if (op === '+') return prev + curr;
+  if (op === '-') return prev - curr;
+  if (op === '*') return prev * curr;
+  if (op === '/') return curr !== 0 ? prev / curr : NaN;
+  return curr;
 }
 
-// =============================================================================
-// 3. INICIALIZADOR PRINCIPAL
-// =============================================================================
-export function inicializarCalculadora() {
-  const container = document.getElementById('calcVipStation') || document.getElementById('calcProStation');
-  if (!container) return;
-
-  // Restaurar estado si no está vinculado
-  if (container.dataset.bound !== 'true') {
-    proInput = '0';
-    proPrev = null;
-    proOp = null;
-    proWaiting = false;
-    proLastExpr = '';
-
-    vipInput = '0';
-    vipPrev = null;
-    vipOp = null;
-    vipWaiting = false;
-    vipLastExpr = '';
-
-    ultraInput = '0';
-    ultraPrev = null;
-    ultraOp = null;
-    ultraWaiting = false;
-    ultraLastExpr = '';
+function readHistory() {
+  if (historyCache) return historyCache;
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+    historyCache = Array.isArray(raw) ? raw : [];
+  } catch {
+    historyCache = [];
   }
-
-  actualizarProDisplay();
-  actualizarVipDisplay();
-  actualizarUltraDisplay();
-
-  // Cargar historial persistido
-  cargarHistorial();
-
-  // Guarda contra doble vinculación en Astro
-  if (container.dataset.bound === 'true') {
-    return;
-  }
-  container.dataset.bound = 'true';
-
-  // Configuración de Estaciones
-  configurarProStation();
-  configurarVipStation();
-  configurarUltraStation();
-  configurarFooterUnificado();
-
-  // Atajos de teclado físico
-  document.removeEventListener('keydown', manejarTecladoFisico);
-  document.addEventListener('keydown', manejarTecladoFisico);
+  return historyCache;
 }
 
-// =============================================================================
-// 4. ESTACIÓN 1: CALCULADORA PRO (AZUL GOOGLE PRO - 1ERA POSICIÓN)
-// =============================================================================
-function actualizarProDisplay() {
-  const display = document.getElementById('proDisplay');
-  const expr = document.getElementById('proExpression');
-
-  if (display) {
-    display.textContent = formatearNumero(proInput);
-  }
-  if (expr) {
-    if (proPrev !== null && proOp) {
-      const opSign = proOp === '*' ? '×' : proOp === '/' ? '÷' : proOp;
-      if (!proWaiting && proInput !== '0') {
-        expr.textContent = `${formatearNumero(proPrev)} ${opSign} ${formatearNumero(proInput)}`;
-      } else {
-        expr.textContent = `${formatearNumero(proPrev)} ${opSign}`;
-      }
-    } else if (proLastExpr) {
-      expr.textContent = proLastExpr;
-    } else {
-      expr.textContent = '';
-    }
-  }
+function saveHistory(list) {
+  historyCache = list;
+  try { localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list)); } catch {}
 }
 
-function proIntroducirDigito(digito) {
-  ultimaEstacionActiva = 'pro';
-  if (proWaiting) {
-    proInput = digito === '.' ? '0.' : digito;
-    proWaiting = false;
-  } else {
-    if (proLastExpr && proPrev === null && !proOp) {
-      proInput = digito === '.' ? '0.' : digito;
-      proLastExpr = '';
-    } else if (digito === '.') {
-      if (!proInput.includes('.')) {
-        proInput += '.';
-      }
-    } else {
-      proInput = proInput === '0' ? digito : proInput + digito;
-    }
-  }
-  actualizarProDisplay();
-}
-
-function proManejarOperador(sigteOperador) {
-  ultimaEstacionActiva = 'pro';
-  proLastExpr = '';
-  const val = parseFloat(proInput);
-
-  if (proOp && proWaiting) {
-    proOp = sigteOperador;
-    actualizarProDisplay();
-    return;
-  }
-
-  if (proPrev === null && !isNaN(val)) {
-    proPrev = val;
-  } else if (proOp) {
-    const res = calcularAritmetica(proPrev, val, proOp);
-    proInput = `${parseFloat(res.toFixed(7))}`;
-    proPrev = res;
-  }
-
-  proWaiting = true;
-  proOp = sigteOperador;
-  actualizarProDisplay();
-}
-
-function proEjecutarIgual() {
-  ultimaEstacionActiva = 'pro';
-  if (proOp === null || proPrev === null) return;
-
-  const curr = parseFloat(proInput);
-  const prev = proPrev;
-  const op = proOp;
-  const res = calcularAritmetica(prev, curr, op);
-  const cleanRes = parseFloat(res.toFixed(7));
-
-  const opSign = op === '*' ? '×' : op === '/' ? '÷' : op;
-  const exprStr = `${formatearNumero(prev)} ${opSign} ${formatearNumero(curr)}`;
-  const opHist = `${exprStr} = ${formatearNumero(cleanRes)}`;
-
-  proInput = `${cleanRes}`;
-  proLastExpr = `${exprStr} =`;
-  proPrev = null;
-  proOp = null;
-  proWaiting = false;
-
-  actualizarProDisplay();
-  guardarEnHistorial(opHist, cleanRes, 'pro', 'ARITMÉTICA', cleanRes);
-}
-
-function proLimpiar() {
-  proInput = '0';
-  proPrev = null;
-  proOp = null;
-  proWaiting = false;
-  proLastExpr = '';
-  actualizarProDisplay();
-}
-
-function proBorrarUltimo() {
-  if (proWaiting) return;
-  if (proInput.length > 1) {
-    proInput = proInput.slice(0, -1);
-  } else {
-    proInput = '0';
-  }
-  actualizarProDisplay();
-}
-
-function configurarProStation() {
-  const keypad = document.getElementById('proKeypad');
-  if (keypad) {
-    keypad.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-
-      if (btn.hasAttribute('data-pro-num')) {
-        proIntroducirDigito(btn.getAttribute('data-pro-num'));
-      } else if (btn.getAttribute('data-pro-action') === 'op') {
-        proManejarOperador(btn.getAttribute('data-op'));
-      } else if (btn.getAttribute('data-pro-action') === 'equals') {
-        proEjecutarIgual();
-      } else if (btn.getAttribute('data-pro-action') === 'clear') {
-        proLimpiar();
-      } else if (btn.getAttribute('data-pro-action') === 'delete') {
-        proBorrarUltimo();
-      } else if (btn.getAttribute('data-pro-action') === 'percent') {
-        const curr = parseFloat(proInput);
-        if (!isNaN(curr)) {
-          proInput = `${curr / 100}`;
-          actualizarProDisplay();
-        }
-      } else if (btn.getAttribute('data-pro-action') === 'negate') {
-        const val = parseFloat(proInput);
-        if (val !== 0 && !isNaN(val)) {
-          proInput = `${val * -1}`;
-          actualizarProDisplay();
-        }
-      }
-    });
-  }
-
-  // Barra de Funciones Científicas Pro
-  const sciBtns = document.querySelectorAll('[data-pro-sci]');
-  sciBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      ultimaEstacionActiva = 'pro';
-      const sci = btn.getAttribute('data-pro-sci');
-      const val = parseFloat(proInput);
-      if (isNaN(val)) return;
-
-      let res = val;
-      let label = '';
-
-      switch (sci) {
-        case 'sqr':
-          res = Math.pow(val, 2);
-          label = `(${formatearNumero(val)})²`;
-          break;
-        case 'sqrt':
-          res = val >= 0 ? Math.sqrt(val) : 0;
-          label = `√(${formatearNumero(val)})`;
-          break;
-        case 'inv':
-          res = val !== 0 ? 1 / val : 0;
-          label = `1/(${formatearNumero(val)})`;
-          break;
-        case 'pi':
-          res = Math.PI;
-          label = `Constante π`;
-          break;
-        case 'round':
-          res = Math.round(val * 100) / 100;
-          label = `Redondeo .00 (${formatearNumero(val)})`;
-          break;
-      }
-
-      const resLimpio = parseFloat(res.toFixed(6));
-      proInput = `${resLimpio}`;
-      proLastExpr = `${label} =`;
-      actualizarProDisplay();
-      guardarEnHistorial(`${label} = ${resLimpio}`, resLimpio, 'pro', 'CIENTÍFICA', resLimpio);
-    });
-  });
-}
-
-// =============================================================================
-// 5. ESTACIÓN 2: CALCULADORA VIP (CLÁSICA DARK & NARANJA - 2DA POSICIÓN)
-// =============================================================================
-function actualizarVipDisplay() {
-  const display = document.getElementById('vipDisplay');
-  const expr = document.getElementById('vipExpression');
-  const keyAC = document.getElementById('vipKeyAC');
-
-  if (display) {
-    display.textContent = formatearNumero(vipInput);
-  }
-  if (expr) {
-    if (vipPrev !== null && vipOp) {
-      const opSign = vipOp === '*' ? '×' : vipOp === '/' ? '÷' : vipOp;
-      if (!vipWaiting && vipInput !== '0') {
-        expr.textContent = `${formatearNumero(vipPrev)} ${opSign} ${formatearNumero(vipInput)}`;
-      } else {
-        expr.textContent = `${formatearNumero(vipPrev)} ${opSign}`;
-      }
-    } else if (vipLastExpr) {
-      expr.textContent = vipLastExpr;
-    } else {
-      expr.textContent = '';
-    }
-  }
-  if (keyAC) {
-    keyAC.textContent = (vipInput !== '0' || vipPrev !== null || vipLastExpr !== '') ? 'C' : 'AC';
-  }
-}
-
-function vipIntroducirDigito(digito) {
-  ultimaEstacionActiva = 'vip';
-  if (vipWaiting) {
-    vipInput = digito === '.' ? '0.' : digito;
-    vipWaiting = false;
-  } else {
-    if (vipLastExpr && vipPrev === null && !vipOp) {
-      vipInput = digito === '.' ? '0.' : digito;
-      vipLastExpr = '';
-    } else if (digito === '.') {
-      if (!vipInput.includes('.')) {
-        vipInput += '.';
-      }
-    } else {
-      vipInput = vipInput === '0' ? digito : vipInput + digito;
-    }
-  }
-  actualizarVipDisplay();
-}
-
-function vipManejarOperador(sigteOperador) {
-  ultimaEstacionActiva = 'vip';
-  vipLastExpr = '';
-  const val = parseFloat(vipInput);
-
-  if (vipOp && vipWaiting) {
-    vipOp = sigteOperador;
-    actualizarVipDisplay();
-    return;
-  }
-
-  if (vipPrev === null && !isNaN(val)) {
-    vipPrev = val;
-  } else if (vipOp) {
-    const res = calcularAritmetica(vipPrev, val, vipOp);
-    vipInput = `${parseFloat(res.toFixed(7))}`;
-    vipPrev = res;
-  }
-
-  vipWaiting = true;
-  vipOp = sigteOperador;
-  actualizarVipDisplay();
-}
-
-function vipEjecutarIgual() {
-  ultimaEstacionActiva = 'vip';
-  if (vipOp === null || vipPrev === null) return;
-
-  const curr = parseFloat(vipInput);
-  const prev = vipPrev;
-  const op = vipOp;
-  const res = calcularAritmetica(prev, curr, op);
-  const cleanRes = parseFloat(res.toFixed(7));
-
-  const opSign = op === '*' ? '×' : op === '/' ? '÷' : op;
-  const exprStr = `${formatearNumero(prev)} ${opSign} ${formatearNumero(curr)}`;
-  const opHist = `${exprStr} = ${formatearNumero(cleanRes)}`;
-
-  vipInput = `${cleanRes}`;
-  vipLastExpr = `${exprStr} =`;
-  vipPrev = null;
-  vipOp = null;
-  vipWaiting = false;
-
-  actualizarVipDisplay();
-  guardarEnHistorial(opHist, cleanRes, 'vip', 'ARITMÉTICA', cleanRes);
-}
-
-function vipLimpiar() {
-  vipInput = '0';
-  vipPrev = null;
-  vipOp = null;
-  vipWaiting = false;
-  vipLastExpr = '';
-  actualizarVipDisplay();
-}
-
-function vipBorrarUltimo() {
-  if (vipWaiting) return;
-  if (vipInput.length > 1) {
-    vipInput = vipInput.slice(0, -1);
-  } else {
-    vipInput = '0';
-  }
-  actualizarVipDisplay();
-}
-
-function vipPorcentaje() {
-  const curr = parseFloat(vipInput);
-  if (isNaN(curr)) return;
-
-  if (vipPrev !== null && (vipOp === '+' || vipOp === '-')) {
-    const pctVal = (vipPrev * curr) / 100;
-    vipInput = `${pctVal}`;
-  } else {
-    vipInput = `${curr / 100}`;
-  }
-  actualizarVipDisplay();
-}
-
-function vipCambiarSigno() {
-  const val = parseFloat(vipInput);
-  if (val !== 0 && !isNaN(val)) {
-    vipInput = `${val * -1}`;
-    actualizarVipDisplay();
-  }
-}
-
-function configurarVipStation() {
-  const keypad = document.getElementById('vipKeypad');
-  if (keypad) {
-    keypad.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-
-      if (btn.hasAttribute('data-vip-num')) {
-        vipIntroducirDigito(btn.getAttribute('data-vip-num'));
-      } else if (btn.getAttribute('data-vip-action') === 'op') {
-        vipManejarOperador(btn.getAttribute('data-op'));
-      } else if (btn.getAttribute('data-vip-action') === 'equals') {
-        vipEjecutarIgual();
-      } else if (btn.getAttribute('data-vip-action') === 'clear') {
-        vipLimpiar();
-      } else if (btn.getAttribute('data-vip-action') === 'delete') {
-        vipBorrarUltimo();
-      } else if (btn.getAttribute('data-vip-action') === 'percent') {
-        vipPorcentaje();
-      } else if (btn.getAttribute('data-vip-action') === 'negate') {
-        vipCambiarSigno();
-      }
-    });
-  }
-}
-
-// =============================================================================
-// 6. ESTACIÓN 3: CALCULADORA ULTRA (TECLADO TÁCTIL, DESCUENTOS & DIVISAS)
-// =============================================================================
 function obtenerUltraTC() {
   const inRate = document.getElementById('ultraExchangeRate');
-  let tc = parseFloat(inRate?.value || '3.45');
-  if (isNaN(tc) || tc <= 0) tc = 3.45;
+  let tc = parseFloat(inRate?.value || localStorage.getItem(STORAGE_KEY_TC) || '3.45');
+  if (!Number.isFinite(tc) || tc <= 0) tc = 3.45;
   return tc;
 }
 
-function actualizarUltraDisplay() {
-  const display = document.getElementById('ultraDisplay');
-  const expr = document.getElementById('ultraExpression');
-  const keyC = document.getElementById('ultraKeyC');
-
-  if (display) {
-    display.textContent = formatearNumero(ultraInput);
-  }
-  if (expr) {
-    if (ultraPrev !== null && ultraOp) {
-      const t = getT();
-      if (ultraOp === 'desc') {
-        expr.textContent = `${formatearNumero(ultraPrev)}% ${t.exprDesc} ${ultraWaiting ? '...' : formatearNumero(ultraInput)}`;
-      } else if (ultraOp === 'pct_de') {
-        expr.textContent = `${formatearNumero(ultraPrev)}% ${t.exprOf} ${ultraWaiting ? '...' : formatearNumero(ultraInput)}`;
-      } else if (ultraOp === 'to_pen') {
-        expr.textContent = `$ ${formatearNumero(ultraPrev)} ${t.exprToPen}`;
-      } else if (ultraOp === 'to_usd') {
-        expr.textContent = `S/ ${formatearNumero(ultraPrev)} ${t.exprToUsd}`;
-      } else {
-        const opSign = ultraOp === '*' ? '×' : ultraOp === '/' ? '÷' : ultraOp;
-        if (!ultraWaiting && ultraInput !== '0') {
-          expr.textContent = `${formatearNumero(ultraPrev)} ${opSign} ${formatearNumero(ultraInput)}`;
-        } else {
-          expr.textContent = `${formatearNumero(ultraPrev)} ${opSign}`;
-        }
-      }
-    } else if (ultraLastExpr) {
-      expr.textContent = ultraLastExpr;
-    } else {
-      expr.textContent = '';
-    }
-  }
-  if (keyC) {
-    keyC.textContent = (ultraInput !== '0' || ultraPrev !== null || ultraLastExpr !== '') ? 'C' : 'AC';
-  }
-}
-
-function ultraIntroducirDigito(digito) {
-  ultimaEstacionActiva = 'ultra';
-  if (ultraWaiting) {
-    ultraInput = digito === '.' ? '0.' : digito;
-    ultraWaiting = false;
-  } else {
-    if (ultraLastExpr && ultraPrev === null && !ultraOp) {
-      ultraInput = digito === '.' ? '0.' : digito;
-      ultraLastExpr = '';
-    } else if (digito === '.') {
-      if (!ultraInput.includes('.')) {
-        ultraInput += '.';
-      }
-    } else {
-      ultraInput = ultraInput === '0' ? digito : ultraInput + digito;
-    }
-  }
-  actualizarUltraDisplay();
-}
-
-function ultraManejarOperador(op) {
-  ultimaEstacionActiva = 'ultra';
-  ultraLastExpr = '';
-  const val = parseFloat(ultraInput);
-
-  if (ultraOp && ultraWaiting) {
-    ultraOp = op;
-    actualizarUltraDisplay();
-    return;
-  }
-
-  if (ultraPrev === null && !isNaN(val)) {
-    ultraPrev = val;
-  } else if (ultraOp) {
-    const res = calcularAritmetica(ultraPrev, val, ultraOp);
-    ultraInput = `${parseFloat(res.toFixed(7))}`;
-    ultraPrev = res;
-  }
-
-  ultraWaiting = true;
-  ultraOp = op;
-  actualizarUltraDisplay();
-}
-
-function ultraManejarEspecial(accion) {
-  ultimaEstacionActiva = 'ultra';
-  ultraLastExpr = '';
-  const val = parseFloat(ultraInput) || 0;
-
-  if (accion === 'pct_de') {
-    // Ejemplo: 20 -> "xx% de xx" -> 100 -> "=" => 20% de 100 es 20
-    ultraPrev = val;
-    ultraOp = 'pct_de';
-    ultraWaiting = true;
-    actualizarUltraDisplay();
-  } else if (accion === 'desc') {
-    // Ejemplo: 69.90 -> "xx% dsct xx" -> 20 -> "=" => 69.90 dscto 20% es 55.92 (Ahorro: 13.98)
-    ultraPrev = val;
-    ultraOp = 'desc';
-    ultraWaiting = true;
-    actualizarUltraDisplay();
-  } else if (accion === 'to_pen') {
-    // Ejemplo: 10 -> "$ a S/" -> "=" => 10 Dólares son 34.50 Soles (T.C. 3.45)
-    // No emite Mensaje() invasivo y no cambia display hasta presionar '='
-    ultraPrev = val;
-    ultraOp = 'to_pen';
-    ultraWaiting = true;
-    actualizarUltraDisplay();
-  } else if (accion === 'to_usd') {
-    // Ejemplo: 34.50 -> "S/ a $" -> "=" => 34.50 Soles son 10.00 Dólares (T.C. 3.45)
-    // No emite Mensaje() invasivo y no cambia display hasta presionar '='
-    ultraPrev = val;
-    ultraOp = 'to_usd';
-    ultraWaiting = true;
-    actualizarUltraDisplay();
-  }
-}
-
-function ultraEjecutarIgual() {
-  const t = getT();
-  ultimaEstacionActiva = 'ultra';
-  if (ultraOp === null || ultraPrev === null) return;
-
-  const curr = parseFloat(ultraInput) || 0;
-  const prev = ultraPrev;
-  const op = ultraOp;
-  const tc = obtenerUltraTC();
-
-  let res = 0;
-  let operacionHist = '';
-  let customSpoken = '';
-  let tipoHist = 'ULTRA';
-
-  if (op === 'desc') {
-    const pct = prev;
-    const precio = curr;
-    const ahorro = parseFloat(((precio * pct) / 100).toFixed(2));
-    const pagas = parseFloat(Math.max(0, precio - ahorro).toFixed(2));
-
-    res = ahorro;
-    operacionHist = `${formatearNumero(pct)}% ${t.exprDesc} ${formatearNumero(precio)} ${t.histIs} ${ahorro} (${t.exprPay} ${pagas})`;
-    customSpoken = `${numeroAIngles(ahorro)}`;
-    tipoHist = 'DESCUENTO';
-    ultraLastExpr = `${formatearNumero(pct)}% ${t.exprDesc} ${formatearNumero(precio)} =`;
-    Mensaje(t.msgDescResult.replace('{save}', String(ahorro)).replace('{pay}', String(pagas)), 'exito');
-  } else if (op === 'pct_de') {
-    const pct = prev;
-    const base = curr;
-    const calc = parseFloat(((pct * base) / 100).toFixed(4));
-
-    res = calc;
-    operacionHist = `${formatearNumero(pct)}% ${t.exprOf} ${formatearNumero(base)} ${t.histIs} ${calc}`;
-    customSpoken = `${numeroAIngles(calc)}`;
-    tipoHist = 'PORCENTAJE';
-    ultraLastExpr = `${formatearNumero(pct)}% ${t.exprOf} ${formatearNumero(base)} =`;
-    Mensaje(t.msgPctResult.replace('{pct}', String(pct)).replace('{base}', String(base)).replace('{calc}', String(calc)), 'info');
-  } else if (op === 'to_pen') {
-    const usd = prev;
-    const penStr = (usd * tc).toFixed(2);
-    const penNum = parseFloat(penStr);
-
-    res = penStr;
-    operacionHist = `$ ${formatearNumero(usd)} ${t.exprToPen} ${penStr}`;
-    customSpoken = `${numeroAIngles(penNum).replace(' dollars', ' soles').replace(' dollar', ' sol')}`;
-    tipoHist = 'DIVISAS';
-    ultraLastExpr = `$ ${formatearNumero(usd)} ${t.exprToPen}`;
-    Mensaje(t.msgToPenResult.replace('{usd}', formatearNumero(usd)).replace('{pen}', penStr), 'exito');
-  } else if (op === 'to_usd') {
-    const pen = prev;
-    const usdStr = (pen / tc).toFixed(2);
-    const usdNum = parseFloat(usdStr);
-
-    res = usdStr;
-    operacionHist = `S/ ${formatearNumero(pen)} ${t.exprToUsd} ${usdStr}`;
-    customSpoken = `${numeroAIngles(usdNum)}`;
-    tipoHist = 'DIVISAS';
-    ultraLastExpr = `S/ ${formatearNumero(pen)} ${t.exprToUsd}`;
-    Mensaje(t.msgToUsdResult.replace('{pen}', formatearNumero(pen)).replace('{usd}', usdStr), 'exito');
-  } else {
-    res = parseFloat(calcularAritmetica(prev, curr, op).toFixed(7));
-    const opSign = op === '*' ? '×' : op === '/' ? '÷' : op;
-    const exprStr = `${formatearNumero(prev)} ${opSign} ${formatearNumero(curr)}`;
-    operacionHist = `${exprStr} = ${res}`;
-    customSpoken = `${numeroAIngles(res)}`;
-    ultraLastExpr = `${exprStr} =`;
-  }
-
-  ultraInput = `${res}`;
-  ultraPrev = null;
-  ultraOp = null;
-  ultraWaiting = false;
-
-  actualizarUltraDisplay();
-  // GUARDAR EN HISTORIAL SOLO AL PRESIONAR '='
-  guardarEnHistorial(operacionHist, res, 'ultra', tipoHist, res, customSpoken);
-}
-
-function ultraLimpiar() {
-  ultraInput = '0';
-  ultraPrev = null;
-  ultraOp = null;
-  ultraWaiting = false;
-  ultraLastExpr = '';
-  actualizarUltraDisplay();
-}
-
-function ultraBorrarUltimo() {
-  if (ultraWaiting) return;
-  if (ultraInput.length > 1) {
-    ultraInput = ultraInput.slice(0, -1);
-  } else {
-    ultraInput = '0';
-  }
-  actualizarUltraDisplay();
-}
-
-function configurarUltraStation() {
-  const keypad = document.getElementById('ultraKeypad');
-  if (keypad) {
-    keypad.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-
-      if (btn.hasAttribute('data-ultra-num')) {
-        ultraIntroducirDigito(btn.getAttribute('data-ultra-num'));
-      } else if (btn.getAttribute('data-ultra-action') === 'op') {
-        ultraManejarOperador(btn.getAttribute('data-op'));
-      } else if (btn.getAttribute('data-ultra-action') === 'equals') {
-        ultraEjecutarIgual();
-      } else if (btn.getAttribute('data-ultra-action') === 'clear') {
-        ultraLimpiar();
-      } else if (btn.getAttribute('data-ultra-action') === 'delete') {
-        ultraBorrarUltimo();
-      } else if (btn.getAttribute('data-ultra-action') === 'focus_tc') {
-        const tcInput = document.getElementById('ultraExchangeRate');
-        if (tcInput) {
-          tcInput.focus();
-          tcInput.select();
-        }
-      } else if (['pct_de', 'desc', 'to_pen', 'to_usd'].includes(btn.getAttribute('data-ultra-action'))) {
-        ultraManejarEspecial(btn.getAttribute('data-ultra-action'));
-      }
-    });
-  }
-
-  // Chips Rápidos de % de Descuento (10%, 15%, 20%, 25%, 50%)
-  const quickChips = document.querySelectorAll('[data-ultra-quick-desc]');
-  quickChips.forEach(chip => {
-    chip.addEventListener('click', () => {
-      ultimaEstacionActiva = 'ultra';
-      const pct = parseFloat(chip.getAttribute('data-ultra-quick-desc') || '10');
-      const val = parseFloat(ultraInput) || 0;
-
-      if (val === 0 && ultraPrev === null) {
-        Mensaje(getT().msgNeedPrice, 'alerta');
-        return;
-      }
-
-      if (ultraPrev === null) {
-        ultraPrev = val;
-      }
-      ultraOp = 'desc';
-      ultraInput = `${pct}`;
-      ultraWaiting = false;
-      actualizarUltraDisplay();
-      Mensaje(getT().msgDescSelected.replace('{pct}', String(pct)), 'info');
-    });
+// =============================================================================
+// FACTORY COMPARTIDA PARA PRO, VIP Y ULTRA (elimina ~350 líneas duplicadas)
+// =============================================================================
+function createController(id, opts = {}) {
+  const st = STATIONS[id];
+  const getEls = () => ({
+    display: document.getElementById(`${id}Display`),
+    expr: document.getElementById(`${id}Expression`),
+    clearKey: opts.clearKeyId ? document.getElementById(opts.clearKeyId) : null
   });
 
-  // Tasa de cambio input
-  const tcInput = document.getElementById('ultraExchangeRate');
-  if (tcInput) {
-    tcInput.addEventListener('change', () => {
-      const tc = obtenerUltraTC();
-      Mensaje(getT().msgTcSet.replace('{tc}', tc.toFixed(2)), 'info');
-    });
+  function updateDisplay() {
+    const { display, expr, clearKey } = getEls();
+    if (display) display.textContent = formatearNumero(st.input);
+    if (expr) {
+      if (st.prev !== null && st.op) {
+        const t = getT();
+        if (st.op === 'desc') {
+          expr.textContent = `${formatearNumero(st.prev)}% ${t.exprDesc} ${st.waiting ? '...' : formatearNumero(st.input)}`;
+        } else if (st.op === 'pct_de') {
+          expr.textContent = `${formatearNumero(st.prev)}% ${t.exprOf} ${st.waiting ? '...' : formatearNumero(st.input)}`;
+        } else if (st.op === 'to_pen') {
+          expr.textContent = `$ ${formatearNumero(st.prev)} ${t.exprToPen}`;
+        } else if (st.op === 'to_usd') {
+          expr.textContent = `S/ ${formatearNumero(st.prev)} ${t.exprToUsd}`;
+        } else {
+          const opSign = OP_SIGN[st.op] || st.op;
+          expr.textContent = (!st.waiting && st.input !== '0')
+            ? `${formatearNumero(st.prev)} ${opSign} ${formatearNumero(st.input)}`
+            : `${formatearNumero(st.prev)} ${opSign}`;
+        }
+      } else {
+        expr.textContent = st.lastExpr || '';
+      }
+    }
+    if (clearKey) {
+      clearKey.textContent = (st.input !== '0' || st.prev !== null || st.lastExpr !== '') ? 'C' : 'AC';
+    }
   }
-}
 
-// =============================================================================
-// 7. MOTOR MATEMÁTICO COMPARTIDO
-// =============================================================================
-function calcularAritmetica(prev, curr, op) {
-  switch (op) {
-    case '+': return prev + curr;
-    case '-': return prev - curr;
-    case '*': return prev * curr;
-    case '/': return curr !== 0 ? prev / curr : 0;
-    default: return curr;
+  function digit(d) {
+    ultimaEstacionActiva = id;
+    if (st.waiting) {
+      st.input = d === '.' ? '0.' : d;
+      st.waiting = false;
+    } else if (st.lastExpr && st.prev === null && !st.op) {
+      st.input = d === '.' ? '0.' : d;
+      st.lastExpr = '';
+    } else if (d === '.') {
+      if (!st.input.includes('.')) st.input += '.';
+    } else {
+      st.input = st.input === '0' ? d : st.input + d;
+    }
+    updateDisplay();
   }
-}
 
-// =============================================================================
-// 8. FOOTER UNIFICADO: CONFIGURACIÓN
-// =============================================================================
-function configurarFooterUnificado() {
-  const btnClearHist = document.getElementById('btnClearHistory');
-  if (btnClearHist) {
-    btnClearHist.addEventListener('click', async () => {
-      const t = getT();
-      const list = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
-      if (list.length === 0) {
-        Mensaje(t.msgHistAlreadyEmpty, 'info');
+  function operator(nextOp) {
+    ultimaEstacionActiva = id;
+    st.lastExpr = '';
+    const val = parseFloat(st.input);
+    if (st.op && st.waiting) {
+      st.op = nextOp;
+      updateDisplay();
+      return;
+    }
+    if (st.prev === null && !isNaN(val)) {
+      st.prev = val;
+    } else if (st.op && !['desc', 'pct_de', 'to_pen', 'to_usd'].includes(st.op)) {
+      const res = calcularAritmetica(st.prev, val, st.op);
+      if (!Number.isFinite(res)) {
+        Mensaje(document.documentElement.lang === 'en' ? 'Cannot divide by zero' : 'No se puede dividir entre cero', 'warning');
         return;
       }
+      st.input = String(cleanFloat(res));
+      st.prev = res;
+    }
+    st.waiting = true;
+    st.op = nextOp;
+    updateDisplay();
+  }
 
-      const confirmado = await wiConfirmar(t.confirmClearHistMsg, {
-        titulo: t.confirmClearHistTitle,
-        tipo: 'danger',
-        siTexto: t.confirmClearHistYes,
-        noTexto: t.confirmClearHistNo
-      });
+  function equals() {
+    ultimaEstacionActiva = id;
+    if (st.op === null || st.prev === null) return;
+    const t = getT();
+    const curr = parseFloat(st.input) || 0;
+    const prev = st.prev;
+    const op = st.op;
 
-      if (confirmado) {
-        localStorage.removeItem(STORAGE_KEY_HISTORY);
-        renderizarHistorial([]);
-        Mensaje(t.msgHistCleared, 'info');
+    let res = 0;
+    let hist = '';
+    let tipo = opts.defaultType || 'ARITMÉTICA';
+    let spoken = null;
+
+    if (id === 'ultra' && ['desc', 'pct_de', 'to_pen', 'to_usd'].includes(op)) {
+      const tc = obtenerUltraTC();
+      if (op === 'desc') {
+        const ahorro = parseFloat(((curr * prev) / 100).toFixed(2));
+        const pagas = parseFloat(Math.max(0, curr - ahorro).toFixed(2));
+        res = ahorro;
+        hist = `${formatearNumero(prev)}% ${t.exprDesc} ${formatearNumero(curr)} ${t.histIs} ${ahorro} (${t.exprPay} ${pagas})`;
+        tipo = 'DESCUENTO';
+        st.lastExpr = `${formatearNumero(prev)}% ${t.exprDesc} ${formatearNumero(curr)} =`;
+        Mensaje(t.msgDescResult.replace('{save}', String(ahorro)).replace('{pay}', String(pagas)), 'success');
+      } else if (op === 'pct_de') {
+        res = parseFloat(((prev * curr) / 100).toFixed(4));
+        hist = `${formatearNumero(prev)}% ${t.exprOf} ${formatearNumero(curr)} ${t.histIs} ${res}`;
+        tipo = 'PORCENTAJE';
+        st.lastExpr = `${formatearNumero(prev)}% ${t.exprOf} ${formatearNumero(curr)} =`;
+        Mensaje(t.msgPctResult.replace('{pct}', String(prev)).replace('{base}', String(curr)).replace('{calc}', String(res)), 'info');
+      } else if (op === 'to_pen') {
+        res = (prev * tc).toFixed(2);
+        hist = `$ ${formatearNumero(prev)} ${t.exprToPen} ${res}`;
+        spoken = montoHablado(parseFloat(res), 'sol', 'soles');
+        tipo = 'DIVISAS';
+        st.lastExpr = `$ ${formatearNumero(prev)} ${t.exprToPen}`;
+        Mensaje(t.msgToPenResult.replace('{usd}', formatearNumero(prev)).replace('{pen}', res), 'success');
+      } else {
+        res = (prev / tc).toFixed(2);
+        hist = `S/ ${formatearNumero(prev)} ${t.exprToUsd} ${res}`;
+        tipo = 'DIVISAS';
+        st.lastExpr = `S/ ${formatearNumero(prev)} ${t.exprToUsd}`;
+        Mensaje(t.msgToUsdResult.replace('{pen}', formatearNumero(prev)).replace('{usd}', res), 'success');
       }
-    });
-  }
-}
-
-// =============================================================================
-// 9. HISTORIAL UNIFICADO CON PRONUNCIACIÓN ("CÓMO SE DICE") & LOCALSTORAGE
-// =============================================================================
-function guardarEnHistorial(expresion, resultado, origen, tipo, numVal = null, customSpoken = null) {
-  try {
-    const list = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
-
-    let comoSeDice = '';
-    if (customSpoken) {
-      comoSeDice = customSpoken;
     } else {
-      const rawNum = typeof numVal === 'number' ? numVal : parseFloat(resultado);
-      comoSeDice = numeroAIngles(rawNum);
+      const raw = calcularAritmetica(prev, curr, op);
+      if (!Number.isFinite(raw)) {
+        Mensaje(document.documentElement.lang === 'en' ? 'Cannot divide by zero' : 'No se puede dividir entre cero', 'warning');
+        return;
+      }
+      res = cleanFloat(raw);
+      const exprStr = `${formatearNumero(prev)} ${OP_SIGN[op] || op} ${formatearNumero(curr)}`;
+      hist = `${exprStr} = ${formatearNumero(res)}`;
+      st.lastExpr = `${exprStr} =`;
     }
 
-    const nuevoRegistro = {
-      id: Date.now(),
-      expresion: expresion || `${resultado}`,
-      resultado: `${resultado}`,
-      comoSeDice,
-      origen: origen || 'pro',
-      tipo: tipo || 'ARITMÉTICA',
-      hora: ahoraFormateado(),
-      val: numVal !== null ? numVal : resultado
-    };
-
-    // Orden descendente (el más reciente siempre primero arriba)
-    list.unshift(nuevoRegistro);
-    if (list.length > MAX_HISTORY_ITEMS) {
-      list.pop();
-    }
-
-    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list));
-    renderizarHistorial(list);
-  } catch (e) {}
-}
-
-function cargarHistorial() {
-  try {
-    const list = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
-    renderizarHistorial(list);
-  } catch (e) {
-    renderizarHistorial([]);
+    st.input = String(res);
+    st.prev = null;
+    st.op = null;
+    st.waiting = false;
+    updateDisplay();
+    guardarEnHistorial(hist, res, id, tipo, res, spoken);
   }
+
+  function clear() {
+    st.input = '0'; st.prev = null; st.op = null; st.waiting = false; st.lastExpr = '';
+    updateDisplay();
+  }
+
+  function del() {
+    if (st.waiting) return;
+    st.input = st.input.length > 1 ? st.input.slice(0, -1) : '0';
+    updateDisplay();
+  }
+
+  function percent() {
+    const curr = parseFloat(st.input);
+    if (isNaN(curr)) return;
+    st.input = String(id === 'vip' && st.prev !== null && (st.op === '+' || st.op === '-') ? (st.prev * curr) / 100 : curr / 100);
+    updateDisplay();
+  }
+
+  function negate() {
+    const val = parseFloat(st.input);
+    if (val !== 0 && !isNaN(val)) { st.input = String(val * -1); updateDisplay(); }
+  }
+
+  function special(accion) {
+    ultimaEstacionActiva = id;
+    st.lastExpr = '';
+    st.prev = parseFloat(st.input) || 0;
+    st.op = accion;
+    st.waiting = true;
+    updateDisplay();
+  }
+
+  function load(val, expr) {
+    ultimaEstacionActiva = id;
+    st.input = String(val);
+    st.prev = null; st.op = null; st.waiting = false; st.lastExpr = expr;
+    updateDisplay();
+  }
+
+  return { st, updateDisplay, digit, operator, equals, clear, del, percent, negate, special, load };
 }
+
+const CTRLS = {
+  pro: createController('pro', { defaultType: 'ARITMÉTICA' }),
+  vip: createController('vip', { clearKeyId: 'vipKeyAC', defaultType: 'ARITMÉTICA' }),
+  ultra: createController('ultra', { clearKeyId: 'ultraKeyC', defaultType: 'ULTRA' })
+};
+
+function bindKeypad(id) {
+  const keypad = document.getElementById(`${id}Keypad`);
+  if (!keypad) return;
+  const ctrl = CTRLS[id];
+  keypad.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.hasAttribute(`data-${id}-num`)) {
+      ctrl.digit(btn.getAttribute(`data-${id}-num`));
+      return;
+    }
+    const act = btn.getAttribute(`data-${id}-action`);
+    if (act === 'op') ctrl.operator(btn.getAttribute('data-op'));
+    else if (act === 'equals') ctrl.equals();
+    else if (act === 'clear') ctrl.clear();
+    else if (act === 'delete') ctrl.del();
+    else if (act === 'percent') ctrl.percent();
+    else if (act === 'negate') ctrl.negate();
+    else if (act === 'focus_tc') {
+      const tcEl = document.getElementById('ultraExchangeRate');
+      tcEl?.focus();
+      tcEl?.select?.();
+    } else if (id === 'ultra' && ['pct_de', 'desc', 'to_pen', 'to_usd'].includes(act)) {
+      ctrl.special(act);
+    }
+  });
+}
+
+function guardarEnHistorial(expresion, resultado, origen, tipo, numVal = null, customSpoken = null) {
+  const list = readHistory().slice();
+  const rawNum = typeof numVal === 'number' ? numVal : parseFloat(resultado);
+  list.unshift({
+    id: Date.now(),
+    expresion: expresion || String(resultado),
+    resultado: String(resultado),
+    comoSeDice: customSpoken || montoHablado(rawNum),
+    origen: origen || 'pro',
+    tipo: tipo || 'ARITMÉTICA',
+    hora: formatearHoraTz(new Date(), undefined, false, true),
+    val: numVal !== null ? numVal : resultado
+  });
+  if (list.length > MAX_HISTORY_ITEMS) list.pop();
+  saveHistory(list);
+  renderizarHistorial(list);
+}
+
+const ORIGIN_META = {
+  vip: { cls: 'vip', ico: 'fa-crown', label: 'VIP' },
+  pro: { cls: 'pro', ico: 'fa-star', label: 'Pro' },
+  ultra: { cls: 'ultra', ico: 'fa-bolt', label: 'Ultra' }
+};
 
 function renderizarHistorial(list) {
   const t = getT();
@@ -906,162 +332,167 @@ function renderizarHistorial(list) {
   const empty = document.getElementById('calcHistoryEmpty');
   const wrapper = document.getElementById('calcHistoryWrapper');
   const counter = document.getElementById('historyCounterBadge');
-
   if (!container || !empty) return;
 
-  if (counter) {
-    counter.textContent = `${list.length} ${list.length === 1 ? t.histCountSingle : t.histCountMulti}`;
-  }
+  if (counter) counter.textContent = `${list.length} ${list.length === 1 ? t.histCountSingle : t.histCountMulti}`;
+  empty.classList.toggle('wii-hidden', list.length > 0);
+  wrapper?.classList.toggle('wii-hidden', list.length === 0);
 
   if (list.length === 0) {
-    container.innerHTML = '';
-    empty.classList.remove('wii-hidden');
-    if (wrapper) wrapper.classList.add('wii-hidden');
+    container.textContent = '';
     return;
   }
 
-  empty.classList.add('wii-hidden');
-  if (wrapper) wrapper.classList.remove('wii-hidden');
-
-  container.innerHTML = list.map((item, index) => {
-    const numCorrelativo = list.length - index;
-    const correlativo = `#${String(numCorrelativo).padStart(3, '0')}`;
-    let originBadge = '';
-
-    if (item.origen === 'vip') {
-      originBadge = `<span class="wii-badge-origin vip"><i class="fa-solid fa-crown"></i> VIP</span>`;
-    } else if (item.origen === 'pro') {
-      originBadge = `<span class="wii-badge-origin pro"><i class="fa-solid fa-star"></i> Pro</span>`;
-    } else {
-      originBadge = `<span class="wii-badge-origin ultra"><i class="fa-solid fa-bolt"></i> Ultra</span>`;
-    }
-
+  container.innerHTML = list.map((item, idx) => {
+    const om = ORIGIN_META[item.origen] || ORIGIN_META.ultra;
+    const num = `#${String(list.length - idx).padStart(3, '0')}`;
+    const editTitle = escHtml(t.histEditTitle.replace('{station}', (item.origen || 'pro').toUpperCase()));
     return `
-      <tr class="wii-hist-row" data-id="${item.id}">
-        <td class="wii-td-num"><span class="wii-hist-num">${correlativo}</span></td>
-        <td class="wii-td-origin">${originBadge}</td>
-        <td class="wii-td-time"><span class="wii-hist-time">${item.hora}</span></td>
-        <td class="wii-td-op"><strong class="wii-hist-op-text">${item.expresion}</strong></td>
-        <td class="wii-td-spoken"><span class="wii-hist-spoken-text">${item.comoSeDice || ''}</span></td>
+      <tr class="wii-hist-row" data-id="${Number(item.id) || 0}">
+        <td class="wii-td-num"><span class="wii-hist-num">${num}</span></td>
+        <td class="wii-td-origin"><span class="wii-badge-origin ${om.cls}"><i class="fa-solid ${om.ico}"></i> ${om.label}</span></td>
+        <td class="wii-td-time"><span class="wii-hist-time">${escHtml(item.hora)}</span></td>
+        <td class="wii-td-op"><strong class="wii-hist-op-text">${escHtml(item.expresion)}</strong></td>
+        <td class="wii-td-spoken"><span class="wii-hist-spoken-text">${escHtml(item.comoSeDice || '')}</span></td>
         <td class="wii-td-actions">
           <div class="wii-hist-action-btns">
-            <button type="button" class="wii-btn-hist-edit" data-action="edit" title="${t.histEditTitle.replace('{station}', item.origen.toUpperCase())}">
-              <i class="fa-solid fa-pencil"></i>
-            </button>
-            <button type="button" class="wii-btn-hist-del" data-action="delete" title="${t.histDelTitle}">
-              <i class="fa-solid fa-trash-can"></i>
-            </button>
+            <button type="button" class="wii-btn-hist-edit" data-action="edit" title="${editTitle}"><i class="fa-solid fa-pencil"></i></button>
+            <button type="button" class="wii-btn-hist-del" data-action="delete" title="${escHtml(t.histDelTitle)}"><i class="fa-solid fa-trash-can"></i></button>
           </div>
         </td>
       </tr>
     `;
   }).join('');
-
-  container.onclick = (e) => {
-    const tt = getT();
-    const btn = e.target.closest('button[data-action]');
-    if (!btn) return;
-
-    const row = btn.closest('tr.wii-hist-row');
-    if (!row) return;
-
-    const id = parseInt(row.getAttribute('data-id') || '0', 10);
-    const item = list.find(it => it.id === id);
-    if (!item) return;
-
-    const action = btn.getAttribute('data-action');
-
-    if (action === 'delete') {
-      const filtrado = list.filter(it => it.id !== id);
-      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(filtrado));
-      renderizarHistorial(filtrado);
-      Mensaje(tt.msgHistDeleted, 'info');
-    } else if (action === 'edit') {
-      const origen = item.origen || 'pro';
-      const numStr = `${item.val}`;
-
-      if (origen === 'vip') {
-        ultimaEstacionActiva = 'vip';
-        vipInput = numStr;
-        vipPrev = null;
-        vipOp = null;
-        vipWaiting = false;
-        vipLastExpr = item.expresion;
-        actualizarVipDisplay();
-        Mensaje(tt.msgHistLoaded.replace('{station}', 'VIP').replace('{val}', String(item.val)), 'exito');
-      } else if (origen === 'ultra') {
-        ultimaEstacionActiva = 'ultra';
-        ultraInput = numStr;
-        ultraPrev = null;
-        ultraOp = null;
-        ultraWaiting = false;
-        ultraLastExpr = item.expresion;
-        actualizarUltraDisplay();
-        Mensaje(tt.msgHistLoaded.replace('{station}', 'Ultra').replace('{val}', String(item.val)), 'exito');
-      } else {
-        ultimaEstacionActiva = 'pro';
-        proInput = numStr;
-        proPrev = null;
-        proOp = null;
-        proWaiting = false;
-        proLastExpr = item.expresion;
-        actualizarProDisplay();
-        Mensaje(tt.msgHistLoaded.replace('{station}', 'Pro').replace('{val}', String(item.val)), 'exito');
-      }
-    }
-  };
 }
 
-// =============================================================================
-// 10. MANEJO DE TECLADO FÍSICO
-// =============================================================================
 function manejarTecladoFisico(e) {
-  const activeTag = document.activeElement?.tagName?.toLowerCase();
-  if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') {
-    return;
-  }
+  const tag = document.activeElement?.tagName?.toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  const ctrl = CTRLS[ultimaEstacionActiva] || CTRLS.pro;
+  const { key } = e;
 
-  const key = e.key;
-  const isVip = ultimaEstacionActiva === 'vip';
-  const isUltra = ultimaEstacionActiva === 'ultra';
-
-  if (/^[0-9]$/.test(key)) {
-    e.preventDefault();
-    if (isUltra) ultraIntroducirDigito(key);
-    else if (isVip) vipIntroducirDigito(key);
-    else proIntroducirDigito(key);
-  } else if (key === '.') {
-    e.preventDefault();
-    if (isUltra) ultraIntroducirDigito('.');
-    else if (isVip) vipIntroducirDigito('.');
-    else proIntroducirDigito('.');
-  } else if (key === '+' || key === '-' || key === '*' || key === '/') {
-    e.preventDefault();
-    if (isUltra) {
-      if (key === '+' || key === '-') ultraManejarOperador(key);
-    } else if (isVip) {
-      vipManejarOperador(key);
-    } else {
-      proManejarOperador(key);
-    }
-  } else if (key === 'Enter' || key === '=') {
-    e.preventDefault();
-    if (isUltra) ultraEjecutarIgual();
-    else if (isVip) vipEjecutarIgual();
-    else proEjecutarIgual();
-  } else if (key === 'Backspace') {
-    e.preventDefault();
-    if (isUltra) ultraBorrarUltimo();
-    else if (isVip) vipBorrarUltimo();
-    else proBorrarUltimo();
-  } else if (key === 'Escape') {
-    e.preventDefault();
-    if (isUltra) ultraLimpiar();
-    else if (isVip) vipLimpiar();
-    else proLimpiar();
-  }
+  if (/^[0-9.]$/.test(key)) { e.preventDefault(); ctrl.digit(key); }
+  else if ('+-*/'.includes(key)) {
+    if (ultimaEstacionActiva === 'ultra' && (key === '*' || key === '/')) return;
+    e.preventDefault(); ctrl.operator(key);
+  } else if (key === 'Enter' || key === '=') { e.preventDefault(); ctrl.equals(); }
+  else if (key === 'Backspace') { e.preventDefault(); ctrl.del(); }
+  else if (key === 'Escape') { e.preventDefault(); ctrl.clear(); }
 }
 
+export function inicializarCalculadora() {
+  const container = document.getElementById('calcVipStation') || document.getElementById('calcProStation');
+  if (!container) return;
+
+  // Restaurar TC persistido
+  const tcInput = document.getElementById('ultraExchangeRate');
+  if (tcInput) {
+    try {
+      const savedTc = localStorage.getItem(STORAGE_KEY_TC);
+      if (savedTc && parseFloat(savedTc) > 0) tcInput.value = savedTc;
+    } catch {}
+  }
+
+  CTRLS.pro.updateDisplay();
+  CTRLS.vip.updateDisplay();
+  CTRLS.ultra.updateDisplay();
+  renderizarHistorial(readHistory());
+
+  if (container.dataset.bound !== 'true') {
+    container.dataset.bound = 'true';
+    bindKeypad('pro');
+    bindKeypad('vip');
+    bindKeypad('ultra');
+
+    document.querySelectorAll('[data-pro-sci]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ultimaEstacionActiva = 'pro';
+        const val = parseFloat(STATIONS.pro.input);
+        if (isNaN(val)) return;
+        const sci = btn.getAttribute('data-pro-sci');
+        const ops = {
+          sqr: [val ** 2, `(${formatearNumero(val)})²`],
+          sqrt: [val >= 0 ? Math.sqrt(val) : NaN, `√(${formatearNumero(val)})`],
+          inv: [val !== 0 ? 1 / val : NaN, `1/(${formatearNumero(val)})`],
+          pi: [Math.PI, 'Constante π'],
+          round: [Math.round(val * 100) / 100, `Redondeo .00 (${formatearNumero(val)})`]
+        };
+        const [raw, label] = ops[sci] || [val, ''];
+        if (!Number.isFinite(raw)) {
+          Mensaje(document.documentElement.lang === 'en' ? 'Invalid operation' : 'Operación no válida', 'warning');
+          return;
+        }
+        const res = parseFloat(raw.toFixed(6));
+        CTRLS.pro.load(res, `${label} =`);
+        guardarEnHistorial(`${label} = ${res}`, res, 'pro', 'CIENTÍFICA', res);
+      });
+    });
+
+    document.querySelectorAll('[data-ultra-quick-desc]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        ultimaEstacionActiva = 'ultra';
+        const pct = parseFloat(chip.getAttribute('data-ultra-quick-desc') || '10');
+        const val = parseFloat(STATIONS.ultra.input) || 0;
+        if (val === 0 && STATIONS.ultra.prev === null) { Mensaje(getT().msgNeedPrice, 'warning'); return; }
+        if (STATIONS.ultra.prev === null) STATIONS.ultra.prev = val;
+        STATIONS.ultra.op = 'desc';
+        STATIONS.ultra.input = String(pct);
+        STATIONS.ultra.waiting = false;
+        CTRLS.ultra.updateDisplay();
+        Mensaje(getT().msgDescSelected.replace('{pct}', String(pct)), 'info');
+      });
+    });
+
+    tcInput?.addEventListener('change', () => {
+      const tc = obtenerUltraTC();
+      try { localStorage.setItem(STORAGE_KEY_TC, tc.toFixed(2)); } catch {}
+      Mensaje(getT().msgTcSet.replace('{tc}', tc.toFixed(2)), 'info');
+    });
+
+    document.getElementById('calcHistoryList')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      const row = btn?.closest('tr.wii-hist-row');
+      if (!btn || !row) return;
+      const id = Number(row.getAttribute('data-id') || 0);
+      const list = readHistory();
+      const item = list.find((it) => it.id === id);
+      if (!item) return;
+      const tt = getT();
+      if (btn.getAttribute('data-action') === 'delete') {
+        const next = list.filter((it) => it.id !== id);
+        saveHistory(next);
+        renderizarHistorial(next);
+        Mensaje(tt.msgHistDeleted, 'info');
+      } else if (btn.getAttribute('data-action') === 'edit') {
+        const orig = ORIGIN_META[item.origen] ? item.origen : 'pro';
+        CTRLS[orig].load(item.val, item.expresion);
+        Mensaje(tt.msgHistLoaded.replace('{station}', ORIGIN_META[orig].label).replace('{val}', String(item.val)), 'success');
+      }
+    });
+
+    document.getElementById('btnClearHistory')?.addEventListener('click', async () => {
+      const t = getT();
+      if (!readHistory().length) { Mensaje(t.msgHistAlreadyEmpty, 'info'); return; }
+      const ok = await wiConfirmar(t.confirmClearHistMsg, {
+        titulo: t.confirmClearHistTitle,
+        tipo: 'danger',
+        siTexto: t.confirmClearHistYes,
+        noTexto: t.confirmClearHistNo
+      });
+      if (ok) {
+        saveHistory([]);
+        renderizarHistorial([]);
+        Mensaje(t.msgHistCleared, 'info');
+      }
+    });
+  }
+
+  document.removeEventListener('keydown', manejarTecladoFisico);
+  document.addEventListener('keydown', manejarTecladoFisico);
+  document.addEventListener('astro:before-swap', () => {
+    document.removeEventListener('keydown', manejarTecladoFisico);
+  }, { once: true });
+}
 
 export const init = inicializarCalculadora;
 export default { init, inicializarCalculadora };

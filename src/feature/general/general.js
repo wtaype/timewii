@@ -3,6 +3,7 @@ import { initDirectorio } from './secciones/directorio/directorio.js';
 import { initDeletreador } from './secciones/deletreador/deletreador.js';
 import { initMonedas } from './secciones/monedas/monedas.js';
 import { initTimekeeper } from './secciones/timekeeper/timekeeper.js';
+import { vozSoportada, hablar } from '@widev/voz.js';
 import es from './idioma/es.json';
 import en from './idioma/en.json';
 
@@ -33,12 +34,32 @@ function syncGeneralLang() {
 }
 
 export function init() {
-  if (!document.getElementById('section-general')) return;
+  const sec = document.getElementById('section-general');
+  if (!sec) return;
   syncGeneralLang();
   initDirectorio();
   initDeletreador();
   initMonedas();
   initTimekeeper();
+
+  // Delegación única de pronunciación para Direcciones USPS y Unidades (0 listeners duplicados)
+  if (vozSoportada() && sec.dataset.voiceBound !== 'true') {
+    sec.dataset.voiceBound = 'true';
+    sec.addEventListener('click', (e) => {
+      const pill = e.target.closest('#genAbbrGrid .gen-pill-item, #genUnidadesGrid .gen-pill-item');
+      if (!pill) return;
+      const raw = pill.querySelector('.gen-pill-text')?.textContent || '';
+      const term = raw.split('(')[0].trim();
+      if (!term) return;
+      sec.querySelectorAll('.gen-pill-item.is-speaking').forEach((el) => el.classList.remove('is-speaking'));
+      pill.classList.add('is-speaking');
+      hablar(term, {
+        lang: 'en',
+        onEnd: () => pill.classList.remove('is-speaking'),
+        onError: () => pill.classList.remove('is-speaking')
+      });
+    });
+  }
 }
 
 export const initGeneral = init;

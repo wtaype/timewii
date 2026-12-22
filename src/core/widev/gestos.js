@@ -85,10 +85,10 @@ export function iniciarGestosSwipe(opciones = {}) {
   }
 
   actualizarRutas();
-  document.addEventListener('astro:page-load', actualizarRutas);
 
   if (window.__wiGestosIniciados) return;
   window.__wiGestosIniciados = true;
+  document.addEventListener('astro:page-load', actualizarRutas);
 
   window.addEventListener('touchstart', (e) => {
     const target = e.target;

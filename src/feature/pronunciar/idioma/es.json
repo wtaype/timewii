@@ -1,0 +1,52 @@
+{
+  "title": "Estudio de Voz & Pronunciación",
+  "subtitle": "Mejora tu pronunciación en inglés practicando párrafos reales, palabra por palabra.",
+  "notice": "Solo con fines educativos y de práctica profesional.",
+  "voiceAuto": "Automática (mejor natural)",
+  "toolbar": {
+    "sample": "Ejemplo",
+    "clear": "Limpiar",
+    "reset": "Reiniciar"
+  },
+  "left": {
+    "title": "Pronuncia siguiendo el párrafo en",
+    "langEn": "inglés",
+    "langEs": "español",
+    "sub": "Escucha el ritmo completo o haz clic en cualquier palabra para oírla más despacio.",
+    "badge": "PRÁCTICA",
+    "placeholder": "Escribe o pega aquí cualquier palabra, oración o párrafo para practicar...",
+    "listenAll": "Escuchar todo",
+    "stop": "Detener",
+    "shadow": "Modo sombra",
+    "shadowWait": "Repite ahora…",
+    "repeat3": "Repetir ×3",
+    "wordsTitle": "Palabras clicables (clic para escuchar)",
+    "emptyWords": "Escribe arriba para dividir el párrafo en palabras clicables."
+  },
+  "right": {
+    "title": "Tu Lectura & Evaluación de",
+    "langEn": "inglés",
+    "langEs": "español",
+    "sub": "Compara tu lectura contra el párrafo y enfócate solo en las palabras por mejorar.",
+    "badge": "EVALUACIÓN",
+    "recStart": "Practicar",
+    "recStop": "Detener",
+    "noMic": "Tu navegador no soporta reconocimiento de voz nativo. Puedes escribir o pegar lo que dijiste abajo para evaluarlo.",
+    "micBlocked": "No se pudo activar el micrófono (permiso denegado o bloqueado).",
+    "listening": "Escuchando… lee el párrafo en voz alta.",
+    "transcriptPh": "Aquí aparecerá lo que digas con el micrófono (o escríbelo manualmente para evaluar)...",
+    "scoreLabel": "Coincidencia estimada",
+    "ok": "exactas",
+    "near": "parecidas",
+    "miss": "practicar",
+    "practiceMissed": "Practicar pendientes",
+    "allGood": "¡Excelente! Todas las palabras coincidieron.",
+    "hintClick": "Clic en cualquier palabra ámbar o roja para escuchar cómo suena lentamente."
+  },
+  "bank": {
+    "title": "Palabras para practicar tu inglés",
+    "badge": "1 CLIC",
+    "sub": "Haz clic en una tarjeta o en el ícono de volumen para escucharla al instante.",
+    "speakTip": "Escuchar pronunciación"
+  }
+}

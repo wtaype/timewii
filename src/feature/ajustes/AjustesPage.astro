@@ -1,0 +1,219 @@
+---
+// src/feature/ajustes/AjustesPage.astro
+// ⚙️ Centro de Control & Preferencias (100% local, Apple switches, 0 modales)
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
+
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('./idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma);
+
+const SPELLER_MODES = [
+  ['general1', 'General 1'],
+  ['general2', 'General 2'],
+  ['lugares_eeuu', idioma === 'en' ? 'Places USA' : 'Lugares EEUU'],
+  ['lugares_paises', idioma === 'en' ? 'Places World' : 'Lugares Países'],
+  ['nombres_mujer', idioma === 'en' ? 'Names Female' : 'Nombres Mujer'],
+  ['nombres_hombre', idioma === 'en' ? 'Names Male' : 'Nombres Hombre'],
+  ['militar', idioma === 'en' ? 'Military (NATO)' : 'Militar (OTAN)'],
+  ['spanish1', idioma === 'en' ? 'Spanish Words' : 'Spanish Palabras'],
+  ['spanish2', idioma === 'en' ? 'Spanish Names' : 'Spanish Nombres']
+];
+---
+
+<section class="aj-page" id="ajustesPage">
+  <header class="aj-hero">
+    <div class="aj-hero-left">
+      <div class="aj-hero-ico"><i class="fa-solid fa-sliders"></i></div>
+      <div>
+        <h2 class="aj-title">{t.title}</h2>
+        <p class="aj-subtitle">{t.subtitle}</p>
+      </div>
+    </div>
+    <span class="aj-pill"><i class="fa-solid fa-shield-halved"></i> {t.badge}</span>
+  </header>
+
+  <div class="aj-grid">
+    <!-- 0. Screen Wake Lock Oficial W3C (Destacada, ancho completo) -->
+    <article class="aj-card aj-wl-card" id="ajWakeCard">
+      <div class="aj-card-head">
+        <div class="aj-card-title">
+          <i class="fa-solid fa-desktop"></i>
+          <span>{t.wakeLock.title}</span>
+        </div>
+        <div class="aj-wl-head-right">
+          <span class="aj-wl-status" id="ajWlStatus" data-state="idle">
+            <i class="aj-wl-dot" aria-hidden="true"></i>
+            <span id="ajWlStatusTxt">{t.wakeLock.statusIdle}</span>
+          </span>
+          <span class="aj-badge">{t.wakeLock.badge}</span>
+        </div>
+      </div>
+
+      <div class="aj-wl-grid">
+        <label class="aj-switch-row aj-wl-main-row">
+          <div class="aj-row-info">
+            <strong>{t.wakeLock.title}</strong>
+            <span>{t.wakeLock.desc}</span>
+          </div>
+          <input type="checkbox" class="aj-switch" id="ajSwWakeLock" />
+        </label>
+
+        <div class="aj-row aj-wl-dur-row">
+          <div class="aj-row-info"><strong>{t.wakeLock.durLabel}</strong></div>
+          <div class="aj-seg" id="ajWlDur" role="group">
+            {[
+              [3600, '1h'],
+              [7200, '2h'],
+              [18000, '5h'],
+              [25200, '7h'],
+              [32400, '9h']
+            ].map(([val, lbl]) => (
+              <button type="button" class="aj-seg-btn" data-wl-dur={String(val)}>{lbl}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 1. Voz Nativa (EN / ES) -->
+    <article class="aj-card" id="ajVoiceCard">
+      <div class="aj-card-head">
+        <div class="aj-card-title"><i class="fa-solid fa-volume-high"></i><span>{t.voice.title}</span></div>
+        <span class="aj-badge">{t.voice.badge}</span>
+      </div>
+
+      <p class="aj-note" id="ajVoiceUnsupported" hidden>
+        <i class="fa-solid fa-circle-info"></i> {t.voice.unsupported}
+      </p>
+
+      <div class="aj-fields" id="ajVoiceControls">
+        <label class="aj-field">
+          <div class="aj-row-info"><strong>{t.voice.enLabel}</strong><span>{t.voice.enDesc}</span></div>
+          <select id="ajVoiceEn" class="aj-select"></select>
+        </label>
+        <label class="aj-field">
+          <div class="aj-row-info"><strong>{t.voice.esLabel}</strong><span>{t.voice.esDesc}</span></div>
+          <select id="ajVoiceEs" class="aj-select"></select>
+        </label>
+
+        <div class="aj-row">
+          <div class="aj-row-info"><strong>{t.voice.rateLabel}</strong><span>{t.voice.rateDesc}</span></div>
+          <div class="aj-seg" id="ajVoiceRates" role="group">
+            {[0.75, 1.0, 1.2].map((r) => (
+              <button type="button" class="aj-seg-btn" data-rate={String(r)}>
+                {r.toFixed(r === 0.75 ? 2 : 1)}×
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="aj-btn-row">
+          <button type="button" class="aj-btn aj-btn--soft" id="ajTestEn">
+            <i class="fa-solid fa-play"></i> {t.voice.testEn}
+          </button>
+          <button type="button" class="aj-btn aj-btn--soft" id="ajTestEs">
+            <i class="fa-solid fa-play"></i> {t.voice.testEs}
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. Apariencia & Movimiento -->
+    <article class="aj-card">
+      <div class="aj-card-head">
+        <div class="aj-card-title"><i class="fa-solid fa-wand-magic-sparkles"></i><span>{t.visual.title}</span></div>
+        <span class="aj-badge">{t.visual.badge}</span>
+      </div>
+
+      <div class="aj-list">
+        <label class="aj-switch-row">
+          <div class="aj-row-info"><strong>{t.visual.darkTitle}</strong><span>{t.visual.darkDesc}</span></div>
+          <input type="checkbox" class="aj-switch" id="ajSwDark" />
+        </label>
+        <label class="aj-switch-row">
+          <div class="aj-row-info"><strong>{t.visual.particlesTitle}</strong><span>{t.visual.particlesDesc}</span></div>
+          <input type="checkbox" class="aj-switch" id="ajSwParticles" />
+        </label>
+        <label class="aj-switch-row">
+          <div class="aj-row-info"><strong>{t.visual.motionTitle}</strong><span>{t.visual.motionDesc}</span></div>
+          <input type="checkbox" class="aj-switch" id="ajSwMotion" />
+        </label>
+        <label class="aj-switch-row">
+          <div class="aj-row-info"><strong>{t.visual.sidebarTitle}</strong><span>{t.visual.sidebarDesc}</span></div>
+          <input type="checkbox" class="aj-switch" id="ajSwSidebar" />
+        </label>
+        <label class="aj-switch-row">
+          <div class="aj-row-info"><strong>{t.visual.hapticsTitle}</strong><span>{t.visual.hapticsDesc}</span></div>
+          <input type="checkbox" class="aj-switch" id="ajSwHaptics" />
+        </label>
+      </div>
+    </article>
+
+    <!-- 3. General & Relojes -->
+    <article class="aj-card">
+      <div class="aj-card-head">
+        <div class="aj-card-title"><i class="fa-solid fa-clock"></i><span>{t.defaults.title}</span></div>
+        <span class="aj-badge">{t.defaults.badge}</span>
+      </div>
+
+      <div class="aj-fields">
+        <div class="aj-row">
+          <div class="aj-row-info"><strong>{t.defaults.timeFmtTitle}</strong><span>{t.defaults.timeFmtDesc}</span></div>
+          <div class="aj-seg" id="ajTimeFmt" role="group">
+            <button type="button" class="aj-seg-btn" data-fmt="12h">12H</button>
+            <button type="button" class="aj-seg-btn" data-fmt="24h">24H</button>
+          </div>
+        </div>
+
+        <div class="aj-two-col">
+          <label class="aj-field">
+            <div class="aj-row-info"><strong>{t.defaults.spellerWordLabel}</strong><span>{t.defaults.spellerWordDesc}</span></div>
+            <input type="text" id="ajSpellerWord" class="aj-input" placeholder={t.defaults.spellerWordPh} maxlength="40" autocomplete="off" />
+          </label>
+          <label class="aj-field">
+            <div class="aj-row-info"><strong>{t.defaults.moneyLabel}</strong><span>{t.defaults.moneyDesc}</span></div>
+            <input type="text" id="ajMoneyDef" class="aj-input" placeholder={t.defaults.moneyPh} maxlength="16" autocomplete="off" />
+          </label>
+        </div>
+
+        <label class="aj-field">
+          <div class="aj-row-info"><strong>{t.defaults.spellerModeLabel}</strong><span>{t.defaults.spellerModeDesc}</span></div>
+          <select id="ajSpellerMode" class="aj-select">
+            {SPELLER_MODES.map(([val, lbl]) => <option value={val}>{lbl}</option>)}
+          </select>
+        </label>
+      </div>
+    </article>
+
+    <!-- 4. TimeKeeper -->
+    <article class="aj-card">
+      <div class="aj-card-head">
+        <div class="aj-card-title"><i class="fa-solid fa-mug-hot"></i><span>{t.tk.title}</span></div>
+        <span class="aj-badge">{t.tk.badge}</span>
+      </div>
+
+      <div class="aj-fields">
+        <label class="aj-switch-row">
+          <div class="aj-row-info"><strong>{t.tk.soundTitle}</strong><span>{t.tk.soundDesc}</span></div>
+          <input type="checkbox" class="aj-switch" id="ajSwTkSound" />
+        </label>
+
+        <div class="aj-row">
+          <div class="aj-row-info"><strong>{t.tk.durLabel}</strong><span>{t.tk.durDesc}</span></div>
+          <div class="aj-seg" id="ajTkDur" role="group">
+            {[900, 1800, 2700, 3600].map((s) => (
+              <button type="button" class="aj-seg-btn" data-dur={String(s)}>{s / 60}m</button>
+            ))}
+          </div>
+        </div>
+
+        <div class="aj-btn-row">
+          <button type="button" class="aj-btn aj-btn--soft" id="ajTestChime">
+            <i class="fa-solid fa-bell"></i> {t.tk.testSound}
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

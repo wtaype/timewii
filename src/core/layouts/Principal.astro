@@ -4,28 +4,30 @@
 // Anti-FOUC (Tema + Timeline Estacional + Collapse), ClientRouter 0ms & CSS Global Inlined
 import { ClientRouter } from 'astro:transitions';
 import Sidebar from '@componentes/Sidebar.astro';
-import NavBottom from '@componentes/NavBottom.astro';
+import Mobile from '@componentes/Mobile.astro';
 import AboutModal from '@componentes/AboutModal.astro';
 import { configurar } from '@semillas';
 import { getIdioma, type Idioma } from '@idioma';
 
-import googleCss from '../../../public/google/fonts.min.css?raw';
-import awesomeCss from '../../../public/fontawesome/css/all.min.css?raw';
 import witemaCss from '@wicss/witema.css?inline';
 import appCss from '@wicss/app.css?inline';
 
-const globalCss = googleCss + '\n' + awesomeCss + '\n' + witemaCss + '\n' + appCss;
+const globalCss = `${witemaCss}\n${appCss}`;
 
 interface Props {
   titulo?: string;
   descripcion?: string;
   idioma?: Idioma;
+  modulo?: string;
+  moduloCss?: string;
 }
 
 const idiomaActivo: Idioma = Astro.props.idioma || getIdioma(Astro.url.pathname);
 const {
   titulo = configurar.title || `${configurar.app} • ${configurar.slogan}`,
-  descripcion = configurar.slogan || ''
+  descripcion = configurar.slogan || '',
+  modulo = '',
+  moduloCss = ''
 } = Astro.props;
 
 const colorLuz = configurar.tema?.colorLuz || '#f0f2f5';
@@ -39,6 +41,7 @@ const timelineJson = configurar.timeline || [];
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <title>{titulo}</title>
   {descripcion && <meta name="description" content={descripcion} />}
   <meta name="robots" content="noindex, nofollow" />
@@ -75,19 +78,31 @@ const timelineJson = configurar.timeline || [];
         }
         document.documentElement.dataset.season = season;
 
-        // 3. Estado Colapsado
+        // 3. Estado Colapsado 3 niveles (>900 preferencia | 501–900 auto-colapsado | <=500 móvil)
+        var w = window.innerWidth;
         var colapsado = localStorage.getItem('timewii_sidebar_collapsed') === 'true';
-        if (colapsado && window.innerWidth >= 901) {
+        if ((w >= 501 && w <= 900) || (w >= 901 && colapsado)) {
           document.documentElement.classList.add('wii-sidebar-is-collapsed');
         } else {
           document.documentElement.classList.remove('wii-sidebar-is-collapsed');
         }
+
+        // 4. Preferencias visuales (partículas y movimiento reducido)
+        document.documentElement.classList.toggle('tw-no-particles', localStorage.getItem('tw_particles') === '0');
+        document.documentElement.classList.toggle('tw-reduced-motion', localStorage.getItem('tw_reduced_motion') === '1');
       } catch (e) {}
     })();
   </script>
 
-  <!-- 🎨 Estilos Globales Inlined: 0 peticiones CSS bloqueantes -->
+  <!-- ⚡ Precarga de fuentes críticas above-the-fold -->
+  <link rel="preload" href="/google/PlusJakartaSans.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/google/Poppins-700.woff2" as="font" type="font/woff2" crossorigin />
+
+  <!-- 🎨 Fuentes e Iconos externos cacheables 1 año immutable + CSS global persistido + CSS aislado del módulo -->
+  <link rel="stylesheet" href={`/google/fonts.min.css?v=${configurar.version}`} />
+  <link rel="stylesheet" href={`/fontawesome/css/all.min.css?v=${configurar.version}`} />
   <style is:global data-astro-transition-persist="global-css" set:html={globalCss}></style>
+  {moduloCss && <style is:global data-modulo-css={modulo} set:html={moduloCss}></style>}
 
   <!-- Client Router de Astro para Navegación SPA Fluida (0ms) -->
   <ClientRouter fallback="swap" />
@@ -113,11 +128,16 @@ const timelineJson = configurar.timeline || [];
     </div>
   </div>
 
-  <NavBottom idioma={idiomaActivo} />
+  <Mobile idioma={idiomaActivo} />
   <AboutModal idioma={idiomaActivo} />
 
   <script>
     import '@layouts/principal.js';
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>

@@ -1,26 +1,31 @@
 {
   "nav": {
-    "general": { "label": "GENERAL", "short": "General" },
-    "geography": { "label": "HORA", "short": "Hora" },
-    "time": { "label": "HORA", "short": "Hora" },
-    "metricas": { "label": "MÉTRICAS", "short": "Métricas" },
-    "metrics": { "label": "MÉTRICAS", "short": "Métricas" },
-    "eeuu": { "label": "EEUU & CULTURA", "short": "EEUU" },
-    "usa": { "label": "EEUU & CULTURA", "short": "EEUU" },
-    "ruleta": { "label": "RULETA & BREAK", "short": "Ruleta" },
-    "wheel": { "label": "RULETA & BREAK", "short": "Ruleta" },
-    "calculadora": { "label": "CALCULADORA", "short": "Calc" },
-    "calculator": { "label": "CALCULADORA", "short": "Calc" }
+    "general": { "label": "GENERAL", "short": "General", "sub": "Estados & Deletrear" },
+    "hora": { "label": "HORA", "short": "Hora", "sub": "Tiempo en EEUU" },
+    "geography": { "label": "HORA", "short": "Hora", "sub": "Tiempo en EEUU" },
+    "time": { "label": "HORA", "short": "Hora", "sub": "Tiempo en EEUU" },
+    "metricas": { "label": "MÉTRICAS", "short": "Métricas", "sub": "Calcular tu CSAT" },
+    "metrics": { "label": "MÉTRICAS", "short": "Métricas", "sub": "Calcular tu CSAT" },
+    "eeuu": { "label": "EEUU & CULTURA", "short": "EEUU", "sub": "Feriados EEUU y Perú" },
+    "usa": { "label": "EEUU & CULTURA", "short": "EEUU", "sub": "Feriados EEUU y Perú" },
+    "ruleta": { "label": "RULETA & BREAK", "short": "Ruleta", "sub": "Hacer Ruleta" },
+    "wheel": { "label": "RULETA & BREAK", "short": "Ruleta", "sub": "Hacer Ruleta" },
+    "calculadora": { "label": "CALCULADORA", "short": "Calc", "sub": "Calcular fácil" },
+    "calculator": { "label": "CALCULADORA", "short": "Calc", "sub": "Calcular fácil" },
+    "pronunciar": { "label": "PRONUNCIAR", "short": "Voz", "sub": "Practicar Inglés" },
+    "ajustes": { "label": "AJUSTES", "short": "Ajustes", "sub": "Voz & Pantalla" }
   },
   "util": {
     "temaLuz": "Tema Noche",
     "temaNoche": "Modo Luz",
     "idioma": "Español (ES)",
     "about": "ABOUT",
+    "ajustes": "AJUSTES",
     "collapse": "COLAPSAR"
   },
   "about": {
     "version": "Versión",
+    "updated": "Actualizado",
     "secureBadge": "100% Local-First & Seguro",
     "lead": "Desarrollado con fines educativos y profesionales como una estación de trabajo ergonómica, privada y de alta velocidad para agentes y asesores remotos.",
     "card1Title": "Fines Educativos y Profesionales",

@@ -1,26 +1,31 @@
 {
   "nav": {
-    "general": { "label": "GENERAL", "short": "General" },
-    "geography": { "label": "TIME", "short": "Time" },
-    "time": { "label": "TIME", "short": "Time" },
-    "metricas": { "label": "METRICS", "short": "Metrics" },
-    "metrics": { "label": "METRICS", "short": "Metrics" },
-    "eeuu": { "label": "USA & CULTURE", "short": "USA" },
-    "usa": { "label": "USA & CULTURE", "short": "USA" },
-    "ruleta": { "label": "WHEEL & BREAK", "short": "Wheel" },
-    "wheel": { "label": "WHEEL & BREAK", "short": "Wheel" },
-    "calculadora": { "label": "CALCULATOR", "short": "Calc" },
-    "calculator": { "label": "CALCULATOR", "short": "Calc" }
+    "general": { "label": "GENERAL", "short": "General", "sub": "States & Spelling" },
+    "hora": { "label": "TIME", "short": "Time", "sub": "US Time Zones" },
+    "geography": { "label": "TIME", "short": "Time", "sub": "US Time Zones" },
+    "time": { "label": "TIME", "short": "Time", "sub": "US Time Zones" },
+    "metricas": { "label": "METRICS", "short": "Metrics", "sub": "Calculate your CSAT" },
+    "metrics": { "label": "METRICS", "short": "Metrics", "sub": "Calculate your CSAT" },
+    "eeuu": { "label": "USA & CULTURE", "short": "USA", "sub": "US & Peru Holidays" },
+    "usa": { "label": "USA & CULTURE", "short": "USA", "sub": "US & Peru Holidays" },
+    "ruleta": { "label": "WHEEL & BREAK", "short": "Wheel", "sub": "Spin the Wheel" },
+    "wheel": { "label": "WHEEL & BREAK", "short": "Wheel", "sub": "Spin the Wheel" },
+    "calculadora": { "label": "CALCULATOR", "short": "Calc", "sub": "Easy Math" },
+    "calculator": { "label": "CALCULATOR", "short": "Calc", "sub": "Easy Math" },
+    "pronunciar": { "label": "PRONUNCIATION", "short": "Speak", "sub": "Practice English" },
+    "ajustes": { "label": "SETTINGS", "short": "Settings", "sub": "Voice & Screen" }
   },
   "util": {
     "temaLuz": "Dark Mode",
     "temaNoche": "Light Mode",
     "idioma": "English (EN)",
     "about": "ABOUT",
+    "ajustes": "SETTINGS",
     "collapse": "COLLAPSE"
   },
   "about": {
     "version": "Version",
+    "updated": "Updated",
     "secureBadge": "100% Local-First & Private",
     "lead": "Built for educational and professional use as an ergonomic, private, high-speed workstation for remote advisors assisting US customers.",
     "card1Title": "Educational & Professional Use",

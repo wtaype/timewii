@@ -12,6 +12,19 @@ function obtenerIanaEstado(estado: any) {
   if (estado.abbr === 'AZ') return 'America/Phoenix';
   return ZONAS_HORARIAS[estado.zone as keyof typeof ZONAS_HORARIAS] || 'America/New_York';
 }
+
+const zoneCounts = STATES_DATA.reduce((acc: Record<string, number>, st: any) => {
+  acc[st.zone] = (acc[st.zone] || 0) + 1;
+  return acc;
+}, {});
+const ZONAS_TABS = [
+  { id: 'Eastern', dot: 'wii-dot-est' },
+  { id: 'Central', dot: 'wii-dot-cst' },
+  { id: 'Mountain', dot: 'wii-dot-mst' },
+  { id: 'Pacific', dot: 'wii-dot-pst' },
+  { id: 'Alaska', dot: 'wii-dot-ak' },
+  { id: 'Hawaii', dot: 'wii-dot-hi' }
+];
 ---
 
 <section class="wii-geo-rapport-section" id="geoRapportSection">
@@ -55,36 +68,13 @@ function obtenerIanaEstado(estado: any) {
       <span>{t.allLabel}</span>
       <span class="wii-tab-num">{STATES_DATA.length}</span>
     </button>
-    <button type="button" class="wii-filter-tab" data-filter="Eastern">
-      <span class="wii-tab-dot wii-dot-est"></span>
-      <span>Eastern</span>
-      <span class="wii-tab-num">21</span>
-    </button>
-    <button type="button" class="wii-filter-tab" data-filter="Central">
-      <span class="wii-tab-dot wii-dot-cst"></span>
-      <span>Central</span>
-      <span class="wii-tab-num">16</span>
-    </button>
-    <button type="button" class="wii-filter-tab" data-filter="Mountain">
-      <span class="wii-tab-dot wii-dot-mst"></span>
-      <span>Mountain</span>
-      <span class="wii-tab-num">7</span>
-    </button>
-    <button type="button" class="wii-filter-tab" data-filter="Pacific">
-      <span class="wii-tab-dot wii-dot-pst"></span>
-      <span>Pacific</span>
-      <span class="wii-tab-num">4</span>
-    </button>
-    <button type="button" class="wii-filter-tab" data-filter="Alaska">
-      <span class="wii-tab-dot wii-dot-ak"></span>
-      <span>Alaska</span>
-      <span class="wii-tab-num">1</span>
-    </button>
-    <button type="button" class="wii-filter-tab" data-filter="Hawaii">
-      <span class="wii-tab-dot wii-dot-hi"></span>
-      <span>Hawaii</span>
-      <span class="wii-tab-num">1</span>
-    </button>
+    {ZONAS_TABS.map((z) => (
+      <button type="button" class="wii-filter-tab" data-filter={z.id}>
+        <span class={`wii-tab-dot ${z.dot}`}></span>
+        <span>{z.id}</span>
+        <span class="wii-tab-num">{zoneCounts[z.id] || 0}</span>
+      </button>
+    ))}
   </div>
 
   <!-- Contenedor con Scroll de la Tabla con las 11 Columnas Exactas -->
@@ -112,20 +102,7 @@ function obtenerIanaEstado(estado: any) {
           const weatherTxt = isEn ? (st.weatherEn || st.weather) : st.weather;
           const curioTxt = isEn ? (st.curioEn || st.curio) : st.curio;
           return (
-            <tr
-              class="wii-geo-row"
-              data-abbr={st.abbr}
-              data-name={st.name.toLowerCase()}
-              data-cap={st.cap.toLowerCase()}
-              data-zone={st.zone}
-              data-cities={st.cities.toLowerCase()}
-              data-zip={st.zip}
-              data-pop={st.pop}
-              data-codes={st.codes}
-              data-weather={weatherTxt.toLowerCase()}
-              data-curio={curioTxt.toLowerCase()}
-              data-search={`${st.abbr} ${st.name} ${st.cap} ${st.cities} ${st.zip} ${st.codes} ${st.weather} ${st.weatherEn || ''} ${st.pop} ${st.curio} ${st.curioEn || ''}`.toLowerCase()}
-            >
+            <tr class="wii-geo-row" data-abbr={st.abbr} data-zone={st.zone}>
               <!-- 1. SIGLA -->
               <td class="wii-td-abbr">
                 <span class="wii-geo-sigla">{st.abbr}</span>

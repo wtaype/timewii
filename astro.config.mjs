@@ -1,16 +1,9 @@
 // @ts-check
 import { defineConfig, passthroughImageService } from 'astro/config';
-import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
 import { linkweb } from './src/wii.js';
 
-// https://astro.build/config
 export default defineConfig({
-  devToolbar: {
-    enabled: false
-  },
-
+  devToolbar: { enabled: false },
   site: linkweb,
   base: '/',
   compressHTML: true,
@@ -19,9 +12,7 @@ export default defineConfig({
   i18n: {
     defaultLocale: 'es',
     locales: ['es', 'en'],
-    routing: {
-      prefixDefaultLocale: false
-    }
+    routing: { prefixDefaultLocale: false }
   },
 
   // ⚡ Precarga instantánea en hover sobre cualquier enlace
@@ -30,60 +21,23 @@ export default defineConfig({
     defaultStrategy: 'hover'
   },
 
-  // 🚀 0 Archivos CSS bloqueantes: Inlining automático en HTML
+  // 🚀 CSS por ruta vía CSS_MAP (?inline) — sin fugas cruzadas ni HTML inflado
   build: {
-    inlineStylesheets: 'always'
+    inlineStylesheets: 'auto'
   },
 
   image: {
     service: passthroughImageService()
   },
 
-  // 📦 Code-Splitting Real Bajo Demanda por Feature + Minificación ESNext
   vite: {
     build: {
       target: 'esnext',
-      minify: 'esbuild',
+      minify: true,
       cssMinify: true,
       cssCodeSplit: true,
       sourcemap: false,
       chunkSizeWarningLimit: 800
     }
-  },
-
-  // 🗜️ Minificación extrema de HTML y scripts inline en build final
-  integrations: [
-    {
-      name: 'minify-html-critical',
-      hooks: {
-        'astro:build:done': async ({ dir }) => {
-          const distDir = fileURLToPath(dir);
-          const getHtmlFiles = (dirPath) => fs.readdirSync(dirPath, { withFileTypes: true })
-            .flatMap((e) => (e.isDirectory()
-              ? getHtmlFiles(path.join(dirPath, e.name))
-              : e.name.endsWith('.html') ? [path.join(dirPath, e.name)] : []
-            ));
-
-          const minijs = (js) => js
-            .replace(/\/\*[\s\S]*?\*\//g, '')
-            .split('\n')
-            .map((l) => l.replace(/(?:^|[^:])\/\/.*$/, '').trim())
-            .filter(Boolean)
-            .join(' ');
-
-          const minihtml = (html) => html
-            .replace(/<script([^>]*)>([\s\S]*?)<\/script>/gi, (m, a, c) => (a.includes('src=') ? m : `<script${a}>${minijs(c)}</script>`))
-            .replace(/\n\s*/g, '')
-            .replace(/>\s+</g, '><')
-            .replace(/\s{2,}/g, ' ')
-            .replace(/<!--.*?-->/g, '')
-            .trim();
-
-          for (const file of getHtmlFiles(distDir)) {
-            fs.writeFileSync(file, minihtml(fs.readFileSync(file, 'utf-8')), 'utf-8');
-          }
-        }
-      }
-    }
-  ]
+  }
 });

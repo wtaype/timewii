@@ -1,7 +1,8 @@
 // src/feature/general/lib/tituloTimekeeper.js
-// 🦭 Motor Global TimeKeeper + <title> Dinámico (Working | Lunch | Alert)
-// Vive en feature/general/lib/ para mantener 100% agnóstico a core/widev/
+// 🦭 Motor Global TimeKeeper + <title> Dinámico (caché en memoria + 1 AudioContext reutilizable + 0 doble ticker)
 import { app } from '@wii';
+import { formatearHoraTz } from '@widev/reloj.js';
+import { getPref24h } from '@widev/prefs.js';
 
 const KEYS = {
   workStart: 'tw_tk_work_start',
@@ -11,6 +12,11 @@ const KEYS = {
   notif: 'tw_tk_notif',       // 'pop_sound' | 'pop_only'
   dur: 'tw_tk_dur'            // segundos (default 3600)
 };
+const KEY_SET = new Set(Object.values(KEYS));
+
+let stateCache = null;
+let sharedAudioCtx = null;
+let lastTitleWritten = '';
 
 export const fmtMMSS = (ms) => {
   const sec = Math.max(0, Math.ceil(ms / 1000));
@@ -26,19 +32,11 @@ export const fmtHHMMSS = (ms) => {
 };
 
 export const fmtClock = (ts) => {
-  try {
-    return new Date(ts).toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true
-    });
-  } catch {
-    return '--:--:--';
-  }
+  try { return formatearHoraTz(new Date(ts), undefined, getPref24h()); }
+  catch { return '--:--:--'; }
 };
 
-export function getTkState() {
+function readFromStorage() {
   if (typeof localStorage === 'undefined') {
     return { workStartAt: Date.now(), lunchStartAt: 0, lunchEndAt: 0, state: 'working', notifMode: 'pop_sound', durSec: 3600 };
   }
@@ -57,72 +55,83 @@ export function getTkState() {
   };
 }
 
+export function getTkState() {
+  if (!stateCache) stateCache = readFromStorage();
+  return stateCache;
+}
+
+function patchState(patch, removeKeys = []) {
+  const next = { ...getTkState(), ...patch };
+  stateCache = next;
+  try {
+    removeKeys.forEach((k) => localStorage.removeItem(k));
+    if ('workStartAt' in patch) localStorage.setItem(KEYS.workStart, String(next.workStartAt));
+    if ('lunchStartAt' in patch) localStorage.setItem(KEYS.lunchStart, String(next.lunchStartAt));
+    if ('lunchEndAt' in patch) localStorage.setItem(KEYS.lunchEnd, String(next.lunchEndAt));
+    if ('state' in patch) localStorage.setItem(KEYS.state, next.state);
+    if ('notifMode' in patch) localStorage.setItem(KEYS.notif, next.notifMode);
+    if ('durSec' in patch) localStorage.setItem(KEYS.dur, String(next.durSec));
+  } catch {}
+  emitTkChange();
+  return next;
+}
+
 export function setNotifMode(mode) {
   const m = mode === 'pop_only' ? 'pop_only' : 'pop_sound';
-  try { localStorage.setItem(KEYS.notif, m); } catch {}
-  emitTkChange();
-  return m;
+  return patchState({ notifMode: m }).notifMode;
 }
 
 export function setLunchDurationSec(sec) {
   const s = Math.max(5, Number(sec) || 3600);
-  try { localStorage.setItem(KEYS.dur, String(s)); } catch {}
-  emitTkChange();
-  return s;
+  return patchState({ durSec: s }).durSec;
 }
 
 export function playTkChime() {
-  const { notifMode } = getTkState();
-  if (notifMode !== 'pop_sound' || typeof window === 'undefined') return;
+  if (getTkState().notifMode !== 'pop_sound' || typeof window === 'undefined') return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+      sharedAudioCtx = new AudioCtx();
+    }
+    const ctx = sharedAudioCtx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const t0 = ctx.currentTime;
     [523.25, 659.25, 783.99].forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+      gain.gain.setValueAtTime(0.08, t0 + i * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + i * 0.14 + 0.35);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + i * 0.14);
-      osc.stop(ctx.currentTime + i * 0.14 + 0.36);
+      osc.start(t0 + i * 0.14);
+      osc.stop(t0 + i * 0.14 + 0.36);
     });
   } catch {}
 }
 
 export function startLunch(customSeconds = null) {
-  const current = getTkState();
-  const sec = customSeconds || current.durSec || 3600;
+  const sec = customSeconds || getTkState().durSec || 3600;
   const now = Date.now();
-  try {
-    localStorage.setItem(KEYS.lunchStart, String(now));
-    localStorage.setItem(KEYS.lunchEnd, String(now + sec * 1000));
-    localStorage.setItem(KEYS.state, 'lunch');
-  } catch {}
+  patchState({ lunchStartAt: now, lunchEndAt: now + sec * 1000, state: 'lunch' });
   syncTitleWithTk();
-  emitTkChange();
 }
 
 export function triggerAlert() {
-  try { localStorage.setItem(KEYS.state, 'alert'); } catch {}
+  if (getTkState().state === 'alert') return;
+  patchState({ state: 'alert' });
   playTkChime();
   syncTitleWithTk();
-  emitTkChange();
 }
 
 export function resetToWorking() {
-  const now = Date.now();
-  try {
-    localStorage.removeItem(KEYS.lunchStart);
-    localStorage.removeItem(KEYS.lunchEnd);
-    localStorage.setItem(KEYS.state, 'working');
-    localStorage.setItem(KEYS.workStart, String(now));
-  } catch {}
+  patchState(
+    { lunchStartAt: 0, lunchEndAt: 0, state: 'working', workStartAt: Date.now() },
+    [KEYS.lunchStart, KEYS.lunchEnd]
+  );
   syncTitleWithTk();
-  emitTkChange();
 }
 
 function emitTkChange() {
@@ -142,34 +151,39 @@ export function syncTitleWithTk() {
       triggerAlert();
       return true;
     }
-    document.title = `🍽️ ${fmtMMSS(left)} · ${nombre}`;
+    const nextTitle = `🍽️ ${fmtMMSS(left)} · ${nombre}`;
+    if (nextTitle !== lastTitleWritten) {
+      document.title = nextTitle;
+      lastTitleWritten = nextTitle;
+    }
     return true;
   }
 
   if (state === 'alert') {
-    document.title = `⏰ ¡TIMEKEEPER! · ${nombre}`;
+    const nextTitle = `⏰ ¡TIMEKEEPER! · ${nombre}`;
+    if (nextTitle !== lastTitleWritten) {
+      document.title = nextTitle;
+      lastTitleWritten = nextTitle;
+    }
     return true;
   }
 
-  document.title = `${fmtClock(Date.now())} · ${nombre}`;
-  return false; // tituloPro normal se encarga del reloj cuando está en working
+  lastTitleWritten = '';
+  return false; // tituloPro se encarga del reloj en modo working
 }
 
-// Ticker global (corre incluso si el asesor navega a /time, /metrics, /calculator, etc.)
+// Sincroniza caché entre pestañas y valida alerta pendiente sin crear un 2º setInterval
 export function startGlobalTimekeeperTicker() {
   if (typeof window === 'undefined') return;
-  if (window.__twTkTicker) clearInterval(window.__twTkTicker);
-
-  const tick = () => {
-    const st = getTkState();
-    if (st.state === 'lunch') {
-      if (st.lunchEndAt - Date.now() <= 0) triggerAlert();
-      else syncTitleWithTk();
-    } else if (st.state === 'alert') {
-      syncTitleWithTk();
-    }
-  };
-
-  tick();
-  window.__twTkTicker = setInterval(tick, 1000);
+  if (!window.__twTkStorageBound) {
+    window.__twTkStorageBound = true;
+    window.addEventListener('storage', (e) => {
+      if (e.key && KEY_SET.has(e.key)) {
+        stateCache = readFromStorage();
+        syncTitleWithTk();
+        emitTkChange();
+      }
+    });
+  }
+  syncTitleWithTk();
 }

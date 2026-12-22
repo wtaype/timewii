@@ -13,7 +13,8 @@
     { "id": "metricas", "href": "/metricas", "label": "MÉTRICAS", "labelCorto": "Métricas", "icono": "fa-chart-pie" },
     { "id": "eeuu", "href": "/eeuu", "label": "EEUU & CULTURA", "labelCorto": "EEUU", "icono": "fa-flag-usa" },
     { "id": "ruleta", "href": "/ruleta", "label": "RULETA & BREAK", "labelCorto": "Ruleta", "icono": "fa-arrows-rotate" },
-    { "id": "calculadora", "href": "/calculadora", "label": "CALCULADORA", "labelCorto": "Calc", "icono": "fa-calculator" }
+    { "id": "calculadora", "href": "/calculadora", "label": "CALCULADORA", "labelCorto": "Calc", "icono": "fa-calculator" },
+    { "id": "pronunciar", "href": "/pronunciar", "label": "PRONUNCIAR", "labelCorto": "Voz", "icono": "fa-volume-high" }
   ],
   "accionesFooter": [
     { "id": "btnLangSidebar", "tipo": "idioma", "label": "Español (ES)", "icono": "fa-globe" },

@@ -8,6 +8,8 @@ import { obtenerTema, alternarTema, escucharTemaSistema } from '@widev/tema.js';
 import { aplicarTemporada } from '@widev/temporada.js';
 import { iniciarGestosSwipe } from '@widev/gestos.js';
 import { tituloPro } from '@widev/tituloPro.js';
+import { PREF_KEYS, getBool, applyVisualPrefs } from '@widev/prefs.js';
+import { rehidratarWakeLock } from '@widev/wakeLock.js';
 import { syncTitleWithTk, startGlobalTimekeeperTicker } from '@feature/general/lib/tituloTimekeeper.js';
 
 const KEY_SB = configurar.storageKeys?.sidebar || 'timewii_sidebar_collapsed';
@@ -21,27 +23,23 @@ export function syncTemaUI() {
   const tema = document.documentElement.dataset.theme || obtenerTema();
   const esNoche = tema === 'noche';
   const t = getCoreLang(getActiveLang());
+  const icoCls = esNoche ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+  const lblTxt = esNoche ? (t.util?.temaNoche || 'Modo Luz') : (t.util?.temaLuz || 'Tema Noche');
 
-  const txtS = document.getElementById('textoTemaSidebar');
-  const icoS = document.getElementById('iconoTemaSidebar');
-  if (txtS) txtS.textContent = esNoche ? (t.util?.temaNoche || 'Modo Luz') : (t.util?.temaLuz || 'Tema Noche');
-  if (icoS) icoS.className = esNoche ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+  document.querySelectorAll('[data-tema-ico]').forEach((el) => { el.className = icoCls; });
+  document.querySelectorAll('[data-tema-lbl]').forEach((el) => { el.textContent = lblTxt; });
 }
 
 export function syncSidebarCollapseUI() {
-  let isCollapsed = false;
-  try { isCollapsed = localStorage.getItem(KEY_SB) === 'true'; } catch {}
+  let pref = false;
+  try { pref = localStorage.getItem(KEY_SB) === 'true'; } catch {}
+  const w = window.innerWidth;
+  const shouldCollapse = (w >= 501 && w <= 900) || (w >= 901 && pref);
   const sb = document.getElementById('wiiSidebar');
   const ma = document.querySelector('.wii-main-area');
-  if (isCollapsed && window.innerWidth >= 901) {
-    document.documentElement.classList.add('wii-sidebar-is-collapsed');
-    sb?.classList.add('collapsed');
-    ma?.classList.add('collapsed');
-  } else {
-    document.documentElement.classList.remove('wii-sidebar-is-collapsed');
-    sb?.classList.remove('collapsed');
-    ma?.classList.remove('collapsed');
-  }
+  document.documentElement.classList.toggle('wii-sidebar-is-collapsed', shouldCollapse);
+  sb?.classList.toggle('collapsed', shouldCollapse);
+  ma?.classList.toggle('collapsed', shouldCollapse);
 }
 
 export function syncIdiomaUI() {
@@ -57,6 +55,11 @@ export function syncIdiomaUI() {
   document.querySelectorAll('[data-i18n-nav]').forEach((el) => {
     const id = el.getAttribute('data-i18n-nav');
     if (id && t.nav?.[id]?.label) el.textContent = t.nav[id].label;
+  });
+
+  document.querySelectorAll('[data-i18n-nav-sub]').forEach((el) => {
+    const id = el.getAttribute('data-i18n-nav-sub');
+    if (id && t.nav?.[id]?.sub) el.textContent = t.nav[id].sub;
   });
 
   document.querySelectorAll('[data-i18n-short]').forEach((el) => {
@@ -104,6 +107,9 @@ if (typeof window !== 'undefined' && !window.__wiAppDelegated) {
 
   escucharTemaSistema(() => syncTemaUI());
   window.addEventListener('witema-changed', syncTemaUI);
+  ['(max-width: 900px)', '(max-width: 500px)'].forEach((q) => {
+    window.matchMedia?.(q).addEventListener?.('change', syncSidebarCollapseUI);
+  });
 
   document.addEventListener('click', (e) => {
     const target = e.target;
@@ -147,7 +153,7 @@ if (typeof window !== 'undefined' && !window.__wiAppDelegated) {
     }
 
     const navBtn = target.closest?.('.wii-nav-dock-btn, .wii-nav-item');
-    if (navBtn && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    if (navBtn && getBool(PREF_KEYS.haptics, true) && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       navigator.vibrate(8);
     }
   });
@@ -170,6 +176,8 @@ if (typeof window !== 'undefined' && !window.__wiAppDelegated) {
 }
 
 function initShell() {
+  applyVisualPrefs();
+  rehidratarWakeLock();
   aplicarTemporada(configurar.timeline, 'wiParticles');
   syncIdiomaUI();
   syncTemaUI();
@@ -180,5 +188,9 @@ function initShell() {
   tituloPro(undefined, syncTitleWithTk);
 }
 
-initShell();
-document.addEventListener('astro:page-load', initShell);
+let shellLoadedOnce = false;
+document.addEventListener('astro:page-load', () => {
+  shellLoadedOnce = true;
+  initShell();
+});
+if (document.readyState === 'complete' && !shellLoadedOnce) initShell();

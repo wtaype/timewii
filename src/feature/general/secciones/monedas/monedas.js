@@ -1,5 +1,7 @@
 // src/feature/general/secciones/monedas/monedas.js
 import { MONEDAS_DATA, monedaAInglesFormal } from '@semillas/numbersMoneyData.js';
+import { vozSoportada, hablar, detenerVoz } from '@widev/voz.js';
+import { PREF_KEYS, getStr } from '@widev/prefs.js';
 import es from '../../idioma/es.json';
 import en from '../../idioma/en.json';
 
@@ -9,9 +11,18 @@ export function initMonedas() {
   const input = document.getElementById('genMoneyInput');
   const clearBtn = document.getElementById('genMoneyClearBtn');
   const liveFormal = document.getElementById('genMoneyLiveFormal');
+  const speakTrigger = document.getElementById('genMoneySpeakTrigger');
+  const volIco = document.getElementById('genMoneyVolIco');
   const grid = document.getElementById('genMonedaGrid');
 
   if (!input || !liveFormal || !grid) return;
+  const canSpeak = vozSoportada();
+  if (volIco) volIco.hidden = !canSpeak;
+  if (!canSpeak && speakTrigger) {
+    speakTrigger.removeAttribute('title');
+    speakTrigger.removeAttribute('role');
+    speakTrigger.removeAttribute('tabindex');
+  }
 
   function updateMoneyReader() {
     const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
@@ -19,10 +30,17 @@ export function initMonedas() {
     const raw = input.value.trim();
     if (!raw) {
       liveFormal.textContent = t.empty;
+      delete liveFormal.dataset.say;
       return;
     }
     const res = monedaAInglesFormal(raw);
-    liveFormal.textContent = res ? `${res.montoFormateado} · ${res.formal}` : t.invalid;
+    if (res) {
+      liveFormal.textContent = `${res.montoFormateado} · ${res.formal}`;
+      liveFormal.dataset.say = res.formal;
+    } else {
+      liveFormal.textContent = t.invalid;
+      delete liveFormal.dataset.say;
+    }
   }
 
   function renderTarifasGrid() {
@@ -43,17 +61,40 @@ export function initMonedas() {
     });
   }
 
-  input.addEventListener('input', updateMoneyReader);
-  clearBtn?.addEventListener('click', () => {
-    input.value = '';
-    updateMoneyReader();
-    input.focus();
-  });
+  if (input.dataset.bound !== 'true') {
+    input.dataset.bound = 'true';
+    const defMoney = getStr(PREF_KEYS.moneyDefault, '277.78');
+    if (defMoney) input.value = defMoney;
+    const toggleSpeak = () => {
+      if (!canSpeak || !speakTrigger) return;
+      if (speakTrigger.classList.contains('is-speaking')) {
+        detenerVoz();
+        speakTrigger.classList.remove('is-speaking');
+        return;
+      }
+      const txt = liveFormal.dataset.say;
+      if (!txt) return;
+      speakTrigger.classList.add('is-speaking');
+      hablar(txt, {
+        lang: 'en',
+        onEnd: () => speakTrigger.classList.remove('is-speaking'),
+        onError: () => speakTrigger.classList.remove('is-speaking')
+      });
+    };
 
-  if (window.__twMonLang) window.removeEventListener('wi-lang-changed', window.__twMonLang);
-  window.__twMonLang = updateMoneyReader;
-  window.addEventListener('wi-lang-changed', updateMoneyReader);
-  renderTarifasGrid();
+    input.addEventListener('input', updateMoneyReader);
+    clearBtn?.addEventListener('click', () => {
+      input.value = '';
+      updateMoneyReader();
+      input.focus();
+    });
+    speakTrigger?.addEventListener('click', toggleSpeak);
+    speakTrigger?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSpeak(); }
+    });
+    renderTarifasGrid();
+  }
+
   updateMoneyReader();
 }
 

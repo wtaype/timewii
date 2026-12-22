@@ -24,19 +24,22 @@ export function aplicarTemporada(timeline = [], containerId = 'wiParticles', fec
   document.documentElement.dataset.season = id;
 
   const box = document.getElementById(containerId);
-  if (box) {
+  if (box && box.dataset.season !== id) {
+    box.dataset.season = id;
     box.innerHTML = '';
     if (id !== 'normal') {
       const colors = id === 'navidad'
         ? ['#ffffff', '#fca5a5', '#86efac', '#fde047']
         : ['#fde047', '#f59e0b', '#93c5fd'];
+      const frag = document.createDocumentFragment();
       for (let i = 0; i < 18; i++) {
         const p = document.createElement('span');
         p.className = 'wi-flake';
         const sz = 4 + (i % 4) * 2;
         p.style.cssText = `width:${sz}px;height:${sz}px;left:${(i * 5.6 + 2) % 98}%;background:${colors[i % colors.length]};animation-duration:${6 + (i % 5) * 2}s;animation-delay:${-(i * 0.6)}s`;
-        box.appendChild(p);
+        frag.appendChild(p);
       }
+      box.appendChild(frag);
     }
   }
 

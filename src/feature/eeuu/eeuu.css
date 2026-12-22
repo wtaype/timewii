@@ -502,6 +502,79 @@
   border-color: var(--ok, #00e676);
 }
 
+/* ── Calendario Inteligente: Barra Próximo Feriado + HOY + Ir a Hoy ── */
+.wii-cal-smart-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 1vh;
+  padding: 8px 10px;
+  border-radius: 0.8vh;
+  background: var(--inp);
+  border: 1px solid var(--brd);
+}
+.wii-next-pills { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.wii-next-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: var(--r_pill);
+  border: 1px solid var(--brd);
+  background: var(--wb);
+  color: var(--tx1);
+  font-family: var(--ff_J);
+  font-size: var(--fz_s2);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--tr_f), border-color var(--tr_f), box-shadow var(--tr_f);
+}
+.wii-next-pill.pill-usa { border-color: rgba(0, 136, 255, 0.4); }
+.wii-next-pill.pill-peru { border-color: rgba(229, 57, 53, 0.4); }
+.wii-next-pill:hover { transform: translateY(-1px); border-color: var(--mco); box-shadow: 0 3px 10px var(--mco-glow); }
+
+.wii-today-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 0.6vh;
+  border: 1px solid var(--border-accent);
+  background: var(--mco-light);
+  color: var(--mco);
+  font-family: var(--ff_J);
+  font-size: var(--fz_s2);
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform var(--tr_f), background var(--tr_f), color var(--tr_f), box-shadow var(--tr_f);
+}
+.wii-today-btn:hover { background: var(--mco); color: #ffffff; transform: translateY(-1px); box-shadow: 0 3px 12px var(--mco-glow); }
+.wii-today-btn:active { transform: scale(0.96); }
+
+.wii-month-mini-card.is-current-month {
+  border-color: var(--mco);
+  box-shadow: 0 0 0 1px var(--mco-glow), 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+.wii-month-mini-card.is-current-month .wii-mm-name { color: var(--mco); }
+.wii-month-mini-card.is-flash { animation: wiiMonthFlash 0.9s ease; }
+@keyframes wiiMonthFlash {
+  0%, 100% { box-shadow: 0 0 0 0 var(--mco-glow); }
+  40% { box-shadow: 0 0 0 5px var(--mco-glow); transform: translateY(-2px); }
+}
+
+.wii-mm-day.is-today {
+  background: var(--mco) !important;
+  border-color: var(--mco) !important;
+  color: #ffffff !important;
+  font-weight: 900;
+  box-shadow: 0 0 0 2px var(--mco-glow), 0 3px 10px var(--mco-glow);
+  z-index: 2;
+}
+.wii-mm-day.is-today .wii-cal-dot { background: #ffffff; box-shadow: none; }
+
 /* ==========================================================================
    4. TOOLTIP FLOTANTE DINÁMICO EN HOVER (FASE 2 - ESTILO GEOGRAFÍA)
    ========================================================================== */

@@ -8,7 +8,9 @@ export const RUTAS = {
   metricas: '/metricas',
   eeuu: '/eeuu',
   ruleta: '/ruleta',
-  calculadora: '/calculadora'
+  calculadora: '/calculadora',
+  pronunciar: '/pronunciar',
+  ajustes: '/ajustes'
 };
 
 export const normalizarRuta = (path = '/') => limpiarPrefijoIdioma(path);

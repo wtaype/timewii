@@ -233,8 +233,28 @@ function generarDetallesFeriados(year) {
   return feriados;
 }
 
-let anioActivo = 2026;
+let anioActivo = new Date().getFullYear();
 let feriadosActivos = {};
+
+function findNextHoliday(country) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const y0 = today.getFullYear();
+  for (const yr of [y0, y0 + 1]) {
+    const map = yr === anioActivo ? feriadosActivos : generarDetallesFeriados(yr);
+    const keys = Object.keys(map).sort();
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      const item = map[k];
+      if (item.country !== country && item.country !== 'both') continue;
+      const [m, d] = k.split('-').map(Number);
+      const dt = new Date(yr, m - 1, d);
+      const diff = Math.round((dt - today) / 86400000);
+      if (diff >= 0) return { year: yr, month: m, day: d, diff, item };
+    }
+  }
+  return null;
+}
 
 export function inicializarEeuu() {
   const container = document.getElementById('eeuuContainer');
@@ -284,6 +304,11 @@ function configurarCalendarioAnual() {
   const btnPrev = document.getElementById('btnCalPrevYear');
   const btnNext = document.getElementById('btnCalNextYear');
   const quickChips = document.querySelectorAll('.wii-year-chip[data-year]');
+  const btnNextUsa = document.getElementById('btnNextUsa');
+  const btnNextPeru = document.getElementById('btnNextPeru');
+  const nextUsaTxt = document.getElementById('nextUsaTxt');
+  const nextPeruTxt = document.getElementById('nextPeruTxt');
+  const btnJumpToday = document.getElementById('btnJumpToday');
 
   const countryPill = document.getElementById('httCountryPill');
   const flagEl = document.getElementById('httCountryFlag');
@@ -294,10 +319,52 @@ function configurarCalendarioAnual() {
   const whyEl = document.getElementById('httHolidayWhy');
   const detailEl = document.getElementById('httWorkDetail');
 
-  const ocultarTooltip = () => { tooltip.style.display = 'none'; };
+  let lastHolidayKey = '';
+  let calBoxRect = null;
+  const refreshRect = () => { calBoxRect = calBox.getBoundingClientRect(); };
+  const resetRect = () => { calBoxRect = null; };
+  const ocultarTooltip = () => { lastHolidayKey = ''; tooltip.style.display = 'none'; };
+
+  window.addEventListener('resize', resetRect, { passive: true });
+  document.addEventListener('astro:before-swap', () => window.removeEventListener('resize', resetRect), { once: true });
+
+  function updateNextHolidayBar() {
+    const t = getT();
+    const fmtDiff = (d) => (d === 0 ? t.todayLabel : d === 1 ? t.tomorrowLabel : `${t.inDaysPrefix} ${d} ${t.daysWord}`);
+    const apply = (country, btn, txtEl, prefix) => {
+      const next = findNextHoliday(country);
+      if (!next || !txtEl) return;
+      txtEl.textContent = `${prefix}: ${next.item.title} · ${fmtDiff(next.diff)}`;
+      if (btn) {
+        btn.dataset.targetYear = String(next.year);
+        btn.dataset.targetMonth = String(next.month);
+      }
+    };
+    apply('usa', btnNextUsa, nextUsaTxt, t.nextUsaLabel);
+    apply('peru', btnNextPeru, nextPeruTxt, t.nextPeruLabel);
+  }
+
+  function jumpToHoliday(btn) {
+    const yr = Number(btn?.dataset.targetYear || 0);
+    const mo = Number(btn?.dataset.targetMonth || 0);
+    if (!yr || !mo) return;
+    if (yr !== anioActivo) renderizarCuadriculaAnual(yr);
+    const card = grid.querySelector(`.wii-month-mini-card[data-month-num="${mo}"]`);
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.remove('is-flash');
+      void card.offsetWidth;
+      card.classList.add('is-flash');
+    }
+  }
 
   function renderizarCuadriculaAnual(year) {
     const t = getT();
+    const now = new Date();
+    const todayY = now.getFullYear();
+    const todayM = now.getMonth() + 1;
+    const todayD = now.getDate();
+
     anioActivo = year;
     feriadosActivos = generarDetallesFeriados(year);
 
@@ -316,9 +383,10 @@ function configurarCalendarioAnual() {
       const diaSemana1 = new Date(year, m - 1, 1).getDay();
       const offset = (diaSemana1 + 6) % 7;
       const totalFeriados = Object.keys(feriadosActivos).filter(k => k.startsWith(mesPad)).length;
+      const isCurMonth = year === todayY && m === todayM;
 
       html += `
-        <div class="wii-month-mini-card" data-month-num="${m}">
+        <div class="wii-month-mini-card${isCurMonth ? ' is-current-month' : ''}" data-month-num="${m}">
           <div class="wii-mm-header">
             <span class="wii-mm-name">${nombreMes}</span>
             ${totalFeriados > 0 ? `<span class="wii-mm-badge">${totalFeriados} ${totalFeriados === 1 ? t.holidaySingular : t.holidayPlural}</span>` : ''}
@@ -335,10 +403,11 @@ function configurarCalendarioAnual() {
         const diaPad = pad2(d);
         const key = `${mesPad}-${diaPad}`;
         const feriado = feriadosActivos[key];
+        const todayCls = isCurMonth && d === todayD ? ' is-today' : '';
 
         if (feriado) {
           html += `
-            <button type="button" class="wii-mm-day has-holiday holiday-${feriado.country}"
+            <button type="button" class="wii-mm-day has-holiday holiday-${feriado.country}${todayCls}"
               data-date="${year}-${key}" data-month="${m}" data-day="${d}"
               data-holiday-key="${key}" aria-label="${nombreMes} ${d}: ${feriado.title}">
               <span class="wii-day-num">${d}</span>
@@ -347,7 +416,7 @@ function configurarCalendarioAnual() {
           `;
         } else {
           html += `
-            <button type="button" class="wii-mm-day" data-date="${year}-${key}" data-month="${m}" data-day="${d}" aria-label="${nombreMes} ${d}">
+            <button type="button" class="wii-mm-day${todayCls}" data-date="${year}-${key}" data-month="${m}" data-day="${d}" aria-label="${nombreMes} ${d}">
               <span class="wii-day-num">${d}</span>
             </button>
           `;
@@ -356,10 +425,27 @@ function configurarCalendarioAnual() {
       html += `</div></div>`;
     }
     grid.innerHTML = html;
+    calBoxRect = null;
+    updateNextHolidayBar();
   }
 
-  if (btnPrev) btnPrev.addEventListener('click', () => renderizarCuadriculaAnual(anioActivo - 1));
-  if (btnNext) btnNext.addEventListener('click', () => renderizarCuadriculaAnual(anioActivo + 1));
+  btnPrev?.addEventListener('click', () => renderizarCuadriculaAnual(anioActivo - 1));
+  btnNext?.addEventListener('click', () => renderizarCuadriculaAnual(anioActivo + 1));
+  btnNextUsa?.addEventListener('click', () => jumpToHoliday(btnNextUsa));
+  btnNextPeru?.addEventListener('click', () => jumpToHoliday(btnNextPeru));
+  btnJumpToday?.addEventListener('click', () => {
+    const now = new Date();
+    const yr = now.getFullYear();
+    const mo = now.getMonth() + 1;
+    if (yr !== anioActivo) renderizarCuadriculaAnual(yr);
+    const card = grid.querySelector(`.wii-month-mini-card[data-month-num="${mo}"]`);
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.remove('is-flash');
+      void card.offsetWidth;
+      card.classList.add('is-flash');
+    }
+  });
 
   quickChips.forEach(chip => {
     chip.addEventListener('click', () => {
@@ -368,38 +454,39 @@ function configurarCalendarioAnual() {
     });
   });
 
+  grid.addEventListener('mouseenter', refreshRect);
   grid.addEventListener('mousemove', (e) => {
     const dayBtn = e.target.closest('.wii-mm-day.has-holiday, .wii-mm-day[data-holiday-key]');
-    if (dayBtn) {
-      const key = dayBtn.getAttribute('data-holiday-key') || '';
-      const data = feriadosActivos[key];
-      if (data) {
-        if (flagEl) flagEl.textContent = data.countryFlag;
-        if (tagEl) tagEl.textContent = data.countryLabel;
-        if (countryPill) countryPill.className = `wii-htt-country-pill pill-${data.country}`;
-        if (badgeEl) {
-          badgeEl.textContent = data.workImpact;
-          badgeEl.className = `wii-htt-badge badge-${data.country}`;
-        }
-        if (titleEl) titleEl.textContent = data.title;
-        if (dateEl) dateEl.textContent = data.dateDisplay;
-        if (whyEl) whyEl.textContent = data.why;
-        if (detailEl) detailEl.textContent = data.workDetail;
+    if (!dayBtn) { ocultarTooltip(); return; }
+    const key = dayBtn.getAttribute('data-holiday-key') || '';
+    const data = feriadosActivos[key];
+    if (!data) { ocultarTooltip(); return; }
 
-        tooltip.style.display = 'flex';
-        const rect = calBox.getBoundingClientRect();
-        const ttWidth = 320;
-        const ttHeight = 160;
-        let x = e.clientX - rect.left + 14;
-        let y = e.clientY - rect.top + 14;
-        if (x + ttWidth > rect.width) x = e.clientX - rect.left - ttWidth - 12;
-        if (y + ttHeight > rect.height) y = e.clientY - rect.top - ttHeight - 12;
-        tooltip.style.left = `${Math.max(8, x)}px`;
-        tooltip.style.top = `${Math.max(8, y)}px`;
-        return;
+    if (lastHolidayKey !== key) {
+      lastHolidayKey = key;
+      if (flagEl) flagEl.textContent = data.countryFlag;
+      if (tagEl) tagEl.textContent = data.countryLabel;
+      if (countryPill) countryPill.className = `wii-htt-country-pill pill-${data.country}`;
+      if (badgeEl) {
+        badgeEl.textContent = data.workImpact;
+        badgeEl.className = `wii-htt-badge badge-${data.country}`;
       }
+      if (titleEl) titleEl.textContent = data.title;
+      if (dateEl) dateEl.textContent = data.dateDisplay;
+      if (whyEl) whyEl.textContent = data.why;
+      if (detailEl) detailEl.textContent = data.workDetail;
+      tooltip.style.display = 'flex';
     }
-    ocultarTooltip();
+
+    if (!calBoxRect) refreshRect();
+    const ttWidth = 320;
+    const ttHeight = 160;
+    let x = e.clientX - calBoxRect.left + 14;
+    let y = e.clientY - calBoxRect.top + 14;
+    if (x + ttWidth > calBoxRect.width) x = e.clientX - calBoxRect.left - ttWidth - 12;
+    if (y + ttHeight > calBoxRect.height) y = e.clientY - calBoxRect.top - ttHeight - 12;
+    tooltip.style.left = `${Math.max(8, x)}px`;
+    tooltip.style.top = `${Math.max(8, y)}px`;
   });
 
   grid.addEventListener('mouseleave', ocultarTooltip);
@@ -419,7 +506,10 @@ function configurarFiltroFeriados() {
       const filter = chip.getAttribute('data-filter');
       rows.forEach(row => {
         const workType = row.getAttribute('data-work-type');
-        row.style.display = (filter === 'all' || workType === filter) ? '' : 'none';
+        const rowMonth = row.getAttribute('data-month');
+        const match = filter === 'all'
+          || (filter === 'mes_actual' ? rowMonth === String(new Date().getMonth()) : workType === filter);
+        row.style.display = match ? '' : 'none';
       });
     });
   });

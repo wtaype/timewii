@@ -69,5 +69,6 @@
   "impactPromoter": "Promotor",
   "impactNeutral": "Neutro",
   "impactDetractor": "Detractor",
-  "impactDetractorHigh": "Detractor Alto"
+  "impactDetractorHigh": "Detractor Alto",
+  "ratingNames": ["", "Muy insatisfecho", "Insatisfecho", "Neutral", "Satisfecho", "Muy satisfecho"]
 }

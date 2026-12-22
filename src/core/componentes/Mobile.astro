@@ -1,0 +1,75 @@
+---
+// src/core/componentes/Mobile.astro
+// 📱 Navegación Móvil Unificada (<= 500px): Header Compacto Superior + Dock Inferior Flotante
+import wii from '@wii';
+import { configurar } from '@semillas';
+import { getCoreLang, buildRuta, langPrincipal, type Idioma } from '@idioma';
+import { esRutaActiva } from '@core/rutas.js';
+
+interface Props { idioma?: Idioma; }
+
+const { idioma = langPrincipal } = Astro.props;
+const currentPath = Astro.url.pathname;
+const itemsNav = configurar.navegacion || [];
+const t = getCoreLang(idioma);
+
+const nombreApp = (wii.app || 'TimeWii').toUpperCase();
+const baseTitle = nombreApp.length > 3 ? nombreApp.slice(0, -3) : nombreApp;
+const accentTitle = nombreApp.length > 3 ? nombreApp.slice(-3) : '';
+---
+
+<!-- Header compacto móvil (<= 500px): Marca + Idioma + Tema + About -->
+<header class="wii-mobile-header" id="wiiMobileHeader" transition:persist="wii-mobile-header" aria-label="Cabecera móvil TimeWii">
+  <a href={buildRuta('/', idioma)} class="wii-mh-brand" data-nav-link data-base-href="/" data-astro-prefetch="hover">
+    <span class="wii-mh-logo">
+      <i class="fa-solid fa-heart-pulse"></i>
+      <span class="wii-mh-hat" aria-hidden="true"></span>
+    </span>
+    <span class="wii-mh-title">{baseTitle}<b>{accentTitle}</b></span>
+  </a>
+
+  <div class="wii-mh-actions">
+    <button type="button" class="wii-mh-btn" data-action="toggle-idioma" title={t.util?.idioma || 'Español / English'} aria-label="Idioma">
+      <i class="fa-solid fa-globe"></i>
+    </button>
+    <button type="button" class="wii-mh-btn" data-action="toggle-tema" title={t.util?.temaLuz || 'Luz / Noche'} aria-label="Cambiar tema">
+      <i class="fa-solid fa-moon" id="iconoTemaMobile" data-tema-ico="1"></i>
+    </button>
+    <button type="button" class="wii-mh-btn" data-action="open-about" title={t.util?.about || 'About'} aria-label="About TimeWii">
+      <i class="fa-solid fa-circle-info"></i>
+    </button>
+    <a
+      href={buildRuta('/ajustes', idioma)}
+      class:list={['wii-mh-btn', { active: esRutaActiva('/ajustes', currentPath) }]}
+      data-nav-link
+      data-base-href="/ajustes"
+      data-astro-prefetch="hover"
+      title={t.util?.ajustes || 'AJUSTES'}
+      aria-label={t.util?.ajustes || 'AJUSTES'}
+    >
+      <i class="fa-solid fa-sliders"></i>
+    </a>
+  </div>
+</header>
+
+<!-- Dock inferior móvil (<= 500px): 6 módulos principales (compatible con gestos.js) -->
+<nav class="wii-nav-bottom" id="wiiNavBottom" transition:persist="wii-nav-bottom" aria-label="Navegación móvil inferior">
+  {itemsNav.map((item) => {
+    const shortTxt = t.nav?.[item.id]?.short || item.labelCorto || item.label || '';
+    const isActive = esRutaActiva(item.href, currentPath);
+    return (
+      <a
+        href={buildRuta(item.href, idioma)}
+        class:list={['wii-nav-dock-btn', { active: isActive }]}
+        data-nav-link
+        data-base-href={item.href}
+        data-nav-id={item.id}
+        data-astro-prefetch="hover"
+        title={t.nav?.[item.id]?.label || item.label}
+      >
+        <i class:list={['fa-solid', item.icono]}></i>
+        <span data-i18n-short={item.id}>{shortTxt}</span>
+      </a>
+    );
+  })}
+</nav>

@@ -1,0 +1,25 @@
+{
+  "name": "TimeWii",
+  "short_name": "TimeWii",
+  "description": "Smart tools for remote advisors — 100% local-first.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080e1a",
+  "theme_color": "#080e1a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/timewii-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ]
+}

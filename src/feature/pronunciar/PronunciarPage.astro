@@ -1,0 +1,178 @@
+---
+// src/feature/pronunciar/PronunciarPage.astro
+// 🎙️ Estudio de Voz & Pronunciación (/pronunciar) — 2 columnas, 0 deps, micrófono opcional
+import { getFeatureLang, langPrincipal, type Idioma } from '@idioma';
+import { VOZ_BANCO, VOZ_SAMPLE_EN, VOZ_SAMPLE_ES } from '@semillas/vozBanco.js';
+
+interface Props { idioma?: Idioma; }
+const { idioma = langPrincipal } = Astro.props;
+const locales = import.meta.glob('./idioma/*.json', { eager: true, import: 'default' });
+const t = getFeatureLang(locales, idioma);
+---
+
+<section class="vz-page" id="vozPage" data-sample-en={VOZ_SAMPLE_EN} data-sample-es={VOZ_SAMPLE_ES}>
+  <!-- Cabecera: título a la izquierda + aviso educativo calmado a la derecha -->
+  <header class="vz-hero">
+    <div class="vz-hero-left">
+      <div class="vz-hero-ico"><i class="fa-solid fa-volume-high"></i></div>
+      <div>
+        <h2 class="vz-title">{t.title}</h2>
+        <p class="vz-subtitle">{t.subtitle}</p>
+      </div>
+    </div>
+
+    <div class="vz-hero-notice">
+      <i class="fa-solid fa-circle-info"></i>
+      <span>{t.notice}</span>
+    </div>
+  </header>
+
+  <!-- Barra organizada de controles (idioma, velocidad, voz + Ejemplo / Limpiar / Reiniciar) -->
+  <div class="vz-toolbar">
+    <div class="vz-toolbar-left">
+      <div class="vz-seg" id="vzLangSeg" role="group">
+        <button type="button" class="vz-seg-btn active" data-lang="en">English</button>
+        <button type="button" class="vz-seg-btn" data-lang="es">Spanish</button>
+      </div>
+      <div class="vz-seg" id="vzRateSeg" role="group">
+        {[0.75, 1.0, 1.2].map((r) => (
+          <button type="button" class="vz-seg-btn" data-rate={String(r)}>
+            {r.toFixed(r === 0.75 ? 2 : 1)}×
+          </button>
+        ))}
+      </div>
+      <select id="vzVoiceSel" class="vz-voice-sel" aria-label="Voice"></select>
+    </div>
+
+    <div class="vz-toolbar-right">
+      <button type="button" class="vz-btn vz-btn--soft vz-btn--sm" id="vzSampleBtn">
+        <i class="fa-solid fa-wand-magic-sparkles"></i><span>{t.toolbar.sample}</span>
+      </button>
+      <button type="button" class="vz-btn vz-btn--soft vz-btn--sm" id="vzClearBtn">
+        <i class="fa-solid fa-eraser"></i><span>{t.toolbar.clear}</span>
+      </button>
+      <button type="button" class="vz-btn vz-btn--soft vz-btn--sm" id="vzResetBtn">
+        <i class="fa-solid fa-rotate-left"></i><span>{t.toolbar.reset}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Estudio principal 2 columnas -->
+  <div class="vz-studio">
+    <!-- Columna Izquierda: Pronuncia siguiendo el párrafo -->
+    <article class="vz-card">
+      <div class="vz-card-head">
+        <div>
+          <div class="vz-card-title">
+            <i class="fa-solid fa-headphones"></i>
+            <span id="vzLeftTitle">{t.left.title} {t.left.langEn}</span>
+          </div>
+          <p class="vz-card-sub">{t.left.sub}</p>
+        </div>
+        <span class="vz-badge">{t.left.badge}</span>
+      </div>
+
+      <textarea
+        id="vzInput"
+        class="vz-textarea"
+        rows="4"
+        placeholder={t.left.placeholder}
+        spellcheck="false"
+      >{VOZ_SAMPLE_EN}</textarea>
+
+      <div class="vz-action-bar">
+        <button type="button" class="vz-btn vz-btn--primary" id="vzPlayBtn">
+          <i class="fa-solid fa-play"></i><span>{t.left.listenAll}</span>
+        </button>
+        <button type="button" class="vz-btn vz-btn--soft" id="vzShadowBtn">
+          <i class="fa-solid fa-wave-square"></i><span>{t.left.shadow}</span>
+        </button>
+        <button type="button" class="vz-btn vz-btn--soft" id="vzRepeatBtn">
+          <i class="fa-solid fa-repeat"></i><span>{t.left.repeat3}</span>
+        </button>
+        <span class="vz-status-pill" id="vzPlayStatus" hidden></span>
+      </div>
+
+      <div class="vz-subhead">
+        <span>{t.left.wordsTitle}</span>
+        <span class="vz-word-preview" id="vzWordPreview"></span>
+      </div>
+      <div class="vz-words-box" id="vzWordsBox"></div>
+    </article>
+
+    <!-- Columna Derecha: Tu Lectura & Evaluación (color verde positivo) -->
+    <article class="vz-card vz-card--eval">
+      <div class="vz-card-head">
+        <div>
+          <div class="vz-card-title">
+            <i class="fa-solid fa-microphone"></i>
+            <span id="vzEvalTitle">{t.right.title} {t.right.langEn}</span>
+          </div>
+          <p class="vz-card-sub">{t.right.sub}</p>
+        </div>
+        <button type="button" class="vz-btn vz-btn--mic vz-btn--sm" id="vzRecBtn">
+          <i class="fa-solid fa-microphone"></i><span>{t.right.recStart}</span>
+        </button>
+      </div>
+
+      <div class="vz-mic-state" id="vzMicState" hidden></div>
+
+      <textarea
+        id="vzTranscript"
+        class="vz-textarea vz-textarea--rec"
+        rows="4"
+        placeholder={t.right.transcriptPh}
+        spellcheck="false"
+      ></textarea>
+
+      <!-- Resultado de calificación -->
+      <div class="vz-eval-box" id="vzEvalBox" hidden>
+        <div class="vz-eval-top">
+          <div>
+            <span class="vz-eval-label">{t.right.scoreLabel}</span>
+            <strong class="vz-eval-pct" id="vzEvalPct">0%</strong>
+          </div>
+          <div class="vz-eval-counts">
+            <span class="vz-cnt ok" id="vzCntOk">0 {t.right.ok}</span>
+            <span class="vz-cnt near" id="vzCntNear">0 {t.right.near}</span>
+            <span class="vz-cnt miss" id="vzCntMiss">0 {t.right.miss}</span>
+          </div>
+        </div>
+        <div class="vz-eval-bar"><div class="vz-eval-fill" id="vzEvalFill"></div></div>
+        <div class="vz-eval-words" id="vzEvalWords"></div>
+        <div class="vz-eval-foot">
+          <span class="vz-eval-hint" id="vzEvalHint">{t.right.hintClick}</span>
+          <button type="button" class="vz-btn vz-btn--soft vz-btn--xs" id="vzPracticeMissedBtn" hidden>
+            <i class="fa-solid fa-volume-high"></i> {t.right.practiceMissed}
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Palabras para practicar tu inglés (1 clic) -->
+  <article class="vz-card vz-bank-card">
+    <div class="vz-card-head">
+      <div>
+        <div class="vz-card-title"><i class="fa-solid fa-layer-group"></i><span>{t.bank.title}</span></div>
+        <p class="vz-card-sub">{t.bank.sub}</p>
+      </div>
+      <span class="vz-badge">{t.bank.badge}</span>
+    </div>
+
+    <div class="vz-bank-tabs" id="vzBankTabs" role="tablist">
+      {VOZ_BANCO.map((cat, idx) => (
+        <button
+          type="button"
+          class:list={['vz-bank-tab', { active: idx === 0 }]}
+          data-cat={cat.id}
+          role="tab"
+        >
+          {idioma === 'en' ? cat.labelEn : cat.labelEs}
+        </button>
+      ))}
+    </div>
+
+    <div class="vz-bank-grid" id="vzBankGrid"></div>
+  </article>
+</section>

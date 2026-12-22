@@ -1,0 +1,70 @@
+{
+  "title": "Ajustes & Preferencias",
+  "subtitle": "Personaliza tu estación de trabajo en tiempo real. Todo se guarda localmente en tu navegador (0 servidores).",
+  "badge": "100% LOCAL",
+  "wakeLock": {
+    "title": "Mantener Pantalla Activa",
+    "desc": "Mantiene tu pantalla encendida mientras esta pestaña esté abierta; úsalo con responsabilidad y sin descuidar tu trabajo.",
+    "badge": "W3C OFICIAL",
+    "durLabel": "Duración activa",
+    "statusIdle": "Inactiva",
+    "statusActive": "Activa",
+    "statusPaused": "En pausa (pestaña oculta)",
+    "statusBlocked": "Bloqueado por navegador o energía",
+    "statusUnsupported": "No soportado en este navegador"
+  },
+  "voice": {
+    "title": "Voz Nativa (EN / ES)",
+    "badge": "SIN API KEYS",
+    "enLabel": "Voz en Inglés",
+    "enDesc": "Elige la voz del navegador para pronunciar términos en inglés.",
+    "esLabel": "Voz en Español",
+    "esDesc": "Elige la voz del navegador para pronunciar términos en español.",
+    "autoOption": "Automática (mejor natural)",
+    "rateLabel": "Velocidad de lectura",
+    "rateDesc": "Controla qué tan rápido se lee cada palabra o cifra.",
+    "testEn": "Probar EN",
+    "testEs": "Probar ES",
+    "testSampleEn": "Hello! Clear pronunciation makes every conversation easier.",
+    "testSampleEs": "¡Hola! Una pronunciación clara mejora cada conversación.",
+    "unsupported": "Este navegador no expone síntesis de voz nativa (speechSynthesis)."
+  },
+  "visual": {
+    "title": "Apariencia & Movimiento",
+    "badge": "INTERFAZ",
+    "darkTitle": "Tema Noche",
+    "darkDesc": "Interfaz oscura ergonómica para turnos largos.",
+    "particlesTitle": "Partículas estacionales",
+    "particlesDesc": "Efectos visuales sutiles en fechas especiales.",
+    "motionTitle": "Reducir animaciones",
+    "motionDesc": "Ideal para PCs corporativas o sesiones remotas.",
+    "sidebarTitle": "Barra lateral colapsada",
+    "sidebarDesc": "Compacta el menú izquierdo en pantallas mayores a 900px.",
+    "hapticsTitle": "Vibración táctil móvil",
+    "hapticsDesc": "Pequeña respuesta al cambiar de módulo en celular."
+  },
+  "defaults": {
+    "title": "General & Relojes",
+    "badge": "POR DEFECTO",
+    "timeFmtTitle": "Formato de hora global",
+    "timeFmtDesc": "Aplica en Directorio USA, Hora, título y TimeKeeper.",
+    "spellerWordLabel": "Palabra inicial del Deletreador",
+    "spellerWordDesc": "Texto cargado al abrir la tarjeta de deletreo.",
+    "spellerWordPh": "Ej. SMILE",
+    "spellerModeLabel": "Modo inicial del Deletreador",
+    "spellerModeDesc": "Diccionario fonético seleccionado por defecto.",
+    "moneyLabel": "Monto inicial de Monedas & Tarifas",
+    "moneyDesc": "Valor de ejemplo listo para escuchar y practicar.",
+    "moneyPh": "Ej. 277.78",
+    "savedMsg": "Valores guardados"
+  },
+  "tk": {
+    "title": "TimeKeeper",
+    "badge": "DESCANSOS",
+    "soundTitle": "Sonido al finalizar descanso",
+    "soundDesc": "Reproduce un tono suave cuando el contador llega a 00:00.",
+    "testSound": "Probar tono",
+    "durLabel": "Duración por defecto",
+    "durDesc": "Tiempo preestablecido al iniciar almuerzo o descanso."
+  }
+}

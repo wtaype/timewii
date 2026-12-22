@@ -8,13 +8,15 @@
   },
   "deletreador": {
     "title": "Friendly Speller",
-    "modes": { "general": "General", "things": "Places", "names": "Names", "military": "Military" },
-    "placeholder": "TYPE WORD, CODE OR LAST NAME (E.G. TEXAS OR WILDER)...",
-    "hint": "Type letters or numbers above to see the phonetic breakdown",
-    "hintCount": "characters ready to read",
-    "empty": "Type in the box above to see the live phonetic spell...",
+    "modes": { "general": "General", "lugares": "Places", "nombres": "Names", "militar": "Military", "spanish": "Spanish" },
+    "placeholder": "TYPE WORD, CODE OR LAST NAME (E.G. SMILE, TEXAS)...",
+    "hint": "Pick a mode above or choose a variant on the right",
+    "hintCount": "characters ready to spell in",
+    "empty": "Type above to see the live phonetic spell...",
     "symbol": "Symbol",
-    "symbolPhrase": "Character"
+    "symbolPhrase": "Character",
+    "toggleTip": "Click again to swap variant",
+    "speakAll": "Speak all"
   },
   "monedas": {
     "title": "Currency & Rates",

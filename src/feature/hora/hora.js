@@ -1,145 +1,105 @@
-// src/feature/geography/geography.js
-// 🌐 Motor de Tiempo, Interactividad SVG y Filtros para /geography
-// 100% Cero latencia, interactividad sobre cada uno de los 50 estados SVG
+// src/feature/hora/hora.js
+// 🌐 Motor de Tiempo, Interactividad SVG y Filtros para /hora (Intl cacheado + 0 fugas SPA + 0 reflows en mousemove)
 import { STATES_DATA, ZONAS_HORARIAS } from '@semillas/statesData.js';
+import { formatearHoraTz, formatearFecha, zonaLocal, onVisibleInterval } from '@widev/reloj.js';
 import esLocale from './idioma/es.json';
 import enLocale from './idioma/en.json';
 
-const getT = () => (document.documentElement.lang === 'en' ? enLocale : esLocale);
 const isEnLang = () => document.documentElement.lang === 'en';
+const getT = () => (isEnLang() ? enLocale : esLocale);
 
-let timerId = null;
 let use24Hours = false;
+let lastDateStr = '';
 
-// Mapeo rápido de siglas para tooltips instantáneos
+// Índices O(1) en memoria (evita duplicar texto en atributos data-* del HTML)
 const stateLookup = new Map();
-STATES_DATA.forEach(st => stateLookup.set(st.abbr.toUpperCase(), st));
+const searchIndex = new Map();
+STATES_DATA.forEach((st) => {
+  const abbr = st.abbr.toUpperCase();
+  stateLookup.set(abbr, st);
+  searchIndex.set(abbr, `${st.abbr} ${st.name} ${st.cap} ${st.cities} ${st.zip} ${st.codes} ${st.weather} ${st.weatherEn || ''} ${st.pop} ${st.curio} ${st.curioEn || ''}`.toLowerCase());
+});
 
-// Formateador de tiempo según huso IANA
-function formatearHora(date, timeZone, is24h, short = false) {
-  try {
-    return new Intl.DateTimeFormat('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: short ? undefined : '2-digit',
-      hour12: !is24h,
-      timeZone: timeZone || 'America/New_York'
-    }).format(date);
-  } catch (e) {
-    return date.toLocaleTimeString();
-  }
-}
-
-function obtenerIanaPorEstado(abbr) {
+const getIana = (abbr) => {
   if (abbr === 'AZ') return 'America/Phoenix';
   const st = stateLookup.get(abbr.toUpperCase());
-  if (st && st.zone && ZONAS_HORARIAS[st.zone]) {
-    return ZONAS_HORARIAS[st.zone];
-  }
-  return 'America/New_York';
-}
+  return (st && ZONAS_HORARIAS[st.zone]) || 'America/New_York';
+};
 
-// Actualizar todos los relojes de la estación
-function actualizarRelojes() {
-  const now = new Date();
+const fmtHora = (date, tz, is24h, short = false) => {
+  try { return formatearHoraTz(date, tz, is24h, short); }
+  catch { return '--:--:--'; }
+};
 
-  // 1. Reloj del Dispositivo del Asesor
-  const clockDevice = document.getElementById('clockDevice');
-  if (clockDevice) {
-    clockDevice.textContent = formatearHora(now, undefined, use24Hours);
-  }
-
-  // Fecha y Huso del Dispositivo
-  const dateTxt = document.getElementById('geoDeviceDate');
-  const zoneTxt = document.getElementById('geoDeviceZone');
-  if (dateTxt) {
-    const t = getT();
-    const dStr = now.toLocaleDateString(isEnLang() ? 'en-US' : 'es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    dateTxt.textContent = `${t.today}: ${dStr}`;
-  }
-  if (zoneTxt) {
-    try {
-      const resolvedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      zoneTxt.textContent = resolvedTz;
-    } catch (e) {}
-  }
-
-  // 2. Relojes de las 4 Zonas Principales CONUS
-  const pst = document.getElementById('clockPST');
-  const mst = document.getElementById('clockMST');
-  const cst = document.getElementById('clockCST');
-  const est = document.getElementById('clockEST');
-  if (pst) pst.textContent = formatearHora(now, 'America/Los_Angeles', use24Hours);
-  if (mst) mst.textContent = formatearHora(now, 'America/Denver', use24Hours);
-  if (cst) cst.textContent = formatearHora(now, 'America/Chicago', use24Hours);
-  if (est) est.textContent = formatearHora(now, 'America/New_York', use24Hours);
-
-  // 3. Relojes Especiales y de Insets
-  const akst = document.getElementById('clockAKST');
-  const hst  = document.getElementById('clockHST');
-  const ast  = document.getElementById('clockAST');
-  const insetAK = document.getElementById('insetClockAK');
-  const insetHI = document.getElementById('insetClockHI');
-
-  if (akst) akst.textContent = formatearHora(now, 'America/Anchorage', use24Hours, true);
-  if (hst)  hst.textContent  = formatearHora(now, 'Pacific/Honolulu', use24Hours, true);
-  if (ast)  ast.textContent  = formatearHora(now, 'America/Puerto_Rico', use24Hours, true);
-  if (insetAK) insetAK.textContent = formatearHora(now, 'America/Anchorage', use24Hours, true);
-  if (insetHI) insetHI.textContent = formatearHora(now, 'Pacific/Honolulu', use24Hours, true);
-
-  // 4. Relojes en la Tabla de 50 Estados
-  const rowClocks = document.querySelectorAll('.wii-row-clock[data-tz]');
-  rowClocks.forEach((el) => {
-    const tz = el.getAttribute('data-tz');
-    el.textContent = formatearHora(now, tz, use24Hours);
-  });
-}
-
-// Inicialización de la Lógica de la Página
 export function inicializarGeography() {
-  if (timerId) {
-    clearInterval(timerId);
-    timerId = null;
-  }
+  const root = document.getElementById('clockDevice') || document.getElementById('geoRapportSection');
+  if (!root) return;
 
-  // Cargar preferencia de 24h
   try {
     use24Hours = localStorage.getItem('timewii_geo_format') === '24h';
-    actualizarBotonFormato();
-  } catch (e) {}
+  } catch {}
 
-  // Ticker de 1 segundo
-  actualizarRelojes();
-  timerId = setInterval(actualizarRelojes, 1000);
-
-  // Toggle de Formato 12h / 24h
+  const elDevice = document.getElementById('clockDevice');
+  const elDate = document.getElementById('geoDeviceDate');
+  const elZone = document.getElementById('geoDeviceZone');
+  const elLbl = document.getElementById('txtFormatLabel');
   const btn24h = document.getElementById('btnToggle24h');
-  if (btn24h) {
-    btn24h.addEventListener('click', () => {
-      use24Hours = !use24Hours;
-      try {
-        localStorage.setItem('timewii_geo_format', use24Hours ? '24h' : '12h');
-      } catch (e) {}
-      actualizarBotonFormato();
-      actualizarRelojes();
-    });
+  const fixedClocks = [
+    ['clockPST', 'America/Los_Angeles', false],
+    ['clockMST', 'America/Denver', false],
+    ['clockCST', 'America/Chicago', false],
+    ['clockEST', 'America/New_York', false],
+    ['clockAKST', 'America/Anchorage', true],
+    ['clockHST', 'Pacific/Honolulu', true],
+    ['clockAST', 'America/Puerto_Rico', true],
+    ['insetClockAK', 'America/Anchorage', true],
+    ['insetClockHI', 'Pacific/Honolulu', true]
+  ].map(([id, tz, short]) => ({ el: document.getElementById(id), tz, short })).filter((c) => c.el);
+
+  const rowClocks = Array.from(document.querySelectorAll('.wii-row-clock[data-tz]'))
+    .map((el) => ({ el, tz: el.getAttribute('data-tz') }));
+
+  if (elZone) elZone.textContent = zonaLocal();
+  const syncFmtBtn = () => { if (elLbl) elLbl.textContent = use24Hours ? '24H' : '12H'; };
+  syncFmtBtn();
+
+  function actualizarRelojes() {
+    const now = new Date();
+    if (elDevice) elDevice.textContent = fmtHora(now, undefined, use24Hours);
+    if (elDate) {
+      const dStr = formatearFecha(now, isEnLang() ? 'en' : 'es');
+      if (dStr !== lastDateStr) {
+        lastDateStr = dStr;
+        elDate.textContent = `${getT().today}: ${dStr}`;
+      }
+    }
+    for (let i = 0; i < fixedClocks.length; i++) {
+      const c = fixedClocks[i];
+      c.el.textContent = fmtHora(now, c.tz, use24Hours, c.short);
+    }
+    for (let i = 0; i < rowClocks.length; i++) {
+      const r = rowClocks[i];
+      r.el.textContent = fmtHora(now, r.tz, use24Hours);
+    }
   }
 
-  // Configuración de Filtros y Búsqueda
-  configurarBuscadorYFiltros();
+  lastDateStr = '';
+  onVisibleInterval(actualizarRelojes, 1000);
 
-  // Interactividad con el Mapa SVG Propio (Hover en cada estado)
+  if (root.dataset.bound === 'true') return;
+  root.dataset.bound = 'true';
+
+  btn24h?.addEventListener('click', () => {
+    use24Hours = !use24Hours;
+    try { localStorage.setItem('timewii_geo_format', use24Hours ? '24h' : '12h'); } catch {}
+    syncFmtBtn();
+    actualizarRelojes();
+  });
+
+  configurarBuscadorYFiltros();
   configurarEventosMapa();
 }
 
-function actualizarBotonFormato() {
-  const lbl = document.getElementById('txtFormatLabel');
-  if (lbl) {
-    lbl.textContent = use24Hours ? '24H' : '12H';
-  }
-}
-
-// Búsqueda y Filtros de la Tabla
 function configurarBuscadorYFiltros() {
   const searchInput = document.getElementById('geoSearchInput');
   const clearBtn = document.getElementById('btnClearGeoSearch');
@@ -148,185 +108,132 @@ function configurarBuscadorYFiltros() {
   const tzCards = document.querySelectorAll('.wii-tz-card[data-zone-filter], .wii-special-chip[data-zone-filter]');
   const counter = document.getElementById('geoStateCounter');
   const emptyState = document.getElementById('geoEmptyState');
-  const rows = document.querySelectorAll('.wii-geo-row');
+  const rows = Array.from(document.querySelectorAll('.wii-geo-row')).map((el) => ({
+    el,
+    zone: (el.getAttribute('data-zone') || '').toLowerCase(),
+    search: searchIndex.get((el.getAttribute('data-abbr') || '').toUpperCase()) || ''
+  }));
 
-  let activeFilter = 'Todos';
+  let activeFilter = 'todos';
 
   function filtrarTabla() {
     const q = (searchInput?.value || '').trim().toLowerCase();
     let visibles = 0;
+    if (clearBtn) clearBtn.style.display = q ? 'inline-block' : 'none';
 
-    if (clearBtn) {
-      clearBtn.style.display = q.length > 0 ? 'inline-block' : 'none';
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const show = (activeFilter === 'todos' || r.zone === activeFilter) && (!q || r.search.includes(q));
+      r.el.style.display = show ? '' : 'none';
+      if (show) visibles++;
     }
-
-    rows.forEach(row => {
-      const rowZone = row.getAttribute('data-zone') || '';
-      const rowSearch = row.getAttribute('data-search') || '';
-
-      const coincideZona = activeFilter === 'Todos' || rowZone.toLowerCase() === activeFilter.toLowerCase();
-      const coincideTexto = !q || rowSearch.includes(q);
-
-      if (coincideZona && coincideTexto) {
-        row.style.display = '';
-        visibles++;
-      } else {
-        row.style.display = 'none';
-      }
-    });
 
     if (counter) {
       const t = getT();
       counter.textContent = `${visibles} ${visibles === 1 ? t.stateSingular : t.statePlural}`;
     }
-
-    if (emptyState) {
-      emptyState.style.display = visibles === 0 ? 'block' : 'none';
-    }
-  }
-
-  if (searchInput) {
-    searchInput.addEventListener('input', filtrarTabla);
-  }
-
-  if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
-      if (searchInput) {
-        searchInput.value = '';
-        searchInput.focus();
-      }
-      filtrarTabla();
-    });
+    if (emptyState) emptyState.style.display = visibles === 0 ? 'block' : 'none';
   }
 
   function activarFiltroZona(zona) {
-    activeFilter = zona;
-
-    filterTabs.forEach(t => {
-      const match = t.getAttribute('data-filter')?.toLowerCase() === zona.toLowerCase();
-      t.classList.toggle('active', match);
-    });
-
-    legendPills.forEach(p => {
-      const match = p.getAttribute('data-zone-filter')?.toLowerCase() === zona.toLowerCase();
-      p.classList.toggle('active', match);
-    });
-
-    tzCards.forEach(c => {
-      const match = c.getAttribute('data-zone-filter')?.toLowerCase() === zona.toLowerCase();
-      c.classList.toggle('active', match);
-    });
-
+    activeFilter = (zona || 'Todos').toLowerCase();
+    filterTabs.forEach((t) => t.classList.toggle('active', (t.getAttribute('data-filter') || '').toLowerCase() === activeFilter));
+    legendPills.forEach((p) => p.classList.toggle('active', (p.getAttribute('data-zone-filter') || '').toLowerCase() === activeFilter));
+    tzCards.forEach((c) => c.classList.toggle('active', (c.getAttribute('data-zone-filter') || '').toLowerCase() === activeFilter));
     filtrarTabla();
   }
 
-  filterTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      const f = tab.getAttribute('data-filter') || 'Todos';
-      activarFiltroZona(f);
-    });
+  searchInput?.addEventListener('input', filtrarTabla);
+  clearBtn?.addEventListener('click', () => {
+    if (searchInput) { searchInput.value = ''; searchInput.focus(); }
+    filtrarTabla();
   });
 
-  legendPills.forEach(pill => {
-    pill.addEventListener('click', () => {
-      const f = pill.getAttribute('data-zone-filter') || 'Todos';
-      activarFiltroZona(f);
-    });
-  });
+  filterTabs.forEach((tab) => tab.addEventListener('click', () => activarFiltroZona(tab.getAttribute('data-filter'))));
+  legendPills.forEach((pill) => pill.addEventListener('click', () => activarFiltroZona(pill.getAttribute('data-zone-filter'))));
+  tzCards.forEach((card) => card.addEventListener('click', () => {
+    activarFiltroZona(card.getAttribute('data-zone-filter'));
+    document.getElementById('geoRapportSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
 
-  tzCards.forEach(card => {
-    card.addEventListener('click', () => {
-      const f = card.getAttribute('data-zone-filter') || 'Todos';
-      activarFiltroZona(f);
-      document.getElementById('geoRapportSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+  document.getElementById('btnResetGeoFilter')?.addEventListener('click', () => {
+    if (searchInput) searchInput.value = '';
+    activarFiltroZona('Todos');
   });
-
-  const btnReset = document.getElementById('btnResetGeoFilter');
-  if (btnReset) {
-    btnReset.addEventListener('click', () => {
-      if (searchInput) searchInput.value = '';
-      activarFiltroZona('Todos');
-    });
-  }
 }
 
-// Configuración de Eventos del Mapa SVG y Tooltips con Cada Estado
 function configurarEventosMapa() {
   const stage = document.getElementById('usaMapStage');
   const svg = document.getElementById('usaSvgCanvas');
   const tooltip = document.getElementById('geoTooltip');
   if (!stage || !svg || !tooltip) return;
 
-  const ttAbbr = document.getElementById('ttAbbr');
-  const ttName = document.getElementById('ttName');
-  const ttTime = document.getElementById('ttTime');
-  const ttCap  = document.getElementById('ttCap');
-  const ttCities = document.getElementById('ttCities');
-  const ttPop  = document.getElementById('ttPop');
-  const ttZip  = document.getElementById('ttZip');
-  const ttCurio = document.getElementById('ttCurio');
+  const tt = {
+    abbr: document.getElementById('ttAbbr'),
+    name: document.getElementById('ttName'),
+    time: document.getElementById('ttTime'),
+    cap: document.getElementById('ttCap'),
+    cities: document.getElementById('ttCities'),
+    pop: document.getElementById('ttPop'),
+    zip: document.getElementById('ttZip'),
+    curio: document.getElementById('ttCurio')
+  };
+
+  let lastAbbr = '';
+  let stageRect = null;
+  const refreshRect = () => { stageRect = stage.getBoundingClientRect(); };
+  const resolveAbbr = (target) => {
+    const p = target.closest?.('.wii-geo-state-path');
+    if (p) return p.getAttribute('data-abbr') || '';
+    return target.classList?.contains('wii-geo-state-label') ? (target.getAttribute('data-abbr') || '') : '';
+  };
+
+  const onResize = () => { stageRect = null; };
+  window.addEventListener('resize', onResize, { passive: true });
+  document.addEventListener('astro:before-swap', () => window.removeEventListener('resize', onResize), { once: true });
+
+  svg.addEventListener('mouseenter', refreshRect);
+  svg.addEventListener('mouseleave', () => { lastAbbr = ''; tooltip.style.display = 'none'; });
 
   svg.addEventListener('mousemove', (e) => {
-    const target = e.target;
-    // Si estamos sobre un path de estado o etiqueta
-    const statePath = target.closest('.wii-geo-state-path') || (target.classList?.contains('wii-geo-state-label') ? document.getElementById(`state-path-${target.getAttribute('data-abbr')}`) : null);
-
-    if (statePath) {
-      const abbr = statePath.getAttribute('data-abbr') || '';
-      const name = statePath.getAttribute('data-state') || '';
-      const cap  = statePath.getAttribute('data-cap') || '';
-      const cities = statePath.getAttribute('data-cities') || '';
-      const zone = statePath.getAttribute('data-zone') || '';
-      const zip  = statePath.getAttribute('data-zip') || '';
-      const pop  = statePath.getAttribute('data-pop') || '';
-      const curio = statePath.getAttribute('data-curio') || '';
-
-      const iana = obtenerIanaPorEstado(abbr);
-      const horaStr = formatearHora(new Date(), iana, use24Hours);
-
-      // Posicionamiento flotante del tooltip
-      tooltip.style.display = 'block';
-      const rect = stage.getBoundingClientRect();
-      const x = e.clientX - rect.left + 16;
-      const y = e.clientY - rect.top + 16;
-      tooltip.style.left = `${Math.min(x, rect.width - 250)}px`;
-      tooltip.style.top = `${Math.max(10, Math.min(y, rect.height - 220))}px`;
-
-      if (ttAbbr) ttAbbr.textContent = abbr;
-      if (ttName) ttName.textContent = name;
-      if (ttTime) ttTime.textContent = `${horaStr} (${zone})`;
-      if (ttCap)  ttCap.textContent  = cap;
-      if (ttCities) ttCities.textContent = cities;
-      if (ttPop)  ttPop.textContent  = pop;
-      if (ttZip)  ttZip.textContent  = zip;
-      if (ttCurio) ttCurio.textContent = curio;
-    } else {
+    const abbr = resolveAbbr(e.target);
+    const st = abbr ? stateLookup.get(abbr.toUpperCase()) : null;
+    if (!st) {
+      lastAbbr = '';
       tooltip.style.display = 'none';
+      return;
     }
+    if (!stageRect) refreshRect();
+
+    const x = e.clientX - stageRect.left + 16;
+    const y = e.clientY - stageRect.top + 16;
+    tooltip.style.left = `${Math.min(x, stageRect.width - 250)}px`;
+    tooltip.style.top = `${Math.max(10, Math.min(y, stageRect.height - 220))}px`;
+
+    if (lastAbbr !== st.abbr) {
+      lastAbbr = st.abbr;
+      if (tt.abbr) tt.abbr.textContent = st.abbr;
+      if (tt.name) tt.name.textContent = st.name;
+      if (tt.cap) tt.cap.textContent = st.cap;
+      if (tt.cities) tt.cities.textContent = st.cities;
+      if (tt.pop) tt.pop.textContent = st.pop;
+      if (tt.zip) tt.zip.textContent = st.zip;
+      if (tt.curio) tt.curio.textContent = isEnLang() ? (st.curioEn || st.curio) : st.curio;
+      tooltip.style.display = 'block';
+    }
+    if (tt.time) tt.time.textContent = `${fmtHora(new Date(), getIana(st.abbr), use24Hours)} (${st.zone})`;
   });
 
-  svg.addEventListener('mouseleave', () => {
-    tooltip.style.display = 'none';
-  });
-
-  // Al hacer clic en un estado del mapa, filtrar la tabla directamente
   svg.addEventListener('click', (e) => {
-    const target = e.target;
-    const statePath = target.closest('.wii-geo-state-path') || (target.classList?.contains('wii-geo-state-label') ? document.getElementById(`state-path-${target.getAttribute('data-abbr')}`) : null);
-
-    if (statePath) {
-      const abbr = statePath.getAttribute('data-abbr');
-      const searchInput = document.getElementById('geoSearchInput');
-      if (searchInput && abbr) {
-        searchInput.value = abbr;
-        searchInput.dispatchEvent(new Event('input'));
-        document.getElementById('geoRapportSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+    const abbr = resolveAbbr(e.target);
+    const searchInput = document.getElementById('geoSearchInput');
+    if (abbr && searchInput) {
+      searchInput.value = abbr;
+      searchInput.dispatchEvent(new Event('input'));
+      document.getElementById('geoRapportSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   });
 }
-
 
 export const init = inicializarGeography;
 export default { init, inicializarGeography };

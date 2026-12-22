@@ -46,7 +46,9 @@ const subtituloBrand = wii.slogan || 'Smart tools for you';
   <!-- 2. Menú de Navegación -->
   <nav class="wii-nav-menu" aria-label="Herramientas del Asesor">
     {itemsNav.map((item) => {
-      const labelTxt = t.nav?.[item.id]?.label || item.label;
+      const navEntry = t.nav?.[item.id] || {};
+      const labelTxt = navEntry.label || item.label;
+      const subTxt = navEntry.sub || '';
       const isActive = esRutaActiva(item.href, currentPath);
       return (
         <a
@@ -57,10 +59,15 @@ const subtituloBrand = wii.slogan || 'Smart tools for you';
           data-nav-id={item.id}
           data-tab={item.id}
           data-astro-prefetch="hover"
-          title={labelTxt}
+          title={subTxt ? `${labelTxt} — ${subTxt}` : labelTxt}
         >
-          <i class:list={['fa-solid', item.icono]}></i>
-          <span class="wii-nav-text" data-i18n-nav={item.id}>{labelTxt}</span>
+          <span class="wii-nav-ico-box" aria-hidden="true">
+            <i class:list={['fa-solid', item.icono]}></i>
+          </span>
+          <span class="wii-nav-meta">
+            <span class="wii-nav-text" data-i18n-nav={item.id}>{labelTxt}</span>
+            {subTxt && <small class="wii-nav-sub" data-i18n-nav-sub={item.id}>{subTxt}</small>}
+          </span>
           {item.badge && <span class="wii-nav-badge">{item.badge}</span>}
         </a>
       );
@@ -101,6 +108,19 @@ const subtituloBrand = wii.slogan || 'Smart tools for you';
       <i class="fa-solid fa-circle-info"></i>
       <span data-i18n-util="about">{t.util?.about || 'ABOUT'}</span>
     </button>
+
+    <a
+      href={buildRuta('/ajustes', idioma)}
+      class:list={['wii-sidebar-action-btn', { active: esRutaActiva('/ajustes', currentPath) }]}
+      id="btnAjustesSidebar"
+      data-nav-link
+      data-base-href="/ajustes"
+      data-astro-prefetch="hover"
+      title={t.util?.ajustes || 'AJUSTES'}
+    >
+      <i class="fa-solid fa-sliders"></i>
+      <span data-i18n-util="ajustes">{t.util?.ajustes || 'AJUSTES'}</span>
+    </a>
 
     <button
       type="button"
