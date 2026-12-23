@@ -2,17 +2,6 @@
   "title": "Ajustes & Preferencias",
   "subtitle": "Personaliza tu estación de trabajo en tiempo real. Todo se guarda localmente en tu navegador (0 servidores).",
   "badge": "100% LOCAL",
-  "wakeLock": {
-    "title": "Mantener Pantalla Activa",
-    "desc": "Mantiene tu pantalla encendida mientras esta pestaña esté abierta; úsalo con responsabilidad y sin descuidar tu trabajo.",
-    "badge": "W3C OFICIAL",
-    "durLabel": "Duración activa",
-    "statusIdle": "Inactiva",
-    "statusActive": "Activa",
-    "statusPaused": "En pausa (pestaña oculta)",
-    "statusBlocked": "Bloqueado por navegador o energía",
-    "statusUnsupported": "No soportado en este navegador"
-  },
   "voice": {
     "title": "Voz Nativa (EN / ES)",
     "badge": "SIN API KEYS",

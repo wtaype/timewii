@@ -3,10 +3,6 @@
 import { obtenerTema, aplicarTema } from '@widev/tema.js';
 import { PREF_KEYS, getBool, setBool, getStr, setStr, applyVisualPrefs } from '@widev/prefs.js';
 import { vozSoportada, listarVoces, getVoicePrefs, setVoicePrefs, hablar, detenerVoz } from '@widev/voz.js';
-import {
-  getWakeLockState, activarWakeLock, desactivarWakeLock,
-  setWakeLockDuration, fmtWakeRemaining
-} from '@widev/wakeLock.js';
 import { escHtml } from '@widev/mensajes.js';
 import { debounce } from '@widev/reloj.js';
 import { syncSidebarCollapseUI, syncTemaUI } from '@layouts/principal.js';
@@ -37,11 +33,6 @@ export function init() {
   const swHaptics = $('ajSwHaptics');
   const swTkSound = $('ajSwTkSound');
 
-  const wakeCard = $('ajWakeCard');
-  const swWake = $('ajSwWakeLock');
-  const wlStatus = $('ajWlStatus');
-  const wlStatusTxt = $('ajWlStatusTxt');
-
   const spellerWord = $('ajSpellerWord');
   const moneyDef = $('ajMoneyDef');
   const spellerMode = $('ajSpellerMode');
@@ -71,32 +62,9 @@ export function init() {
     });
   }
 
-  function syncWakeUI() {
-    const wl = getWakeLockState();
-    const tw = getT().wakeLock;
-    wakeCard?.classList.toggle('is-active', wl.status === 'active');
-    if (swWake) {
-      swWake.disabled = !wl.supported;
-      swWake.checked = wl.enabled && wl.status !== 'blocked' && wl.supported;
-    }
-    if (wlStatus) wlStatus.dataset.state = wl.status;
-    if (wlStatusTxt) {
-      if (wl.status === 'active') {
-        wlStatusTxt.textContent = wl.until > 0
-          ? `${tw.statusActive} · ${fmtWakeRemaining(wl.remainingMs)}`
-          : tw.statusActive;
-      } else if (wl.status === 'paused') wlStatusTxt.textContent = tw.statusPaused;
-      else if (wl.status === 'blocked') wlStatusTxt.textContent = tw.statusBlocked;
-      else if (wl.status === 'unsupported') wlStatusTxt.textContent = tw.statusUnsupported;
-      else wlStatusTxt.textContent = tw.statusIdle;
-    }
-    syncSeg('ajWlDur', 'data-wl-dur', wl.durSec);
-  }
-
   function syncAll() {
     const vp = getVoicePrefs();
     const tk = getTkState();
-    syncWakeUI();
     fillVoices();
     syncSeg('ajVoiceRates', 'data-rate', vp.rate);
     if (swDark) swDark.checked = (document.documentElement.dataset.theme || obtenerTema()) === 'noche';
@@ -111,27 +79,6 @@ export function init() {
     if (swTkSound) swTkSound.checked = tk.notifMode === 'pop_sound';
     syncSeg('ajTkDur', 'data-dur', tk.durSec);
   }
-
-  // ── Screen Wake Lock (W3C oficial) ──
-  swWake?.addEventListener('change', async () => {
-    if (swWake.checked) {
-      const ok = await activarWakeLock();
-      if (!ok) swWake.checked = false;
-    } else {
-      await desactivarWakeLock();
-    }
-    syncWakeUI();
-  });
-  $('ajWlDur')?.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-wl-dur]');
-    if (!btn) return;
-    setWakeLockDuration(Number(btn.getAttribute('data-wl-dur')));
-    syncWakeUI();
-  });
-  window.addEventListener('tw-wakelock-changed', syncWakeUI);
-  document.addEventListener('astro:before-swap', () => {
-    window.removeEventListener('tw-wakelock-changed', syncWakeUI);
-  }, { once: true });
 
   // ── Voz Nativa ──
   const bindTest = (btn, lang) => {

@@ -34,48 +34,6 @@ const SPELLER_MODES = [
   </header>
 
   <div class="aj-grid">
-    {/* 0. Screen Wake Lock Oficial W3C (Destacada, ancho completo) */}
-    <article class="aj-card aj-wl-card" id="ajWakeCard">
-      <div class="aj-card-head">
-        <div class="aj-card-title">
-          <i class="fa-solid fa-desktop"></i>
-          <span>{t.wakeLock.title}</span>
-        </div>
-        <div class="aj-wl-head-right">
-          <span class="aj-wl-status" id="ajWlStatus" data-state="idle">
-            <i class="aj-wl-dot" aria-hidden="true"></i>
-            <span id="ajWlStatusTxt">{t.wakeLock.statusIdle}</span>
-          </span>
-          <span class="aj-badge">{t.wakeLock.badge}</span>
-        </div>
-      </div>
-
-      <div class="aj-wl-grid">
-        <label class="aj-switch-row aj-wl-main-row">
-          <div class="aj-row-info">
-            <strong>{t.wakeLock.title}</strong>
-            <span>{t.wakeLock.desc}</span>
-          </div>
-          <input type="checkbox" class="aj-switch" id="ajSwWakeLock" />
-        </label>
-
-        <div class="aj-row aj-wl-dur-row">
-          <div class="aj-row-info"><strong>{t.wakeLock.durLabel}</strong></div>
-          <div class="aj-seg" id="ajWlDur" role="group">
-            {[
-              [3600, '1h'],
-              [7200, '2h'],
-              [18000, '5h'],
-              [25200, '7h'],
-              [32400, '9h']
-            ].map(([val, lbl]) => (
-              <button type="button" class="aj-seg-btn" data-wl-dur={String(val)}>{lbl}</button>
-            ))}
-          </div>
-        </div>
-      </div>
-    </article>
-
     {/* 1. Voz Nativa (EN / ES) */}
     <article class="aj-card" id="ajVoiceCard">
       <div class="aj-card-head">

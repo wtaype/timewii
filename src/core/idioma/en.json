@@ -12,8 +12,8 @@
     "wheel": { "label": "WHEEL & BREAK", "short": "Wheel", "sub": "Spin the Wheel" },
     "calculadora": { "label": "CALCULATOR", "short": "Calc", "sub": "Easy Math" },
     "calculator": { "label": "CALCULATOR", "short": "Calc", "sub": "Easy Math" },
-    "pronunciar": { "label": "PRONUNCIATION", "short": "Speak", "sub": "Practice English" },
-    "ajustes": { "label": "SETTINGS", "short": "Settings", "sub": "Voice & Screen" }
+    "voz": { "label": "VOICE", "short": "Speak", "sub": "Practice English" },
+    "ajustes": { "label": "SETTINGS", "short": "Settings", "sub": "Voice & Theme" }
   },
   "util": {
     "temaLuz": "Dark Mode",

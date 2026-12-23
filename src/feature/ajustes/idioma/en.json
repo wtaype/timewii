@@ -2,17 +2,6 @@
   "title": "Settings & Preferences",
   "subtitle": "Customize your workstation live. Everything stays strictly inside your browser's localStorage (0 servers).",
   "badge": "100% LOCAL",
-  "wakeLock": {
-    "title": "Keep Screen Awake",
-    "desc": "Keeps your screen awake while this tab stays open; use it responsibly without losing focus on your work.",
-    "badge": "W3C OFFICIAL",
-    "durLabel": "Active duration",
-    "statusIdle": "Inactive",
-    "statusActive": "Active",
-    "statusPaused": "Paused (tab hidden)",
-    "statusBlocked": "Blocked by browser or power policy",
-    "statusUnsupported": "Not supported in this browser"
-  },
   "voice": {
     "title": "Native Voice (EN / ES)",
     "badge": "NO API KEYS",

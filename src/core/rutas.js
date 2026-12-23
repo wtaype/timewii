@@ -9,7 +9,7 @@ export const RUTAS = {
   eeuu: '/eeuu',
   ruleta: '/ruleta',
   calculadora: '/calculadora',
-  pronunciar: '/pronunciar',
+  voz: '/voz',
   ajustes: '/ajustes'
 };
 

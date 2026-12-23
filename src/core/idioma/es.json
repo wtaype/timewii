@@ -12,8 +12,8 @@
     "wheel": { "label": "RULETA & BREAK", "short": "Ruleta", "sub": "Hacer Ruleta" },
     "calculadora": { "label": "CALCULADORA", "short": "Calc", "sub": "Calcular fácil" },
     "calculator": { "label": "CALCULADORA", "short": "Calc", "sub": "Calcular fácil" },
-    "pronunciar": { "label": "PRONUNCIAR", "short": "Voz", "sub": "Practicar Inglés" },
-    "ajustes": { "label": "AJUSTES", "short": "Ajustes", "sub": "Voz & Pantalla" }
+    "voz": { "label": "VOZ", "short": "Voz", "sub": "Practicar Inglés" },
+    "ajustes": { "label": "AJUSTES", "short": "Ajustes", "sub": "Voz & Tema" }
   },
   "util": {
     "temaLuz": "Tema Noche",

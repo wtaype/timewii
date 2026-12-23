@@ -9,7 +9,6 @@ import { aplicarTemporada } from '@widev/temporada.js';
 import { iniciarGestosSwipe } from '@widev/gestos.js';
 import { tituloPro } from '@widev/tituloPro.js';
 import { PREF_KEYS, getBool, applyVisualPrefs } from '@widev/prefs.js';
-import { rehidratarWakeLock } from '@widev/wakeLock.js';
 import { syncTitleWithTk, startGlobalTimekeeperTicker } from '@feature/general/lib/tituloTimekeeper.js';
 
 const KEY_SB = configurar.storageKeys?.sidebar || 'timewii_sidebar_collapsed';
@@ -177,7 +176,6 @@ if (typeof window !== 'undefined' && !window.__wiAppDelegated) {
 
 function initShell() {
   applyVisualPrefs();
-  rehidratarWakeLock();
   aplicarTemporada(configurar.timeline, 'wiParticles');
   syncIdiomaUI();
   syncTemaUI();

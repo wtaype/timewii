@@ -8,7 +8,7 @@ import MetricasPage from '@feature/metricas/MetricasPage.astro';
 import EeuuPage from '@feature/eeuu/EeuuPage.astro';
 import RuletaPage from '@feature/ruleta/RuletaPage.astro';
 import CalculadoraPage from '@feature/calculadora/CalculadoraPage.astro';
-import PronunciarPage from '@feature/pronunciar/PronunciarPage.astro';
+import VozPage from '@feature/voz/VozPage.astro';
 import AjustesPage from '@feature/ajustes/AjustesPage.astro';
 
 import generalCss from '@feature/general/general.css?inline';
@@ -17,7 +17,7 @@ import metricasCss from '@feature/metricas/metricas.css?inline';
 import eeuuCss from '@feature/eeuu/eeuu.css?inline';
 import ruletaCss from '@feature/ruleta/ruleta.css?inline';
 import calculadoraCss from '@feature/calculadora/calculadora.css?inline';
-import pronunciarCss from '@feature/pronunciar/pronunciar.css?inline';
+import vozCss from '@feature/voz/voz.css?inline';
 import ajustesCss from '@feature/ajustes/ajustes.css?inline';
 
 import { app, slogan } from '@wii';
@@ -31,7 +31,7 @@ const MODULOS = [
   { id: 'eeuu', page: EeuuPage, css: eeuuCss },
   { id: 'ruleta', page: RuletaPage, css: ruletaCss },
   { id: 'calculadora', page: CalculadoraPage, css: calculadoraCss },
-  { id: 'pronunciar', page: PronunciarPage, css: pronunciarCss },
+  { id: 'voz', page: VozPage, css: vozCss },
   { id: 'ajustes', page: AjustesPage, css: ajustesCss }
 ] as const;
 

@@ -15,10 +15,7 @@ export const PREF_KEYS = {
   voiceEn: 'tw_voice_en',
   voiceEs: 'tw_voice_es',
   tkNotif: 'tw_tk_notif',
-  tkDur: 'tw_tk_dur',
-  wlEnabled: 'tw_wl_enabled',
-  wlDur: 'tw_wl_dur',
-  wlUntil: 'tw_wl_until'
+  tkDur: 'tw_tk_dur'
 };
 
 export const getBool = (key, def = true) => {
